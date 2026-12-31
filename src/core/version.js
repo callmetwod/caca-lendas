@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 
 const NEWS = [
+  {
+    version: '0.3.0',
+    items: [
+      'Caçada (rascunho): siga as pegadas, ache três sinais, assobie e prenda o Saci na garrafa.',
+      'Saci maior, com cara de chefe, e um pulo novo.',
+      'Corrida do caçador com o corpo todo; facão não atravessa mais o corpo nos golpes.',
+    ],
+  },
   {
     version: '0.2.0',
     items: [

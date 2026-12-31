@@ -2,6 +2,19 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.3.0] - 2026-12-31
+
+### Adicionado
+- Protótipo da Caçada: andar com o dedo, rastro de pegadas, três sinais, bichos corrompidos, assobio, luta com o Saci e captura na garrafa.
+- Teste que mede, quadro a quadro, se o facão ou o braço entram no corpo.
+
+### Mudado
+- Saci com porte de chefe e pulo refeito.
+- Corrida do caçador com o tronco dobrando e torcendo.
+
+### Corrigido
+- Facão e braço atravessando o corpo no talho e no combo.
+
 ## [0.2.0] - 2026-12-31
 
 ### Mudado

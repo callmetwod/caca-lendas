@@ -12,7 +12,7 @@ Um jogo da **Pé Virado Jogos**.
 
 ## Em que pé está
 
-**Teste de arte.** Dá para ver o caçador e o Saci, tocar cada animação e assistir a um confronto automático. Ainda não dá para jogar: controles, inimigos, vida e progressão são os próximos passos do [roadmap](ROADMAP.md).
+**Protótipo.** A aba Caçada já dá para jogar em rascunho: arraste o dedo (ou WASD, espaço esquiva, J golpe pesado), siga as pegadas, ache os sinais e prenda o Saci na garrafa. As outras abas mostram cada animação. Progressão e mais lendas são os próximos passos do [roadmap](ROADMAP.md).
 
 ## Rodar
 

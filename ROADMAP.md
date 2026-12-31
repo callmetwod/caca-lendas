@@ -12,7 +12,7 @@
 - [ ] Vida, dano e primeiro bicho corrompido em bando
 
 ## Fase 2: primeira caçada completa
-- [ ] Rastro (protótipo para decidir se fica)
+- [ ] Rastro (protótipo jogável na 0.3.0; falta decidir se fica)
 - [ ] Saci como chefe, maior e com pulo melhor
 - [ ] Captura e garrafa
 
