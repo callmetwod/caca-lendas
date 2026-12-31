@@ -6,6 +6,7 @@ import { drops, splats } from '../fx/particles.js';
 import { scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
+import { aoSair, entrarRastro, sairRastro } from '../game/rastro.js';
 
 /* ---------- interface ---------- */
 const labels = {
@@ -21,11 +22,12 @@ const labels = {
   garrada: 'Garrada',
   redemoinho: 'Redemoinho',
 };
-const tabs = { cacador: 'Caçador', saci: 'Saci', confronto: 'Confronto' };
+const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', confronto: 'Confronto' };
 const descs = {
   cacador: 'o caçador: facão de gancho, bacamarte, chapéu de couro e a garrafa',
   saci: 'o Saci: uma perna, mão furada, carapuça pregada no crânio',
   confronto: 'sequência automática de combate',
+  rastro: 'protótipo da caçada',
 };
 
 const $ = (id) => document.getElementById(id);
@@ -46,7 +48,7 @@ showVersion();
 function ui() {
   for (const id of ['tabs', 'anims', 'opts']) $(id).textContent = '';
   for (const [k, v] of Object.entries(tabs)) chip('tabs', v, estado.mode === k, () => setMode(k));
-  if (estado.mode !== 'confronto') {
+  if (estado.mode !== 'confronto' && estado.mode !== 'rastro') {
     const a = estado.mode === 'saci' ? saci : hunter;
     for (const n of Object.keys(a.anims))
       chip('anims', labels[n], a.name === n, () => {
@@ -92,6 +94,7 @@ function clearBlood() {
   while (splats.length) scene.remove(splats.shift());
 }
 function setMode(m) {
+  sairRastro();
   estado.runA = 0;
   estado.mode = m;
   clearBlood();
@@ -106,13 +109,19 @@ function setMode(m) {
   hunter.play('parado');
   saci.play('parado');
   estado.yaw = m === 'confronto' ? 1.5 : 0.55;
-  try {
-    localStorage.setItem('cm-mode', m);
-  } catch {}
+  if (m === 'rastro') {
+    estado.yaw = 0;
+    entrarRastro();
+  } else {
+    try {
+      localStorage.setItem('cm-mode', m);
+    } catch {}
+  }
   ui();
 }
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
+  if (estado.mode === 'rastro') return;
   drag = e.clientX;
   canvas.setPointerCapture(e.pointerId);
 });
@@ -124,5 +133,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerup', () => (drag = null));
 canvas.addEventListener('pointercancel', () => (drag = null));
+
+aoSair(() => setMode('cacador'));
 
 export { clearBlood, setMode, setOutline, tabs, ui };

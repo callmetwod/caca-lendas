@@ -31,6 +31,7 @@ import { JUMP } from './anim/saci.js';
 import { camera, fire, key, moon, scene } from './core/scene.js';
 import { hSmear, sSmear } from './fx/trails.js';
 import { trees } from './world/scenery.js';
+import { passoRastro, verRastro } from './game/rastro.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
 import { renderer } from './core/renderer.js';
 
@@ -48,12 +49,13 @@ function step(real) {
   }
   time += dt;
   if (estado.mode === 'confronto') runScript(dt);
+  if (estado.mode === 'rastro') passoRastro(dt);
   for (const a of [hunter, saci]) {
     if (!a.holder.visible) continue;
     const before = a.t;
     a.update(dt);
     const an = a.anims[a.name];
-    if (!an.loop && estado.mode !== 'confronto' && a.t > an.len + (a.name === 'morrer' ? 1 : 0.25)) {
+    if (!an.loop && estado.mode !== 'confronto' && estado.mode !== 'rastro' && a.t > an.len + (a.name === 'morrer' ? 1 : 0.25)) {
       clearBlood();
       a.holder.position.z += a.pose.pos?.[2] || 0;
       a.play('parado');
@@ -144,6 +146,7 @@ function step(real) {
   /* o chefe pede a câmera mais aberta */
   if (estado.mode === 'saci') dist *= saci.name === 'redemoinho' || saci.name === 'pular' ? 1.6 : 1.3;
   if (estado.gameCam) dist = portrait ? 29 : 19;
+  if (estado.mode === 'rastro') dist = portrait ? 21 : 15;
   scene.fog.near = dist + 1;
   scene.fog.far = dist + 15;
   const focus = hunter.holder.visible ? hunter : saci;
@@ -153,7 +156,8 @@ function step(real) {
       : V(focus.holder.position.x, focus === saci ? 1.4 : 0.92, focus.holder.position.z);
   camT.lerp(goal, Math.min(1, real * 5));
   if (estado.dbg) dist = estado.dbg;
-  const pitch = estado.dbg ? 0.1 : estado.gameCam ? 0.76 : 0.34;
+  const alto = estado.gameCam || estado.mode === 'rastro';
+  const pitch = estado.dbg ? 0.1 : alto ? 0.82 : 0.34;
   camera.position.set(
     camT.x + sin(estado.yaw) * cos(pitch) * dist,
     camT.y + sin(pitch) * dist,
@@ -168,7 +172,7 @@ function step(real) {
   estado.flash = Math.max(0, estado.flash - real * 3);
   camera.lookAt(
     camT.x + rnd(-estado.shake, estado.shake) * 0.4,
-    camT.y - (estado.gameCam ? 0.55 : 0.38) + rnd(-estado.shake, estado.shake) * 0.4,
+    camT.y - (alto ? 0.55 : 0.38) + rnd(-estado.shake, estado.shake) * 0.4,
     camT.z,
   );
   post.uniforms.hitS.value = Math.max(0, post.uniforms.hitS.value - real * 7);
@@ -255,4 +259,5 @@ window.__cm = {
     render();
   },
   yaw: (v) => (estado.yaw = v),
+  rastro: verRastro,
 };

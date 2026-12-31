@@ -70,6 +70,12 @@ try {
     return ruins;
   });
   errors.push(...dentro);
+  // a caçada começa, o Saci atende o assobio e dá para sair
+  await page.evaluate(() => window.__cm.setMode('rastro'));
+  await page.locator('#hunt .h-painel button').click();
+  await page.locator('#hunt button', { hasText: 'Assobiar' }).dispatchEvent('pointerdown');
+  await page.evaluate(() => window.__cm.run(8));
+  await page.locator('#hunt button', { hasText: 'Sair' }).click();
   await page.evaluate(() => {
     window.__cm.setMode('confronto');
     window.__cm.run(20);

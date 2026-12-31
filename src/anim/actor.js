@@ -39,6 +39,8 @@ function actor(model, anims, size = 1) {
       const an = this.anims[this.name];
       this.t += dt;
       if (an.loop) this.t %= an.len;
+      if (this.legs) this.legT = (this.legT + dt) % this.anims[this.legs].len;
+      else if (this.name === 'correr') this.legT = this.t;
       this.blend = Math.min(1, this.blend + dt / 0.09);
       let p = this.sample(this.stepped(an, this.t));
       if (this.from && this.blend < 1)
@@ -61,7 +63,18 @@ function actor(model, anims, size = 1) {
       for (const [, v] of an.smear || []) if (t >= v && q < v) q = v;
       return q;
     },
+    /* na caçada dá para golpear andando: tronco de uma animação, pernas de outra */
+    legs: null,
+    legT: 0,
     sample(t) {
+      const p = this.sampleBody(t);
+      if (!this.legs) return p;
+      const r = this.anims[this.legs].at(this.legT),
+        out = { ...p, pos: [r.pos[0], r.pos[1], 0] };
+      for (const k of ['hips', 'hipL', 'kneeL', 'footL', 'hipR', 'kneeR', 'footR']) out[k] = r[k];
+      return out;
+    },
+    sampleBody(t) {
       const an = this.anims[this.name];
       if (an.at) return an.at(t);
       const p = track(an.keys, Math.min(t, an.len));

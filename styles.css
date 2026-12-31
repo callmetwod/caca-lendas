@@ -117,3 +117,112 @@ button[aria-pressed='true'] {
   margin-top: 14px;
   text-align: center;
 }
+
+/* ---------- caçada ---------- */
+[hidden] {
+  display: none !important;
+}
+body.cacando #ui,
+body.cacando header {
+  display: none;
+}
+#hunt {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#hunt button,
+#hunt .h-painel {
+  pointer-events: auto;
+  touch-action: none;
+}
+#hunt button:disabled {
+  opacity: 0.45;
+}
+.h-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 6px;
+}
+.h-relogio {
+  font-size: 18px;
+}
+.h-sair {
+  margin-left: auto;
+}
+.h-barra {
+  height: 8px;
+  margin: 4px 12px;
+  background: #1c1010;
+  border: 1px solid #3c332e;
+}
+.h-barra i {
+  display: block;
+  height: 100%;
+  background: #a8261e;
+}
+.h-chefe i {
+  background: #d0861e;
+}
+.h-aviso {
+  margin: 10px 16px;
+  text-align: center;
+  font-size: 15px;
+  text-shadow: 0 1px 4px #000;
+}
+.h-acoes {
+  position: absolute;
+  right: 10px;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.h-acoes button {
+  min-width: 104px;
+  min-height: 56px;
+  background: #17161ae6;
+}
+.h-acoes .h-prender {
+  background: #5a1210;
+  border-color: #e0a040;
+  color: #fff;
+}
+.h-painel {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 22%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 16px;
+  text-align: center;
+  background: #121014f2;
+  border: 1px solid #3c332e;
+  border-radius: 10px;
+}
+.h-painel h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.h-manche {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  border: 2px solid #d8d0c055;
+  border-radius: 50%;
+}
+.h-manche i {
+  position: absolute;
+  left: 27px;
+  top: 27px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #d8d0c066;
+}
