@@ -2,6 +2,11 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não lançado]
+
+### Mudado
+- Caçador com formas orgânicas: tronco afinado, sobretudo em sino com barra rasgada, pelerine, chapéu curvo e botas arredondadas, na mesma linguagem do Saci.
+
 ## [0.1.0] - 2026-12-31
 
 Primeiro teste de arte.
