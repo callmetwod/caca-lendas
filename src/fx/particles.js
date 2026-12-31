@@ -124,6 +124,7 @@ function updateWhirl(dt, at, k) {
   whirlTime += dt;
   whirl.visible = whirlK > 0.02;
   whirl.position.copy(at);
+  whirl.scale.setScalar(1.45);
   ribbons.forEach((m, i) => {
     m.rotation.y -= dt * (11 + i);
     m.scale.set(0.5 + whirlK * 0.55, whirlK, 0.5 + whirlK * 0.55);

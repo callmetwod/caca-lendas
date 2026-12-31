@@ -17,7 +17,7 @@ const S_base = {
   pos: [0, -0.13, 0],
 };
 const S = (e) => ({ ...S_base, ...e });
-const JUMP = { len: 1.24, off: 0.4, land: 0.9, height: 0.95 };
+const JUMP = { len: 2.3, off: 0.74, land: 1.56, height: 1.15 };
 const saciAnims = {
   parado: {
     len: 3.6,
@@ -159,26 +159,54 @@ const saciAnims = {
       });
       const A = JUMP.off,
         B = JUMP.land;
+      /* puxa o ar antes de abaixar */
+      const inhale = P({
+        torso: [0.1, 0, 0],
+        head: [-0.55, 0, 0.2],
+        shL: [-0.7, 0, 0.9],
+        shR: [-0.8, 0, -0.95],
+        jaw: [0.75, 0, 0],
+        hipC: [-0.55, 0, 0],
+        kneeC: [0.9, 0, 0],
+        ankC: [-0.75, 0, 0],
+        pos: [0, -0.06, 0],
+        sq: [0.07, 0, 0],
+      });
       const p = track(
         [
           [0, base],
-          [0.22, crouch, 'out'],
-          [A - 0.08, { ...crouch, torso: [0.55, 0, 0] }],
+          [0.18, inhale, 'out'],
+          [0.52, crouch, 'out'],
+          [A - 0.07, { ...crouch, torso: [0.62, 0, 0], sq: [-0.2, 0, 0] }],
           [A, off, 'snap'],
-          [A + 0.09, rise, 'out'],
-          [(A + B) / 2, apex],
-          [B - 0.09, fall],
+          [A + 0.14, rise, 'out'],
+          [A + 0.34, apex, 'out'],
+          [B - 0.24, { ...apex, shL: [-2.9, 0, 1.0], shR: [-3.0, 0, -1.0], torso: [0.35, 0, 0], jaw: [1.1, 0, 0] }],
+          [B - 0.1, fall],
           [B, hit, 'linear'],
-          [B + 0.07, smash, 'out'],
-          [B + 0.25, up],
+          [B + 0.06, { ...smash, sq: [-0.3, 0, 0] }, 'out'],
+          [B + 0.34, smash],
+          [B + 0.56, up, 'out'],
           [JUMP.len, base],
         ],
         t,
       );
+      /* treme de força antes de saltar */
+      if (t > 0.4 && t < A - 0.05) {
+        const k = (t - 0.4) / (A - 0.45);
+        p.head = [p.head[0], p.head[1], p.head[2] + sin(t * 70) * 0.09 * k];
+        p.torso = [p.torso[0] + sin(t * 55) * 0.035 * k, p.torso[1], p.torso[2]];
+      }
       if (t > A && t < B) {
-        const s = (t - A) / (B - A),
-          h = s - sin(s * TAU) * 0.07;
-        p.pos = [0, p.pos?.[1] * 0 + 0.0 + -0.08 * h + 4 * JUMP.height * h * (1 - h), 0];
+        const s = (t - A) / (B - A);
+        /* sobe explodindo, fica suspenso no alto e desaba acelerando */
+        const h =
+          s < 0.42
+            ? 1 - Math.pow(1 - s / 0.42, 2.4)
+            : s < 0.64
+              ? 1 + sin(((s - 0.42) / 0.22) * Math.PI) * 0.04
+              : 1 - Math.pow((s - 0.64) / 0.36, 2.6);
+        p.pos = [0, -0.08 * s + JUMP.height * h, 0];
       }
       return p;
     },

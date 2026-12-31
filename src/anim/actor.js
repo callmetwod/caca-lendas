@@ -7,16 +7,18 @@ import { splat, spray } from '../fx/particles.js';
 
 /* ---------- atores ---------- */
 const LAG = { torso: 0.04, head: 0.11, shL: 0.08, shR: 0.09, elL: 0.14, elR: 0.15, handL: 0.18, hipL: 0.02 };
-function actor(model, anims) {
+function actor(model, anims, size = 1) {
   const holder = new THREE.Group();
   scene.add(holder);
   holder.add(model.root);
+  holder.scale.setScalar(size);
   const joints = model.j,
     baseRot = {};
   for (const [n, o] of Object.entries(joints)) if (o.isObject3D) baseRot[n] = o.rotation.clone();
   const bias = model.bias || {};
   const a = {
     holder,
+    size,
     j: joints,
     root: model.root,
     anims,
@@ -81,12 +83,12 @@ function actor(model, anims) {
     setSole(p) {
       this.pose3(p);
       this.holder.updateMatrixWorld(true);
-      model.contacts[0][1] = joints.footC.getWorldPosition(V()).y;
+      model.contacts[0][1] = joints.footC.getWorldPosition(V()).y / size;
     },
     lowest() {
       this.holder.updateMatrixWorld(true);
       const w = V();
-      return Math.min(...model.contacts.map(([n, r]) => joints[n].getWorldPosition(w).y - r));
+      return Math.min(...model.contacts.map(([n, r]) => joints[n].getWorldPosition(w).y - r * size));
     },
     plant(w) {
       joints.hips.position.y -= (this.lowest() * w) / this.holder.scale.y;
@@ -144,7 +146,7 @@ function actor(model, anims) {
       const q = p.pos || [0, 0, 0];
       joints.hips.position.copy(joints.hips.userData.base).add(V(...q));
       const sq = p.sq?.[0] || 0;
-      this.holder.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5);
+      this.holder.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5).multiplyScalar(size);
       /* molas: pano, chapéu e lamparina atrasam em relação ao corpo */
       if (dt > 0 && joints.coatB) {
         const vy = (q[1] - (this.py ?? q[1])) / dt,

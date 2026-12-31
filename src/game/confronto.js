@@ -15,14 +15,14 @@ const steps = [
     1.6,
     () => {
       clearBlood();
-      Z(hunter).z = -1.5;
-      Z(saci).z = 1.5;
+      Z(hunter).z = -1.7;
+      Z(saci).z = 2.1;
       hunter.play('parado');
       saci.play('parado');
     },
   ],
   [
-    1.24,
+    JUMP.len,
     () => saci.play('pular'),
     (dt) => {
       if (saci.t > JUMP.off && saci.t < JUMP.land) Z(saci).z -= dt * 1.6;
@@ -54,7 +54,7 @@ const steps = [
       hunter.play('correr');
     },
     (dt) => {
-      Z(hunter).z += dt * (Z(saci).z - 1.65 - Z(hunter).z) * 5;
+      Z(hunter).z += dt * (Z(saci).z - 2 - Z(hunter).z) * 5;
     },
   ],
   [
@@ -90,7 +90,7 @@ const steps = [
   [3.2, () => hunter.play('parado')],
 ];
 function impact(target, dir, n) {
-  const at = target.holder.position.clone().add(V(0, 1.15, 0));
+  const at = target.holder.position.clone().add(V(0, 1.15 * target.size, 0));
   spray(at, dir, n, 1.5);
   estado.hitstop = 0.09;
   estado.shake = 0.16;

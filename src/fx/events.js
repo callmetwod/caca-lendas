@@ -40,10 +40,16 @@ function events(a, before) {
     }
   } else {
     if (n === 'pular') {
-      if (x(JUMP.off)) puff(feet(), 8, 1.1);
+      if (x(JUMP.off)) {
+        puff(feet(), 20, 2.2);
+        estado.shake = Math.max(estado.shake, 0.1);
+      }
+      /* a queda do chefe: onda de choque, poeira e um quadro congelado */
       if (x(JUMP.land)) {
-        puff(feet(), 18, 1.8);
-        estado.shake = Math.max(estado.shake, 0.13);
+        shock(a.holder.position.clone());
+        puff(feet(), 26, 3);
+        estado.shake = Math.max(estado.shake, 0.34);
+        estado.hitstop = 0.08;
       }
     }
     if (n === 'garrada' && x(0.62)) puff(feet(), 8, 1.4);

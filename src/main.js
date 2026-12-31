@@ -140,15 +140,17 @@ function step(real) {
 
   /* câmera */
   const portrait = camera.aspect < 1;
-  let dist = estado.mode === 'confronto' ? (portrait ? 11.8 : 9) : portrait ? 9.2 : 6.8;
-  if (estado.mode === 'saci' && (saci.name === 'redemoinho' || saci.name === 'pular')) dist *= 1.15;
+  let dist = estado.mode === 'confronto' ? (portrait ? 13.6 : 10.4) : portrait ? 9.2 : 6.8;
+  /* o chefe pede a câmera mais aberta */
+  if (estado.mode === 'saci') dist *= saci.name === 'redemoinho' || saci.name === 'pular' ? 1.6 : 1.3;
   if (estado.gameCam) dist = portrait ? 29 : 19;
   scene.fog.near = dist + 1;
   scene.fog.far = dist + 15;
+  const focus = hunter.holder.visible ? hunter : saci;
   const goal =
     estado.mode === 'confronto'
-      ? V(0, 0.8, (Z(hunter).z + Z(saci).z) / 2 + (saci.name === 'morrer' ? 0.55 : 0))
-      : V((hunter.holder.visible ? hunter : saci).holder.position.x, 0.92, (hunter.holder.visible ? hunter : saci).holder.position.z);
+      ? V(0, 1.1, (Z(hunter).z + Z(saci).z) / 2 + (saci.name === 'morrer' ? 0.55 : 0))
+      : V(focus.holder.position.x, focus === saci ? 1.4 : 0.92, focus.holder.position.z);
   camT.lerp(goal, Math.min(1, real * 5));
   if (estado.dbg) dist = estado.dbg;
   const pitch = estado.dbg ? 0.1 : estado.gameCam ? 0.76 : 0.34;

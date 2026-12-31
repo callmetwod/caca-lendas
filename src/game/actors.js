@@ -5,7 +5,10 @@ import { hunterAnims } from '../anim/hunter.js';
 import { makeSaci } from '../models/saci.js';
 import { saciAnims } from '../anim/saci.js';
 
-const hunter = actor(makeHunter(), hunterAnims),
-  saci = actor(makeSaci(), saciAnims);
+/* chefe: bem maior que o caçador */
+const BOSS = 1.55;
 
-export { hunter, saci };
+const hunter = actor(makeHunter(), hunterAnims),
+  saci = actor(makeSaci(), saciAnims, BOSS);
+
+export { BOSS, hunter, saci };
