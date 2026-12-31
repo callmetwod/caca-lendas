@@ -6,7 +6,7 @@ import { drops, splats } from '../fx/particles.js';
 import { scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
-import { aoSair, entrarRastro, sairRastro } from '../game/rastro.js';
+import { aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
 
 /* ---------- interface ---------- */
 const labels = {
@@ -94,7 +94,7 @@ function clearBlood() {
   while (splats.length) scene.remove(splats.shift());
 }
 function setMode(m) {
-  sairRastro();
+  sairCacada();
   estado.runA = 0;
   estado.mode = m;
   clearBlood();
@@ -111,7 +111,7 @@ function setMode(m) {
   estado.yaw = m === 'confronto' ? 1.5 : 0.55;
   if (m === 'rastro') {
     estado.yaw = 0;
-    entrarRastro();
+    entrarCacada();
   } else {
     try {
       localStorage.setItem('cm-mode', m);

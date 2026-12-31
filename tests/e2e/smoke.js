@@ -70,12 +70,20 @@ try {
     return ruins;
   });
   errors.push(...dentro);
-  // a caçada começa, o Saci atende o assobio e dá para sair
+  // a caçada começa, mostra o mapa, entra numa parada, chama o Saci pelo assobio e dá para sair
   await page.evaluate(() => window.__cm.setMode('rastro'));
-  await page.locator('#hunt .h-painel button').click();
-  await page.locator('#hunt button', { hasText: 'Assobiar' }).dispatchEvent('pointerdown');
+  const toque = (texto) => page.locator('#hunt button', { hasText: texto }).first().click();
+  await toque('Começar');
+  await page.locator('#hunt .h-no:enabled').first().click();
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__cm.run(4));
+  await toque('Sair');
+  await page.evaluate(() => window.__cm.setMode('rastro'));
+  await toque('Começar');
+  await toque('Assobiar');
+  await page.waitForTimeout(400);
   await page.evaluate(() => window.__cm.run(8));
-  await page.locator('#hunt button', { hasText: 'Sair' }).click();
+  await toque('Sair');
   await page.evaluate(() => {
     window.__cm.setMode('confronto');
     window.__cm.run(20);

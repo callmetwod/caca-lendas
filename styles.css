@@ -226,3 +226,98 @@ body.cacando header {
   border-radius: 50%;
   background: #d8d0c066;
 }
+
+/* ---------- mapa da noite e caderno ---------- */
+.h-painel {
+  top: auto !important;
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  left: 12px !important;
+  right: 12px !important;
+  max-height: calc(100% - 90px);
+  overflow-y: auto;
+  touch-action: pan-y !important;
+  z-index: 2;
+}
+.h-painel > button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.h-painel p {
+  margin: 0 0 4px;
+}
+.h-mapa {
+  position: relative;
+  margin: 8px 0 4px;
+}
+.h-mapa svg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.h-mapa line {
+  stroke: #5a4e46;
+  stroke-width: 1.5;
+}
+.h-mapa line.adiante {
+  stroke: #e0a040;
+}
+.h-mapa line.passou {
+  stroke: #c03a2a;
+  stroke-width: 3;
+}
+.h-acoes[hidden] {
+  display: none;
+}
+.h-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.h-linha small {
+  width: 26px;
+  opacity: 0.6;
+}
+.h-linha .h-no {
+  flex: 1;
+  padding: 0 4px;
+}
+.h-no:disabled {
+  opacity: 0.4;
+}
+.h-no:not(:disabled) {
+  border-color: #e0a040;
+  background: #2a1c10;
+}
+.h-no.passou {
+  opacity: 0.85;
+  border-color: #8a2a20;
+}
+.h-caderno div {
+  text-align: left;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid #3c332e;
+  border-radius: 6px;
+}
+.h-caderno b {
+  display: block;
+}
+.h-caderno .falta {
+  opacity: 0.5;
+}
+.h-veu {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.25s;
+  z-index: 3;
+}
+.h-veu.cheio {
+  opacity: 1;
+}

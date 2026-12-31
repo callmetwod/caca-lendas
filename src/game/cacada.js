@@ -1,6 +1,4 @@
-// Protótipo da Caçada: seguir o rastro, achar três sinais e pegar o Saci. Rascunho para testar se diverte.
-import * as THREE from 'three';
-import { add, box, joint, limb, mat } from '../core/toolkit.js';
+// A Caçada: a noite em paradas (mapa de caminhos), o caçador, os bichos e o Saci.
 import { V, rnd } from '../core/toolkit.js';
 import { scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
@@ -9,191 +7,242 @@ import { post } from '../render/pixel.js';
 import { hunter, saci } from './actors.js';
 import { JUMP } from '../anim/saci.js';
 import { makeBicho } from '../models/bicho.js';
-import { puff, shock, splat, spray } from '../fx/particles.js';
+import { puff, shock, splat, splats, drops, spray } from '../fx/particles.js';
+import { MELHORIAS, PISTAS, cadernoVazio, forcaDoChefe, gerarNoite, horaTexto, lerCaderno, proximaPista } from '../rules/noite.js';
+import { RAIO, limparArena, mascate, montarArena, objetoPista, pegadas } from '../world/arena.js';
+import * as tela from './hud.js';
 
-const HORA = 30; // segundos por hora de jogo: das 22h às 3h dá dois minutos e meio
-const RAIO = 15; // até onde dá para andar
 const VEL = 3.05; // a mesma velocidade dos pés na corrida, para não deslizar
+const SAVE = 'cl-caderno';
 
-/* ---------- tela ---------- */
-const el = (tag, cls, texto, pai) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (texto) e.textContent = texto;
-  pai?.appendChild(e);
-  return e;
-};
-const hud = el('div', 'hunt', '', document.body);
-hud.id = 'hunt';
-const topo = el('div', 'h-topo', '', hud);
-const relogio = el('b', 'h-relogio', '', topo);
-const sinaisTxt = el('span', '', '', topo);
-const sair = el('button', 'h-sair', 'Sair', topo);
-const vida = el('i', '', '', el('div', 'h-barra', '', hud));
-const barraChefe = el('div', 'h-barra h-chefe', '', hud);
-const vidaChefe = el('i', '', '', barraChefe);
-const aviso = el('div', 'h-aviso', '', hud);
-const acoes = el('div', 'h-acoes', '', hud);
-const botao = (texto, cls, fn) => {
-  const b = el('button', cls, texto, acoes);
-  b.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    fn();
-  });
-  return b;
-};
-const bPrender = botao('Prender na garrafa', 'h-prender', () => prender());
-const bPeneira = botao('Peneira', '', () => peneirar());
-const bAssobio = botao('Assobiar', '', () => chamarSaci(true));
-const bEsquiva = botao('Esquiva', '', () => esquivar());
-const bPesado = botao('Golpe pesado', '', () => pesado());
-const painel = el('div', 'h-painel', '', hud);
-const titulo = el('h2', '', '', painel);
-const texto = el('p', '', '', painel);
-const bComecar = el('button', '', '', painel);
-const manche = el('div', 'h-manche', '', hud);
-const pino = el('i', '', '', manche);
+const bPrender = tela.botao('Prender na garrafa', 'h-prender', () => prender());
+const bPeneira = tela.botao('Peneira', '', () => peneirar());
+const bEsquiva = tela.botao('Esquiva', '', () => esquivar());
+const bPesado = tela.botao('Golpe pesado', '', () => pesado());
 
-/* ---------- estado da caçada ---------- */
 let S = null;
-const coisas = []; // tudo que a caçada põe na cena e precisa tirar depois
 const dir = { x: 0, z: 0 };
 
+let caderno = cadernoVazio();
+try {
+  caderno = lerCaderno(localStorage.getItem(SAVE));
+} catch {}
+function salvar() {
+  try {
+    localStorage.setItem(SAVE, JSON.stringify(caderno));
+  } catch {}
+}
+const sabe = (id) => caderno.pistas.includes(id);
+
 function avisar(msg, seg = 3.5) {
-  aviso.textContent = msg;
+  tela.aviso.textContent = msg;
   S.avisoT = seg;
 }
-function abrirPainel(t, p, b) {
-  titulo.textContent = t;
-  texto.textContent = p;
-  bComecar.textContent = b;
-  painel.hidden = false;
-}
-function limpar() {
-  for (const o of coisas.splice(0)) scene.remove(o);
+function parar() {
   dir.x = dir.z = 0;
-  manche.hidden = true;
+  toque = null;
+  tela.manche.hidden = true;
+}
+function prenderNaArena(p) {
+  const r = Math.hypot(p.x, p.z);
+  if (r > RAIO) p.multiplyScalar(RAIO / r);
 }
 
-/* ---------- rastro e sinais ---------- */
-const chao = (cor, emissivo = 0) => mat(cor, { emissive: emissivo, emissiveIntensity: emissivo ? 1 : 0 });
-function pegada(x, z, ang) {
-  const g = joint(scene, x, 0.03, z);
-  g.rotation.y = ang;
-  add(g, box(0.11, 0.015, 0.2, 0.004), chao(0x7a1a12, 0x3a0a06), 0, 0, 0).castShadow = false;
-  for (const d of [-0.04, 0, 0.04]) add(g, box(0.028, 0.015, 0.04, 0.002), chao(0x7a1a12, 0x3a0a06), d, 0, 0.14).castShadow = false;
-  coisas.push(g);
-  return g;
+/* ---------- a noite ---------- */
+function novaNoite() {
+  S = {
+    rodando: false,
+    camadas: gerarNoite(),
+    camada: 0,
+    anterior: 0,
+    horas: 0,
+    hp: 100,
+    moedas: 3,
+    melhorias: [],
+    bichos: [],
+    cd: { auto: 0, pesado: 0, esquiva: 0 },
+    golpe: null,
+    boss: null,
+    avisoT: 0,
+  };
+  entrarArea('inicio');
+  tela.janela(
+    'Caçada ao Saci',
+    'Arraste o dedo para andar; o facão ataca sozinho. Escolha os caminhos antes das 3h. O que você aprende fica no caderno, mesmo se morrer.',
+    [
+      ['Caderno', () => abrirCaderno(novaTelaInicial)],
+      ['Começar', abrirMapa],
+    ],
+  );
 }
-function trilha(a, b) {
-  const passos = Math.floor(Math.hypot(b.x - a.x, b.z - a.z) / 0.75),
-    ang = Math.atan2(b.x - a.x, b.z - a.z),
-    out = [];
-  for (let i = 1; i < passos; i++) {
-    const k = i / passos,
-      curva = Math.sin(k * Math.PI) * 1.4 + Math.sin(k * 19) * 0.12;
-    out.push(pegada(a.x + (b.x - a.x) * k + Math.cos(ang) * curva, a.z + (b.z - a.z) * k - Math.sin(ang) * curva, ang));
-  }
-  return out;
+function novaTelaInicial() {
+  novaNoite();
 }
-const SINAIS = [
-  {
-    nome: 'Cachimbo ainda morno',
-    msg: 'Cachimbo ainda morno. Ele passou faz pouco: o rastro continua.',
-    monta(g) {
-      add(g, limb(0.03, 0.03, 0.34, 0.004, 5), 0x3a2418, 0, 0.07, 0, 0, 0, 1.45);
-      add(g, limb(0.08, 0.06, 0.13, 0.008, 6), 0x7a3a22, 0.18, 0.11, 0);
-      add(g, box(0.05, 0.02, 0.05, 0.004), chao(0xff7a20, 0xff5a10), 0.18, 0.19, 0);
-    },
-  },
-  {
-    nome: 'Crina trançada',
-    msg: 'Crina trançada: ele vai girar em redemoinho. Você pega uma peneira.',
-    monta(g) {
-      add(g, limb(0.035, 0.03, 0.8, 0.006, 5), 0x3a2a1c, 0, 0.4, 0);
-      for (let i = 0; i < 6; i++) add(g, box(0.09, 0.09, 0.09, 0.02), 0xb59a6a, 0.08 + (i % 2) * 0.05, 0.74 - i * 0.09, 0, 0, 0.7, 0.7);
-    },
-  },
-  {
-    nome: 'Leite talhado',
-    msg: 'Leite talhado: ele vem furioso. Mais rápido, mas erra mais.',
-    monta(g) {
-      add(g, limb(0.13, 0.11, 0.24, 0.01, 7), 0x6a7076, -0.16, 0.12, 0, 0, 0, 1.3);
-      for (const [x, z, t] of [
-        [0.1, 0, 0.17],
-        [0.27, 0.09, 0.09],
-        [0.22, -0.13, 0.07],
-      ])
-        add(g, limb(t, t, 0.012, 0.002, 9), 0x9a9684, x, 0.015, z).castShadow = false;
-    },
-  },
-];
-function criarSinais() {
-  const base = rnd(0, 6.28);
-  let de = { x: 0, z: 0 };
-  S.sinais = SINAIS.map((s, i) => {
-    const a = base + i * 2.2 + rnd(-0.3, 0.3),
-      r = rnd(7.5, 11),
-      p = { x: Math.cos(a) * r, z: Math.sin(a) * r };
-    const g = joint(scene, p.x, 0, p.z);
-    s.monta(g);
-    const aro = add(g, new THREE.TorusGeometry(0.55, 0.025, 4, 20), chao(0xffc060, 0xa06018), 0, 0.04, 0, Math.PI / 2);
-    aro.castShadow = false;
-    coisas.push(g);
-    const rastro = trilha(de, p);
-    for (const q of rastro) q.visible = i === 0;
-    de = p;
-    g.visible = i === 0;
-    return { ...s, p, g, aro, rastro, achado: false };
+function abrirCaderno(voltar) {
+  tela.mostrarCaderno(caderno, voltar, () => {
+    caderno = cadernoVazio();
+    salvar();
+    abrirCaderno(voltar);
+  });
+}
+function abrirMapa() {
+  S.rodando = false;
+  parar();
+  tela.mapa({
+    camadas: S.camadas,
+    camada: S.camada,
+    anterior: S.anterior,
+    horas: S.horas,
+    escolher: (i) =>
+      tela.escurecer(() => {
+        const no = S.camadas[S.camada][i];
+        no.passou = true;
+        S.anterior = i;
+        S.camada++;
+        entrarArea(no.tipo);
+      }),
+    assobiar: () => tela.escurecer(() => entrarArea('chefe', true)),
+    caderno: () => abrirCaderno(abrirMapa),
   });
 }
 
-/* ---------- começo e fim ---------- */
-function preparar() {
-  limpar();
-  S = {
-    rodando: false,
-    t: 0,
-    hp: 100,
-    bichos: [],
-    proximoBicho: 4,
-    avisoT: 0,
-    cd: { auto: 0, pesado: 0, esquiva: 0 },
-    ferido: 0,
-    golpe: null,
-  };
-  hunter.holder.position.set(0, 0, 0);
+/* limpa o que sobrou da parada anterior e põe o caçador na entrada */
+function limparArea() {
+  for (const b of S?.bichos || []) descartar(b);
+  if (S) S.bichos = [];
+  drops.length = 0;
+  while (splats.length) scene.remove(splats.shift());
+  limparArena();
+}
+function entrarArea(tipo, assobio) {
+  limparArea();
+  tela.fecharJanela();
+  parar();
+  montarArena(tipo);
+  Object.assign(S, { tipo, rodando: tipo !== 'inicio', golpe: null, boss: null, fila: 0, proximo: 0, feito: 0, alvo: null, loja: null });
+  S.cd = { auto: 0, pesado: 0, esquiva: 0 };
+  hunter.holder.position.set(0, 0, tipo === 'inicio' ? 0 : 3.5);
   hunter.holder.rotation.y = Math.PI;
   hunter.legs = null;
   hunter.play('parado');
   saci.holder.visible = false;
   saci.holder.position.set(0, -30, 0);
   saci.play('parado');
-  S.boss = null;
-  criarSinais();
-  aviso.textContent = '';
-  abrirPainel(
-    'Caçada ao Saci',
-    'Arraste o dedo para andar. Siga as pegadas de um pé só e ache os três sinais. O facão ataca sozinho. Ele chega às 3h no auge; assobie se quiser chamar antes, mais fraco.',
-    'Começar',
-  );
+  tela.aviso.textContent = '';
+  if (tipo === 'mata') {
+    S.fila = 4 + S.camada;
+    S.proximo = 0.8;
+    avisar('Mata fechada. Limpe o lugar.');
+  } else if (tipo === 'pista') {
+    S.fila = 1 + Math.floor(S.camada / 2);
+    S.proximo = 2.5;
+    const pista = proximaPista(caderno);
+    if (pista) {
+      const p = { x: rnd(-4.5, 4.5), z: rnd(-4, -2.5) };
+      S.alvo = { pista, p, ...objetoPista(pista.id, p.x, p.z) };
+      pegadas({ x: 0, z: 3 }, p);
+      avisar('Siga as pegadas de um pé só.');
+    } else {
+      S.fila += 2;
+      avisar('Você já sabe tudo sobre ele. Só restou bicho aqui.');
+    }
+  } else if (tipo === 'mascate') {
+    mascate(0, -0.5);
+    S.loja = { p: { x: 0, z: 0.4 }, aberta: false, vendidos: [] };
+    avisar('Um mascate acampado. Chegue perto.');
+  } else if (tipo === 'chefe') {
+    S.proximo = 1;
+    S.assobio = assobio;
+    pegadas({ x: 0, z: 3 }, { x: 0, z: -4 });
+  }
+  atualizarTela();
+}
+
+/* parada resolvida: espera um instante e mostra o que veio */
+function concluir() {
+  S.rodando = false;
+  S.horas = Math.min(5, S.horas + 1);
+  S.hp = Math.min(100, S.hp + 12); // fôlego entre uma parada e outra
+  parar();
+  hunter.legs = null;
+  tocar(hunter, 'parado');
+  abrirMapa();
+}
+function premio() {
+  S.rodando = false;
+  parar();
+  const falta = MELHORIAS.filter((m) => !tem(m.id)).sort(() => Math.random() - 0.5);
+  const opcoes = falta.slice(0, 2).map((m) => [
+    `${m.nome}: ${m.desc}`,
+    () => {
+      S.melhorias.push(m.id);
+      concluir();
+    },
+  ]);
+  opcoes.push([
+    'Arnica: recupera 35 de vida',
+    () => {
+      S.hp = Math.min(100, S.hp + 35);
+      concluir();
+    },
+  ]);
+  tela.janela('A mata calou', 'Escolha uma coisa para levar.', opcoes, { travar: 600 });
+}
+function aprender() {
+  const { pista, aro, g } = S.alvo;
+  S.alvo = null;
+  aro.visible = false;
+  g.visible = false;
+  caderno.pistas.push(pista.id);
+  salvar();
+  S.rodando = false;
+  parar();
+  tela.janela(pista.nome, `${pista.texto} Anotado no caderno.`, [['Seguir', concluir]], { travar: 600 });
+}
+function loja() {
+  S.rodando = false;
+  parar();
+  const itens = [
+    { id: 'remedio', nome: 'Remédio', desc: 'recupera 40 de vida', preco: 3 },
+    ...MELHORIAS.filter((m) => !tem(m.id) || S.loja.vendidos.includes(m.id)),
+  ];
+  const botoes = itens.map((m) => {
+    const vendido = S.loja.vendidos.includes(m.id);
+    return [
+      vendido ? `${m.nome}: vendido` : `${m.nome} (${m.preco}): ${m.desc}`,
+      () => {
+        S.moedas -= m.preco;
+        S.loja.vendidos.push(m.id);
+        if (m.id === 'remedio') S.hp = Math.min(100, S.hp + 40);
+        else S.melhorias.push(m.id);
+        atualizarTela();
+        loja();
+      },
+      '',
+      vendido || S.moedas < m.preco || (m.id === 'remedio' && S.hp >= 100),
+    ];
+  });
+  botoes.push(['Seguir viagem', concluir]);
+  tela.janela('Mascate', `Você tem ${S.moedas} patacas.`, botoes);
 }
 function terminar(venceu) {
+  S.fim = true;
   S.rodando = false;
-  dir.x = dir.z = 0;
-  manche.hidden = true;
-  abrirPainel(
+  parar();
+  if (venceu) {
+    caderno.capturas++;
+    salvar();
+  }
+  tela.janela(
     venceu ? 'Saci na garrafa' : 'A mata ficou com você',
-    venceu ? `Sinais achados: ${S.sinais.filter((s) => s.achado).length} de 3.` : 'Tente outro caminho, ou chame o Saci em outra hora.',
-    'Caçar de novo',
+    `${horaTexto(S.horas)}. Pistas no caderno: ${caderno.pistas.length} de ${PISTAS.length}. ${venceu ? '' : 'O que você aprendeu continua anotado.'}`,
+    [
+      ['Caderno', () => abrirCaderno(novaNoite)],
+      ['Caçar de novo', novaNoite],
+    ],
+    { travar: 1000 },
   );
 }
-bComecar.onclick = () => {
-  if (S.fim) preparar();
-  painel.hidden = true;
-  S.rodando = true;
-  avisar('Siga as pegadas de um pé só.');
-};
 
 /* ---------- ações do caçador ---------- */
 const P = () => hunter.holder.position;
@@ -222,6 +271,7 @@ const maisPerto = (max) =>
     .map((a) => ({ ...a, d: dist(a.p, P()) - a.raio }))
     .filter((a) => a.d < max)
     .sort((a, b) => a.d - b.d)[0];
+const tem = (id) => S.melhorias.includes(id);
 const ocupado = () => ['pesado', 'esquiva', 'ferido', 'morto'].includes(S.golpe?.tipo);
 function pesado() {
   if (!S.rodando || ocupado() || S.cd.pesado > 0) return;
@@ -239,12 +289,12 @@ function esquivar() {
   /* o pulo da esquiva é para trás: vira de costas para onde o dedo aponta */
   if (dir.x || dir.z) hunter.holder.rotation.y = Math.atan2(-dir.x, -dir.z);
   S.golpe = { tipo: 'esquiva' };
-  S.cd.esquiva = 1.1;
+  S.cd.esquiva = tem('folego') ? 0.6 : 1.1;
 }
 function ferir(dano, forte) {
   const t = S.golpe?.tipo === 'esquiva' && hunter.t < 0.45;
   if (t || S.golpe?.tipo === 'morto' || !S.rodando) return;
-  S.hp = Math.max(0, S.hp - dano);
+  S.hp = Math.max(0, S.hp - Math.round(dano * (tem('couro') ? 0.8 : 1)));
   estado.flash = 0.7;
   estado.shake = Math.max(estado.shake, forte ? 0.22 : 0.08);
   spray(
@@ -266,25 +316,14 @@ function ferir(dano, forte) {
   }
 }
 function acertar(a, dano) {
-  if (a.chefe) {
-    const b = S.boss;
-    b.hp -= b.estado === 'tonto' ? dano * 2 : dano;
-    post.uniforms.hitS.value = 0.9;
-    spray(saci.holder.position.clone().add(V(0, 1.7, 0)), V(0, 1, 0), 18, 1.4);
-    if (b.hp <= 0) {
-      b.hp = 0;
-      b.estado = 'caido';
-      saci.play('apanhar');
-      avisar('Ele caiu. Chegue perto e prenda na garrafa.', 8);
-    }
-    return;
-  }
+  if (a.chefe) return acertarChefe(dano);
   const b = a.bicho;
   b.hp -= dano;
   b.flinch = 0.22;
   spray(a.p.clone().add(V(0, 0.5, 0)), V(0, 1, 0), 14, 1.2);
   if (b.hp <= 0) {
     b.morto = 0;
+    S.moedas++;
     splat(a.p, 0.3);
   }
 }
@@ -301,18 +340,15 @@ function passoCacador(dt) {
   if (g) {
     if (g.tipo === 'talho' && !g.bateu && hunter.t >= 0.34) {
       g.bateu = true;
-      bater(1.3, 0.9, 1);
+      bater(1.3, 0.9, tem('fio') ? 1.5 : 1);
     }
     if (g.tipo === 'pesado' && !g.bateu && hunter.t >= 0.76) {
       g.bateu = true;
-      bater(1.5, 1.6, 4);
+      bater(1.5, 1.6, tem('braco') ? 6 : 4);
     }
     const fim = hunter.anims[hunter.name].len;
     if (g.tipo === 'morto') {
-      if (hunter.t > 4) {
-        S.fim = true;
-        terminar(false);
-      }
+      if (hunter.t > 3 && !S.fim) terminar(false);
       return;
     }
     if (hunter.t >= fim) {
@@ -331,8 +367,7 @@ function passoCacador(dt) {
       hunter.holder.rotation.y += d * Math.min(1, dt * 14);
     }
   }
-  const r = Math.hypot(P().x, P().z);
-  if (r > RAIO) P().multiplyScalar(RAIO / r);
+  prenderNaArena(P());
   if (!S.golpe) {
     const nome = andando ? 'correr' : 'parado';
     if (hunter.name !== nome) tocar(hunter, nome);
@@ -349,18 +384,24 @@ function passoCacador(dt) {
 }
 
 /* ---------- bichos ---------- */
+function descartar(b) {
+  scene.remove(b.m.root);
+  b.m.root.traverse((o) => o.geometry?.dispose());
+}
 function criarBicho() {
-  const a = rnd(0, 6.28),
+  /* sai do mato na borda, nunca do nada no meio da clareira */
+  const longe = Math.atan2(-P().x, -P().z),
+    a = longe + rnd(-1.6, 1.6),
     m = makeBicho();
-  m.root.position.set(P().x + Math.cos(a) * 7.5, 0, P().z + Math.sin(a) * 7.5);
-  coisas.push(m.root);
+  m.root.position.set(Math.sin(a) * RAIO, 0, Math.cos(a) * RAIO);
   S.bichos.push({ m, hp: 2, t: rnd(0, 3), flinch: 0, mordida: 0, vel: rnd(2.2, 2.8) });
 }
 function passoBichos(dt) {
-  S.proximoBicho -= dt;
-  if (!S.boss && S.proximoBicho <= 0 && S.bichos.length < 6) {
+  S.proximo -= dt;
+  if (S.tipo !== 'chefe' && S.fila > 0 && S.proximo <= 0 && S.bichos.filter((b) => b.hp > 0).length < 5) {
     criarBicho();
-    S.proximoBicho = Math.max(2.2, 5 - S.t / 40);
+    S.fila--;
+    S.proximo = 1.4;
   }
   for (const b of S.bichos) {
     const { root, corpo, patas, queixo, cabeca } = b.m;
@@ -398,28 +439,36 @@ function passoBichos(dt) {
   }
   S.bichos = S.bichos.filter((b) => {
     const some = b.hp <= 0 && b.morto > 3;
-    if (some) scene.remove(b.m.root);
+    if (some) descartar(b);
     return !some;
   });
 }
 
 /* ---------- o chefe ---------- */
-const horas = () => Math.min(5, S.t / HORA);
-function chamarSaci(assobio) {
-  if (!S.rodando || S.boss) return;
-  const forca = 0.6 + (0.4 * horas()) / 5,
-    furioso = S.sinais[2].achado,
-    a = Math.atan2(-P().x, -P().z) + rnd(-0.6, 0.6);
+function chegarSaci() {
+  const forca = forcaDoChefe(S.assobio ? S.horas : 5);
+  if (!S.assobio) S.horas = 5;
   saci.holder.visible = true;
-  saci.holder.position.set(P().x + Math.sin(a) * 7, 0, P().z + Math.cos(a) * 7);
+  saci.holder.position.set(rnd(-2, 2), 0, -4);
   olhar(saci, P().x, P().z);
-  const max = Math.round(38 * forca);
-  S.boss = { forca, furioso, hp: max, max, estado: 'espera', t: 1.2, n: 0 };
+  const max = Math.round(40 * forca);
+  S.boss = { forca, hp: max, max, estado: 'espera', t: 1.4, n: 0, aberto: 0 };
   saci.play('parado');
   shock(saci.holder.position.clone());
   estado.shake = 0.3;
-  for (const b of S.bichos) if (b.hp > 0) acertar({ p: b.m.root.position, bicho: b }, 9);
-  avisar(assobio ? 'O assobio respondeu.' : '3h. Ele veio, no auge.');
+  avisar(S.assobio ? 'O assobio respondeu.' : '3h. Ele veio, no auge.');
+}
+function acertarChefe(dano) {
+  const b = S.boss;
+  b.hp -= b.estado === 'tonto' || b.aberto > 0 ? dano * 2 : dano;
+  post.uniforms.hitS.value = 0.9;
+  spray(saci.holder.position.clone().add(V(0, 1.7, 0)), V(0, 1, 0), 18, 1.4);
+  if (b.hp <= 0) {
+    b.hp = 0;
+    b.estado = 'caido';
+    saci.play('apanhar');
+    avisar('Ele caiu. Chegue perto e prenda na garrafa.', 8);
+  }
 }
 function peneirar() {
   const b = S.boss;
@@ -446,13 +495,12 @@ function agirChefe(b) {
     saci.play('redemoinho');
   } else if (d > 3) {
     b.estado = 'pula';
-    /* furioso, ele erra a mira do pulo */
-    const erro = b.furioso ? 1.6 : 0.4;
-    b.alvo = { x: P().x + rnd(-erro, erro), z: P().z + rnd(-erro, erro) };
+    b.alvo = { x: P().x + rnd(-0.4, 0.4), z: P().z + rnd(-0.4, 0.4) };
     saci.play('pular');
+    /* quem achou o cachimbo vê onde ele vai cair */
+    if (sabe('cachimbo')) shock(V(b.alvo.x, 0, b.alvo.z));
   } else {
     b.estado = 'garra';
-    if (b.furioso) saci.holder.rotation.y += rnd(-0.6, 0.6);
     saci.play('garrada');
   }
 }
@@ -460,18 +508,17 @@ function passoChefe(dt) {
   const b = S.boss;
   if (!b) return;
   const sp = saci.holder.position,
-    vel = b.furioso ? 1.25 : 1,
     d = dist(sp, P()),
     passa = () => {
       firmar(saci);
       saci.play('parado');
       saci.from = { ...saci.from, pos: [0, saci.from?.pos?.[1] || 0, 0] };
       b.estado = 'espera';
-      b.t = (1.1 - 0.5 * b.forca) / vel;
+      b.t = 1.1 - 0.5 * b.forca;
+      prenderNaArena(sp);
     };
   b.t -= dt;
-  /* acelera a animação dele quando está furioso */
-  if (b.furioso && ['pula', 'garra'].includes(b.estado)) saci.t += dt * 0.2;
+  b.aberto -= dt;
   if (b.estado === 'espera') {
     olhar(saci, P().x, P().z);
     if (b.t <= 0) agirChefe(b);
@@ -480,6 +527,13 @@ function passoChefe(dt) {
       const k = Math.min(1, dt / Math.max(dt, JUMP.land - saci.t));
       sp.x += (b.alvo.x - sp.x) * k;
       sp.z += (b.alvo.z - sp.z) * k;
+    }
+    if (sabe('cachimbo') && saci.t < JUMP.land) {
+      b.marca = (b.marca || 0) - dt;
+      if (b.marca <= 0) {
+        b.marca = 0.35;
+        shock(V(b.alvo.x, 0, b.alvo.z));
+      }
     }
     if (!b.feito && saci.t >= JUMP.land) {
       b.feito = true;
@@ -492,12 +546,14 @@ function passoChefe(dt) {
       const f = frente(saci),
         cos = ((P().x - sp.x) * f.x + (P().z - sp.z) * f.z) / (d || 1);
       if (d < 3.4 && cos > 0.55) ferir(Math.round(21 * b.forca), true);
+      /* quem achou o leite sabe bater na hora certa */
+      if (sabe('leite')) b.aberto = 1.6;
     }
     if (saci.t >= saci.anims.garrada.len) passa();
   } else if (b.estado === 'gira') {
     if (saci.t > 0.5 && saci.t < 2.15) {
-      sp.x += ((P().x - sp.x) / (d || 1)) * 1.9 * vel * dt;
-      sp.z += ((P().z - sp.z) / (d || 1)) * 1.9 * vel * dt;
+      sp.x += ((P().x - sp.x) / (d || 1)) * 1.9 * dt;
+      sp.z += ((P().z - sp.z) / (d || 1)) * 1.9 * dt;
       b.tique = (b.tique || 0) - dt;
       if (d < 2 && b.tique <= 0) {
         b.tique = 0.5;
@@ -511,87 +567,90 @@ function passoChefe(dt) {
   } else if (b.estado === 'caido') {
     saci.t = Math.min(saci.t, 0.12);
   } else if (b.estado === 'preso') {
-    const k = Math.max(0.02, b.t / 1.4);
-    saci.holder.scale.multiplyScalar(k);
+    saci.holder.scale.multiplyScalar(Math.max(0.02, b.t / 1.4));
     sp.lerp(P(), dt * 2);
     saci.holder.rotation.y += dt * 14;
     puff(sp.clone(), 1, 1.4);
-    if (b.t <= 0) {
+    if (b.t <= 0 && !S.fim) {
       saci.holder.visible = false;
-      S.fim = true;
       terminar(true);
     }
   }
 }
 
 /* ---------- passo ---------- */
-function passoRastro(dt) {
+function passoCacada(dt) {
   if (!S) return;
-  for (const s of S.sinais) s.aro.scale.setScalar(1 + Math.sin(performance.now() / 260) * 0.1);
+  if (S.alvo) S.alvo.aro.scale.setScalar(1 + Math.sin(performance.now() / 260) * 0.1);
   if (!S.rodando) return;
-  S.t += dt;
   S.avisoT -= dt;
-  if (S.avisoT <= 0) aviso.textContent = '';
+  if (S.avisoT <= 0) tela.aviso.textContent = '';
   passoCacador(dt);
   if (!S.rodando) return;
   passoBichos(dt);
-  passoChefe(dt);
-  if (!S.boss && horas() >= 5) chamarSaci(false);
-  S.sinais.forEach((s, i) => {
-    if (s.achado || !s.g.visible || dist(s.p, P()) > 1.1) return;
-    s.achado = true;
-    s.aro.visible = false;
-    avisar(s.msg, 5);
-    const prox = S.sinais[i + 1];
-    if (prox) {
-      prox.g.visible = true;
-      for (const q of prox.rastro) q.visible = true;
-    }
-  });
+  if (S.tipo === 'chefe') {
+    if (!S.boss && (S.proximo -= dt) <= 0) chegarSaci();
+    passoChefe(dt);
+  } else if (S.golpe?.tipo !== 'morto') passoParada(dt);
   atualizarTela();
 }
+function passoParada(dt) {
+  if (S.tipo === 'mascate') {
+    const d = dist(S.loja.p, P());
+    if (d < 1.4 && !S.loja.aberta) {
+      S.loja.aberta = true;
+      loja();
+    }
+    return;
+  }
+  if (S.alvo && dist(S.alvo.p, P()) < 1.1) return aprender();
+  const limpo = S.fila <= 0 && !S.bichos.some((b) => b.hp > 0);
+  S.feito = limpo && !S.alvo ? S.feito + dt : 0;
+  if (S.feito > 0.9) {
+    if (S.tipo === 'mata') premio();
+    else concluir();
+  }
+}
 function atualizarTela() {
-  const min = 22 * 60 + Math.floor((horas() * 60) / 10) * 10;
-  relogio.textContent = `${Math.floor(min / 60) % 24}h${String(min % 60).padStart(2, '0')}`;
-  sinaisTxt.textContent = `sinais ${S.sinais.filter((s) => s.achado).length}/3`;
-  vida.style.width = `${S.hp}%`;
+  tela.relogio.textContent = horaTexto(S.horas);
+  tela.moedas.textContent = `${S.moedas} patacas`;
+  tela.vida.style.width = `${S.hp}%`;
   const b = S.boss;
-  barraChefe.hidden = !b;
-  if (b) vidaChefe.style.width = `${(100 * b.hp) / b.max}%`;
-  bAssobio.hidden = !!b;
-  bPeneira.hidden = !(b && S.sinais[1].achado && b.estado === 'gira');
+  tela.barraChefe.hidden = !b;
+  if (b) tela.vidaChefe.style.width = `${(100 * b.hp) / b.max}%`;
+  bPeneira.hidden = !(b && sabe('crina') && b.estado === 'gira');
   bPrender.hidden = !(b?.estado === 'caido' && dist(saci.holder.position, P()) < 4);
   bPesado.disabled = S.cd.pesado > 0;
   bEsquiva.disabled = S.cd.esquiva > 0;
 }
 
 /* ---------- entrar, sair e dedo na tela ---------- */
-function entrarRastro() {
-  hud.hidden = false;
+function entrarCacada() {
+  tela.hud.hidden = false;
   document.body.classList.add('cacando');
-  preparar();
-  atualizarTela();
+  novaNoite();
 }
-function sairRastro() {
-  if (hud.hidden) return;
-  hud.hidden = true;
+function sairCacada() {
+  if (tela.hud.hidden) return;
+  tela.hud.hidden = true;
   document.body.classList.remove('cacando');
   hunter.legs = null;
-  limpar();
+  limparArea();
+  parar();
   S = null;
 }
 function aoSair(fn) {
-  sair.onclick = fn;
+  tela.sair.onclick = fn;
 }
 let toque = null;
 canvas.addEventListener('pointerdown', (e) => {
   if (!S?.rodando || toque) return;
   toque = { id: e.pointerId, x: e.clientX, y: e.clientY };
   canvas.setPointerCapture(e.pointerId);
-  manche.hidden = false;
-  manche.style.left = `${e.clientX}px`;
-  manche.style.top = `${e.clientY}px`;
-  pino.style.transform = '';
+  tela.manche.hidden = false;
+  tela.manche.style.left = `${e.clientX}px`;
+  tela.manche.style.top = `${e.clientY}px`;
+  tela.pino.style.transform = '';
 });
 canvas.addEventListener('pointermove', (e) => {
   if (toque?.id !== e.pointerId) return;
@@ -599,7 +658,7 @@ canvas.addEventListener('pointermove', (e) => {
     y = e.clientY - toque.y,
     d = Math.hypot(x, y),
     k = d > 46 ? 46 / d : 1;
-  pino.style.transform = `translate(${x * k}px, ${y * k}px)`;
+  tela.pino.style.transform = `translate(${x * k}px, ${y * k}px)`;
   dir.x = d > 10 ? x / d : 0;
   dir.z = d > 10 ? y / d : 0;
 });
@@ -607,7 +666,7 @@ const soltar = (e) => {
   if (toque?.id !== e.pointerId) return;
   toque = null;
   dir.x = dir.z = 0;
-  manche.hidden = true;
+  tela.manche.hidden = true;
 };
 canvas.addEventListener('pointerup', soltar);
 canvas.addEventListener('pointercancel', soltar);
@@ -631,8 +690,17 @@ function moverPorTecla() {
   dir.x = x / d;
   dir.z = z / d;
 }
-hud.hidden = true;
 /* usado pelos testes para jogar sozinho */
-const verRastro = () => ({ S, dir, pos: P(), chefe: saci.holder.position, pesado, esquivar, chamarSaci, prender, peneirar });
+const verCacada = () => ({
+  S,
+  dir,
+  caderno,
+  pos: P(),
+  chefe: saci.holder.position,
+  pesado,
+  esquivar,
+  prender,
+  peneirar,
+});
 
-export { aoSair, entrarRastro, passoRastro, sairRastro, verRastro };
+export { aoSair, entrarCacada, passoCacada, sairCacada, verCacada };

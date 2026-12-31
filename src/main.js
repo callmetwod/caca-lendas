@@ -31,7 +31,7 @@ import { JUMP } from './anim/saci.js';
 import { camera, fire, key, moon, scene } from './core/scene.js';
 import { hSmear, sSmear } from './fx/trails.js';
 import { trees } from './world/scenery.js';
-import { passoRastro, verRastro } from './game/rastro.js';
+import { passoCacada, verCacada } from './game/cacada.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
 import { renderer } from './core/renderer.js';
 
@@ -49,7 +49,7 @@ function step(real) {
   }
   time += dt;
   if (estado.mode === 'confronto') runScript(dt);
-  if (estado.mode === 'rastro') passoRastro(dt);
+  if (estado.mode === 'rastro') passoCacada(dt);
   for (const a of [hunter, saci]) {
     if (!a.holder.visible) continue;
     const before = a.t;
@@ -259,5 +259,5 @@ window.__cm = {
     render();
   },
   yaw: (v) => (estado.yaw = v),
-  rastro: verRastro,
+  cacada: verCacada,
 };
