@@ -9,16 +9,21 @@ Documento vivo. **Decidido** é o que já foi fechado; **Proposta** ainda pode m
 - Ataque básico automático; golpe pesado e esquiva em botões (a testar).
 - Dano não mata a lenda: só a enfraquece, até dar para capturar.
 - Capturada, a lenda volta para casa. O jogador escolhe se a leva na garrafa, e a garrafa pode quebrar.
-- Rastro antes do chefe.
+- Rastro antes do chefe (a forma ainda será testada em jogo).
+- A garrafa que quebra e solta a lenda (aprovada).
+- Sons vindos de bancos com licença livre, nunca gerados por código.
+- Publicar no GitHub Pages só na primeira versão jogável, com pelo menos 3 chefes.
 
 ## Propostas
 
 ### Rastro
-A caçada começa sem o chefe na tela. Espalhados pela mata há **sinais**: crina de cavalo com nó, marca de redemoinho, cheiro de cachimbo.
+A noite começa às 22h, sem o chefe. Há três sinais escondidos na mata. Examinar um leva uns segundos parado, com os bichos vindo:
 
-- Cada sinal encontrado revela algo do chefe daquela noite (um truque, um humor, um ponto fraco) e libera uma resposta, como levar a peneira certa.
-- Procurar gasta a noite, e quanto mais tarde, mais forte o chefe chega.
-- A escolha: caçar cedo e no escuro, ou chegar preparado e enfrentar algo pior.
+- crina com nó: hoje ele usa o redemoinho (você ganha uma peneirada);
+- cachimbo ainda quente: mostra onde está o próximo sinal;
+- leite talhado: ele está furioso e mais rápido, mas erra mais.
+
+Um botão de **assobiar** chama o chefe na hora que o jogador quiser. Se não assobiar, ele chega às 3h, na força máxima.
 
 ### A garrafa
 - Levar uma lenda dá um poder dela (o Saci: um redemoinho).
@@ -28,7 +33,10 @@ A caçada começa sem o chefe na tela. Espalhados pela mata há **sinais**: crin
 - Deixar a lenda em casa é mais seguro e não dá poder.
 
 ### Superstições
-Cartas escolhidas antes da caçada, cada uma com bênção e proibição. Ex.: "não assobiar à noite" (não usar o ataque carregado) em troca de passar despercebido. Quebrou a regra, vem o castigo.
+Uma promessa escolhida antes da caçada. A regra precisa ser vista na tela e obedecida jogando, sem travar botão:
+
+- **Não pisar em cova:** você bate mais forte. Pisou, o morto levanta e vem atrás.
+- **Não tomar remédio até clarear:** o facão alcança mais longe. Curou, perde o bônus até o fim da noite.
 
 ### Época
 Interior do Brasil por volta dos anos 1940, antes da luz elétrica chegar.

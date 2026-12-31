@@ -12,10 +12,12 @@
 - [ ] Vida, dano e primeiro bicho corrompido em bando
 
 ## Fase 2: primeira caçada completa
-- [ ] Rastro
+- [ ] Rastro (protótipo para decidir se fica)
 - [ ] Saci como chefe, maior e com pulo melhor
 - [ ] Captura e garrafa
 
 ## Fase 3: armas e combinações
 ## Fase 4: progressão e segunda lenda
-## Fase 5: som, polimento e lançamento
+## Fase 5: som (banco de sons), polimento e lançamento
+
+O GitHub Pages entra na primeira versão jogável, com pelo menos 3 chefes.

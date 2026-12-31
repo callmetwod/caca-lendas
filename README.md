@@ -12,7 +12,7 @@ Um jogo da **Pé Virado Jogos**.
 
 ## Em que pé está
 
-**Teste de arte.** Dá para ver o caçador e o Saci, tocar cada animação e assistir a um confronto automático. Ainda não dá para jogar: controles, inimigos, vida e progressão são os próximos passos do [roadmap](docs/ROADMAP.md).
+**Teste de arte.** Dá para ver o caçador e o Saci, tocar cada animação e assistir a um confronto automático. Ainda não dá para jogar: controles, inimigos, vida e progressão são os próximos passos do [roadmap](ROADMAP.md).
 
 ## Rodar
 
@@ -29,7 +29,7 @@ O `npm start` não exige instalar nada. O three.js vem de CDN, então é preciso
 ```bash
 npm install                      # ferramentas de teste e build
 npx playwright install chromium  # navegador usado pelo teste, só na primeira vez
-npm test                         # abre o jogo, roda as animações e falha se houver erro
+npm run check                    # formatação, lint, testes unitários e de navegador
 npm run build                    # gera dist/caca-lendas.html, o jogo num arquivo só
 ```
 
@@ -45,12 +45,12 @@ src/
   render/  passada pixelada e contorno opcional
   ui/      botões e giro da câmera
   game/    atores e roteiro do confronto
-tools/     servidor local e build
-tests/     teste de fumaça
+scripts/   servidor local e build
+tests/     unit (regras puras) e e2e (navegador)
 docs/      design, arte, arquitetura e roadmap
 ```
 
-Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A ideia do jogo em uma página: [docs/CONCEITO.md](docs/CONCEITO.md).
 
 ## Pode usar o código?
 

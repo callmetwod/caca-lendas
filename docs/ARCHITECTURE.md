@@ -22,4 +22,4 @@ O que mais de um módulo altera (modo, tremor de tela, pausa) fica em `src/core/
 `rnd` usa semente fixa: o cenário sai igual a cada carregamento. A ordem dos imports em `main.js` define a ordem do sorteio.
 
 ## Testes
-`npm test` abre o jogo em um Chromium sem tela e roda todas as animações. `window.__cm` expõe atalhos para testes e capturas.
+`npm run test:unit` testa as regras puras com `node:test`. `npm run test:e2e` abre o jogo e o arquivo do build em um Chromium sem tela e roda todas as animações. `window.__cm` expõe atalhos para testes e capturas.

@@ -1,3 +1,9 @@
+# Créditos
+
+Caça-Lendas é um jogo da Pé Virado Jogos, feito com ajuda de IA (Claude).
+
+Modelos, cenário e animações são código próprio. O jogo ainda não tem música, efeitos sonoros, imagens ou fontes de terceiros. Os sons virão de bancos com licença livre, e cada um será listado aqui com autor e licença.
+
 # Componentes de terceiros
 
 ## three.js
