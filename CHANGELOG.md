@@ -10,6 +10,7 @@ Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Patacas, remédio e quatro melhorias que valem até o fim da caçada.
 
 ### Mudado
+- Com o celular em pé, a câmera recua e o caçador fica do mesmo tamanho que deitado.
 - As pistas substituem os três sinais soltos numa clareira única; o que se aprende vale para as próximas noites.
 - Caçada dividida em regras, cenário, telas e jogo.
 

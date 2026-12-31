@@ -146,7 +146,8 @@ function step(real) {
   /* o chefe pede a câmera mais aberta */
   if (estado.mode === 'saci') dist *= saci.name === 'redemoinho' || saci.name === 'pular' ? 1.6 : 1.3;
   if (estado.gameCam) dist = portrait ? 29 : 19;
-  if (estado.mode === 'rastro') dist = portrait ? 21 : 15;
+  /* em pé, a câmera recua para o caçador ficar do mesmo tamanho que no celular deitado */
+  if (estado.mode === 'rastro') dist = portrait ? Math.min(30, 15 / camera.aspect) : 15;
   scene.fog.near = dist + 1;
   scene.fog.far = dist + 15;
   const focus = hunter.holder.visible ? hunter : saci;
