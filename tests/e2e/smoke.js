@@ -63,7 +63,7 @@ try {
     window.__cm.setMode('cacador');
     const { medir } = await import('/tests/e2e/clip-probe.js');
     const ruins = [];
-    for (const nome of ['talho', 'combo', 'golpe_pesado', 'correr', 'esquiva']) {
+    for (const nome of ['talho', 'combo', 'golpe_pesado', 'tiro', 'carga', 'correr', 'esquiva']) {
       const soma = (await medir(nome)).reduce((s, q) => s + q.total, 0);
       if (soma > 0.05) ruins.push(`${nome}: arma dentro do corpo (${soma.toFixed(2)})`);
     }

@@ -321,3 +321,68 @@ body.cacando header {
 .h-veu.cheio {
   opacity: 1;
 }
+
+/* ---------- minimapa do nível ---------- */
+.h-mini {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 100px);
+  right: 12px;
+  pointer-events: none;
+}
+.h-mini i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1px solid #6a5c52;
+  background: #171214;
+  color: #e0a040;
+  font: 700 11px/13px system-ui;
+  font-style: normal;
+  text-align: center;
+}
+.h-mini i.vista {
+  background: #4a3c34;
+}
+.h-mini i.aqui {
+  background: #c03a2a;
+  border-color: #ffd8a0;
+  color: #fff;
+}
+.h-mini[hidden] {
+  display: none;
+}
+.h-aviso {
+  padding: 0 84px;
+}
+
+/* ---------- setas das saídas ---------- */
+.h-setas i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: solid #ffc060;
+  border-width: 4px 0 0 4px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.h-setas .n {
+  top: calc(env(safe-area-inset-top) + 130px);
+  left: calc(50% - 9px);
+  rotate: 45deg;
+}
+.h-setas .s {
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+  left: calc(50% - 9px);
+  rotate: 225deg;
+}
+.h-setas .o {
+  left: 14px;
+  top: 50%;
+  rotate: -45deg;
+}
+.h-setas .l {
+  right: 14px;
+  top: 50%;
+  rotate: 135deg;
+}

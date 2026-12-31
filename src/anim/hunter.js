@@ -18,6 +18,20 @@ const H_guard = {
   pos: [0, -0.07, 0],
 };
 const G = (extra) => ({ ...H_guard, ...extra });
+/* de lado para o alvo, braço do bacamarte esticado e o facão recolhido atrás */
+const MIRA = {
+  torso: [0.1, -0.45, 0],
+  head: [-0.05, 0.45, 0],
+  shL: [-1.55, 0, 0.1],
+  elL: [-0.05, 0, 0],
+  shR: [0.15, 0, -0.6],
+  elR: [-0.7, 0, 0],
+  hipL: [-0.6, 0, 0.14],
+  kneeL: [0.65, 0, 0],
+  hipR: [0.35, 0, -0.16],
+  kneeR: [0.6, 0, 0],
+  pos: [0, -0.16, 0],
+};
 const hunterAnims = {
   parado: {
     len: 4.8,
@@ -86,6 +100,64 @@ const hunterAnims = {
         coatR: [0.3, 0, -0.14 - comp * 0.06],
       };
     },
+  },
+  /* tiro de bacamarte: ergue, firma a base, o coice joga o braço para cima e o corpo para trás */
+  tiro: {
+    len: 0.95,
+    hit: 0.3,
+    keys: [
+      [0, H_guard],
+      [0.16, G(MIRA), 'out'],
+      [0.29, G({ ...MIRA, pos: [0, -0.19, -0.02], sq: [-0.05, 0, 0] })],
+      [
+        0.37,
+        G({
+          ...MIRA,
+          torso: [-0.3, -0.7, 0.06],
+          head: [0.1, 0.65, 0],
+          shL: [-2.25, 0, 0.3],
+          elL: [-0.55, 0, 0],
+          shR: [0.5, 0, -0.85],
+          kneeL: [0.35, 0, 0],
+          kneeR: [0.95, 0, 0],
+          pos: [0, -0.14, -0.3],
+          sq: [0.07, 0, 0],
+          coatB: [-0.3, 0, 0],
+        }),
+        'snap',
+      ],
+      [0.56, G({ ...MIRA, torso: [0.02, -0.55, 0], shL: [-1.7, 0, 0.2], elL: [-0.3, 0, 0], pos: [0, -0.18, -0.3] }), 'out'],
+      [0.95, { ...H_guard, pos: [0, -0.07, -0.3] }],
+    ],
+  },
+  /* carga dupla: mais tempo puxando o ar e um coice que quase derruba */
+  carga: {
+    len: 1.4,
+    hit: 0.58,
+    keys: [
+      [0, H_guard],
+      [0.24, G(MIRA), 'out'],
+      [0.56, G({ ...MIRA, torso: [0.3, -0.45, 0], shR: [0.35, 0, -0.75], pos: [0, -0.28, -0.04], sq: [-0.1, 0, 0] })],
+      [
+        0.66,
+        G({
+          ...MIRA,
+          torso: [-0.6, -0.8, 0.1],
+          head: [0.25, 0.7, 0],
+          shL: [-2.7, 0, 0.4],
+          elL: [-0.75, 0, 0],
+          shR: [0.9, 0, -1.1],
+          kneeL: [0.2, 0, 0],
+          kneeR: [1.2, 0, 0],
+          pos: [0, -0.1, -0.65],
+          sq: [0.12, 0, 0],
+          coatB: [-0.5, 0, 0],
+        }),
+        'snap',
+      ],
+      [0.95, G({ ...MIRA, torso: [0.35, -0.4, 0], shL: [-1.1, 0, 0.3], elL: [-0.5, 0, 0], pos: [0, -0.26, -0.65] }), 'back'],
+      [1.4, { ...H_guard, pos: [0, -0.07, -0.65] }],
+    ],
   },
   talho: {
     len: 0.95,

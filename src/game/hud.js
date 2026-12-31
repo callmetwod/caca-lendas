@@ -53,6 +53,36 @@ function janela(titulo, texto, botoes, { travar = 0, corpo } = {}) {
   acoes.hidden = true;
   painel.scrollTop = 0;
 }
+const mini = el('div', 'h-mini', '', hud);
+/* clareiras visitadas e as vizinhas delas, ainda como "?" */
+function minimapa(nivel) {
+  mini.textContent = '';
+  mini.hidden = !nivel;
+  if (!nivel) return;
+  const { salas, atual, fim } = nivel,
+    conhecida = (s, i) => s.vista || Object.values(s.portas).some((j) => salas[j].vista) || i === atual,
+    xs = salas.map((s) => s.x),
+    ys = salas.map((s) => s.y),
+    x0 = Math.min(...xs),
+    y1 = Math.max(...ys);
+  mini.style.width = `${(Math.max(...xs) - x0 + 1) * 18}px`;
+  mini.style.height = `${(y1 - Math.min(...ys) + 1) * 18}px`;
+  salas.forEach((s, i) => {
+    if (!conhecida(s, i)) return;
+    const c = el('i', i === atual ? 'aqui' : s.vista ? 'vista' : 'nova', i === fim ? '★' : s.vista ? '' : '?', mini);
+    c.style.left = `${(s.x - x0) * 18}px`;
+    c.style.top = `${(y1 - s.y) * 18}px`;
+  });
+}
+const setasEl = el('div', 'h-setas', '', hud);
+/* quando o mato abre, uma seta na borda da tela aponta cada saída */
+function setas(lados) {
+  const chave = lados.join('');
+  if (setasEl.dataset.lados === chave) return;
+  setasEl.dataset.lados = chave;
+  setasEl.textContent = '';
+  for (const l of lados) el('i', l, '', setasEl);
+}
 const fecharJanela = () => {
   painel.hidden = true;
   acoes.hidden = false;
@@ -151,11 +181,13 @@ export {
   janela,
   manche,
   mapa,
+  minimapa,
   moedas,
   mostrarCaderno,
   pino,
   relogio,
   sair,
+  setas,
   vida,
   vidaChefe,
 };

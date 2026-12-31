@@ -14,6 +14,7 @@ import './anim/actor.js';
 import './game/actors.js';
 import './fx/particles.js';
 import './fx/events.js';
+import { updateTiro } from './fx/tiro.js';
 import './fx/trails.js';
 import './render/pixel.js';
 import './ui/ui.js';
@@ -124,6 +125,7 @@ function step(real) {
   sSmear(saci, () => [saci.j.elR.getWorldPosition(V()), saci.j.handR.localToWorld(V(0, -0.34, 0.04))]);
   updateBlood(dt);
   updateDust(dt);
+  updateTiro(dt);
   updateGhosts(dt);
   const dead = saci.name === 'morrer';
   const spinning = saci.name === 'redemoinho' && saci.t > 0.3 && saci.t < 2.12;

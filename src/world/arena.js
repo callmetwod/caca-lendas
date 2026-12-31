@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 import { add, ball, box, cone, joint, limb, mat, rnd } from '../core/toolkit.js';
 import { scene } from '../core/scene.js';
+import { LADOS } from '../rules/nivel.js';
 
 const RAIO = 8.6;
 const brilho = (cor, e) => mat(cor, { emissive: e, emissiveIntensity: 1 });
-let grupo = null;
+let grupo = null,
+  barreiras = [];
 
 function limparArena() {
   if (grupo) {
@@ -13,27 +15,101 @@ function limparArena() {
     grupo.traverse((o) => o.geometry?.dispose());
   }
   grupo = null;
+  barreiras = [];
 }
 
 /* mato e toco em volta: mais alto ao fundo, baixo na frente para não tapar a câmera */
-function cercar(g, folha) {
+function cercar(g, folha, portas) {
   for (let i = 0; i < 74; i++) {
     const a = (i / 74) * Math.PI * 2,
       r = RAIO + 0.55 + rnd(-0.15, 0.35),
       x = Math.sin(a) * r,
       z = Math.cos(a) * r,
       alto = z < -2 ? 1.6 : z < 4 ? 1 : 0.55;
+    /* onde há porta o mato abre para a trilha */
+    if (portas.some((l) => Math.abs(Math.atan2(Math.sin(a - LADOS[l].ang), Math.cos(a - LADOS[l].ang))) < 0.22)) continue;
     add(g, cone(rnd(0.3, 0.5), alto * rnd(0.7, 1.2), 5), folha, x, alto * 0.4, z, rnd(-0.2, 0.2), rnd(0, 6), rnd(-0.2, 0.2));
     if (i % 3 === 0)
       add(g, limb(0.09, 0.05, alto * 1.3, 0.01, 5), 0x1c1714, x * 1.03, alto * 0.65, z * 1.03, rnd(-0.3, 0.3), 0, rnd(-0.3, 0.3));
   }
 }
 
-function montarArena(tipo) {
+/* a trilha de terra que sai pela porta e o espinheiro que a fecha enquanto há bicho */
+function porta(lado, aberta) {
+  const a = LADOS[lado].ang,
+    g = joint(grupo, 0, 0, 0);
+  g.rotation.y = a;
+  for (let i = 0; i < 10; i++)
+    add(g, limb(rnd(0.3, 0.6), rnd(0.35, 0.7), 0.012, 0.002, 7), 0x4e3a2c, rnd(-0.35, 0.35), 0.008 + i * 0.001, RAIO - 1.2 + i * 0.5);
+  for (const x of [-1.15, 1.15]) {
+    add(g, limb(0.12, 0.08, 1.3, 0.01, 6), 0x2a2018, x, 0.65, RAIO + 0.15, 0, 0, -x * 0.1);
+    add(g, box(0.08, 0.14, 0.08, 0.02), brilho(0xffb050, 0xc06a18), x * 1.03, 1.36, RAIO + 0.15);
+  }
+  const espinho = joint(g, 0, aberta ? -1.3 : 0, RAIO + 0.1);
+  for (let i = 0; i < 16; i++) {
+    const x = -1 + (i / 15) * 2;
+    add(
+      espinho,
+      limb(0.05, 0.015, rnd(0.7, 1.2), 0.005, 5),
+      0x4a1e18,
+      x,
+      rnd(0.3, 0.55),
+      rnd(-0.12, 0.12),
+      rnd(-0.4, 0.4),
+      0,
+      rnd(-0.7, 0.7),
+    );
+  }
+  espinho.userData.aberta = aberta;
+  barreiras.push(espinho);
+}
+function abrirPortas() {
+  for (const b of barreiras) b.userData.aberta = true;
+}
+/* o espinheiro afunda na terra em vez de sumir */
+function passoArena(dt) {
+  for (const b of barreiras) if (b.userData.aberta && b.position.y > -1.3) b.position.y -= dt * 1.6;
+}
+
+function bau(x, z) {
+  const g = joint(grupo, x, 0, z);
+  add(g, box(0.9, 0.42, 0.55, 0.02), 0x4a2a18, 0, 0.21, 0);
+  const tampa = joint(g, 0, 0.42, -0.27);
+  add(tampa, box(0.92, 0.18, 0.57, 0.05), 0x5a3420, 0, 0.09, 0.27);
+  for (const d of [-0.3, 0.3]) add(tampa, box(0.07, 0.2, 0.59, 0.004), 0xb08a40, d, 0.09, 0.27);
+  add(g, box(0.12, 0.14, 0.05, 0.004), brilho(0xffc060, 0xa06018), 0, 0.36, 0.29);
+  return { abrir: () => (tampa.rotation.x = -1.9) };
+}
+
+/* a outra arma, esquecida num toco, com um aro para achar */
+function armaNoToco(arma, x, z) {
+  const g = joint(grupo, x, 0, z);
+  add(g, limb(0.34, 0.42, 0.45, 0.02, 8), 0x3a2a1c, 0, 0.22, 0);
+  let peca = null;
+  const desenhar = (qual) => {
+    if (peca) g.remove(peca);
+    peca = joint(g, 0, 0.52, 0);
+    if (qual === 'bacamarte') {
+      add(peca, box(0.3, 0.09, 0.11, 0.008), 0x5a3418, -0.25, 0, 0);
+      add(peca, limb(0.05, 0.05, 0.45, 0.004, 8), 0x6a6e72, 0.12, 0.02, 0, 0, 0, Math.PI / 2);
+      add(peca, limb(0.09, 0.05, 0.12, 0.004, 8), 0xb08a40, 0.4, 0.02, 0, 0, 0, -Math.PI / 2);
+    } else {
+      add(peca, box(0.24, 0.07, 0.07, 0.008), 0x3e271a, -0.34, 0, 0);
+      add(peca, box(0.66, 0.035, 0.18, 0.006), 0x9aa0a6, 0.1, 0, 0);
+      add(peca, box(0.16, 0.036, 0.1, 0.006), 0x9aa0a6, 0.45, 0, 0.06, 0, -0.6, 0);
+    }
+  };
+  desenhar(arma);
+  add(g, new THREE.TorusGeometry(0.7, 0.025, 4, 22), brilho(0x80c8ff, 0x2a6aa0), 0, 0.04, 0, Math.PI / 2);
+  return { trocar: desenhar };
+}
+
+function montarArena(tipo, portas = [], aberta = true) {
   limparArena();
   grupo = new THREE.Group();
   scene.add(grupo);
-  cercar(grupo, tipo === 'mata' ? 0x1f3022 : tipo === 'chefe' ? 0x2a1a18 : 0x242a20);
+  cercar(grupo, tipo === 'mata' ? 0x1f3022 : tipo === 'chefe' ? 0x2a1a18 : 0x242a20, portas);
+  for (const l of portas) porta(l, aberta);
   if (tipo === 'mata')
     for (let i = 0; i < 90; i++) {
       const a = rnd(0, 6.28),
@@ -97,4 +173,4 @@ function mascate(x, z) {
   return g;
 }
 
-export { RAIO, limparArena, mascate, montarArena, objetoPista, pegadas };
+export { RAIO, abrirPortas, armaNoToco, bau, limparArena, mascate, montarArena, objetoPista, passoArena, pegadas };

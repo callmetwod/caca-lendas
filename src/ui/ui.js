@@ -15,6 +15,8 @@ const labels = {
   talho: 'Talho',
   combo: 'Combo',
   golpe_pesado: 'Golpe pesado',
+  tiro: 'Tiro',
+  carga: 'Carga dupla',
   esquiva: 'Esquiva',
   apanhar: 'Apanhar',
   morrer: 'Morrer',

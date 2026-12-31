@@ -15,7 +15,7 @@ const PISTAS = [
 ];
 
 const MELHORIAS = [
-  { id: 'fio', nome: 'Facão amolado', desc: 'golpe comum mais forte', preco: 5 },
+  { id: 'fio', nome: 'Ferro bem cuidado', desc: 'ataque comum mais forte', preco: 5 },
   { id: 'couro', nome: 'Gibão reforçado', desc: 'apanha 20% menos', preco: 5 },
   { id: 'braco', nome: 'Braço de lenhador', desc: 'golpe pesado mais forte', preco: 4 },
   { id: 'folego', nome: 'Fôlego de vaqueiro', desc: 'esquiva volta mais cedo', preco: 3 },
