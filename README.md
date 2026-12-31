@@ -1,0 +1,76 @@
+# Caça-Lendas
+
+[![testes](https://github.com/callmetwod/caca-lendas/actions/workflows/ci.yml/badge.svg)](https://github.com/callmetwod/caca-lendas/actions/workflows/ci.yml)
+
+Roguelite de horror com o folclore brasileiro. Celular primeiro, no navegador, em 3D low poly pixelado, sem nenhum arquivo de arte: modelos, cenário e animações são feitos só com código.
+
+Um jogo da **Pé Virado Jogos**.
+
+| O caçador | O golpe | O Saci |
+| --- | --- | --- |
+| ![Caçador com chapéu de couro, sobretudo, facão de gancho e bacamarte](docs/media/cacador.jpg) | ![Golpe de facão visto pela câmera do jogo](docs/media/golpe.jpg) | ![Saci em versão de horror](docs/media/saci.jpg) |
+
+## Em que pé está
+
+**Teste de arte.** Dá para ver o caçador e o Saci, tocar cada animação e assistir a um confronto automático. Ainda não dá para jogar: controles, inimigos, vida e progressão são os próximos passos do [roadmap](docs/ROADMAP.md).
+
+## Rodar
+
+Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
+
+```bash
+git clone https://github.com/callmetwod/caca-lendas.git
+cd caca-lendas
+npm start          # abre em http://localhost:8080
+```
+
+O `npm start` não exige instalar nada. O three.js vem de CDN, então é preciso estar online.
+
+```bash
+npm install                      # ferramentas de teste e build
+npx playwright install chromium  # navegador usado pelo teste, só na primeira vez
+npm test                         # abre o jogo, roda as animações e falha se houver erro
+npm run build                    # gera dist/caca-lendas.html, o jogo num arquivo só
+```
+
+## Como o código está organizado
+
+```
+src/
+  core/    renderizador, cena, estado e ferramentas de modelagem
+  world/   cenário
+  models/  caçador e Saci, montados com peças primitivas e juntas
+  anim/    poses, IK das pernas e o ator que dá vida aos modelos
+  fx/      sangue, poeira, redemoinho e riscos dos golpes
+  render/  passada pixelada e contorno opcional
+  ui/      botões e giro da câmera
+  game/    atores e roteiro do confronto
+tools/     servidor local e build
+tests/     teste de fumaça
+docs/      design, arte, arquitetura e roadmap
+```
+
+Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Pode usar o código?
+
+Pode, com uma condição simples: **use para fazer o seu jogo, não para vender o nosso**.
+
+- ✅ Estudar, modificar e usar partes do código nos seus projetos, inclusive comerciais.
+- ✅ Vender o **seu** jogo, com os créditos da Pé Virado.
+- ❌ Vender, publicar ou redistribuir o Caça-Lendas como está ou com mudanças superficiais.
+- ❌ Usar os nomes "Caça-Lendas" e "Pé Virado" como se fossem seus.
+
+Crédito sugerido:
+
+> Usa código de Caça-Lendas, da Pé Virado Jogos (https://github.com/callmetwod/caca-lendas)
+
+O texto que vale é o da [LICENSE](LICENSE). Por ter essas restrições, o projeto é de **código disponível** (*source-available*), e não open source no sentido da OSI.
+
+## Uso de IA
+
+Este jogo é feito com ajuda de IA (Claude) na programação, na modelagem por código e na documentação. A direção e as decisões são do autor.
+
+## In English
+
+Caça-Lendas ("Legend Hunters") is a mobile-first horror roguelite built on Brazilian folklore, rendered as pixelated low-poly 3D, with all art generated in code. It is currently an art test. The code is source-available: you may reuse and adapt it in your own distinct games, commercial ones included, with credit to Pé Virado Jogos. You may not sell or redistribute this game as it is. See [LICENSE](LICENSE).
