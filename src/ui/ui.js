@@ -5,42 +5,124 @@ import { post, resize } from '../render/pixel.js';
 import { drops, splats } from '../fx/particles.js';
 import { scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
+import { NEWS, VERSION } from '../core/version.js';
 
 /* ---------- interface ---------- */
-const labels = { parado:'Parado', correr:'Correr', talho:'Talho', combo:'Combo', golpe_pesado:'Golpe pesado', esquiva:'Esquiva', apanhar:'Apanhar', morrer:'Morrer', pular:'Pular', garrada:'Garrada', redemoinho:'Redemoinho' };
-const tabs = { cacador:'Caçador', saci:'Saci', confronto:'Confronto' };
-const descs = { cacador:'o caçador: facão de gancho, bacamarte, chapéu de couro e a garrafa', saci:'o Saci: uma perna, mão furada, carapuça pregada no crânio', confronto:'sequência automática de combate' };
+const labels = {
+  parado: 'Parado',
+  correr: 'Correr',
+  talho: 'Talho',
+  combo: 'Combo',
+  golpe_pesado: 'Golpe pesado',
+  esquiva: 'Esquiva',
+  apanhar: 'Apanhar',
+  morrer: 'Morrer',
+  pular: 'Pular',
+  garrada: 'Garrada',
+  redemoinho: 'Redemoinho',
+};
+const tabs = { cacador: 'Caçador', saci: 'Saci', confronto: 'Confronto' };
+const descs = {
+  cacador: 'o caçador: facão de gancho, bacamarte, chapéu de couro e a garrafa',
+  saci: 'o Saci: uma perna, mão furada, carapuça pregada no crânio',
+  confronto: 'sequência automática de combate',
+};
 
-const $ = id => document.getElementById(id);
-function chip(parent, text, on, fn) { const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', on); b.onclick = fn; $(parent).appendChild(b); return b; }
+const $ = (id) => document.getElementById(id);
+function chip(parent, text, on, fn) {
+  const b = document.createElement('button');
+  b.textContent = text;
+  b.setAttribute('aria-pressed', on);
+  b.onclick = fn;
+  $(parent).appendChild(b);
+  return b;
+}
+function showVersion() {
+  $('version').textContent = `versão ${VERSION}`;
+  $('news-list').innerHTML = NEWS.map((n) => `<h3>${n.version}</h3><ul>${n.items.map((t) => `<li>${t}</li>`).join('')}</ul>`).join('');
+}
+showVersion();
+
 function ui() {
-  for (const id of ['tabs','anims','opts']) $(id).textContent = '';
-  for (const [k,v] of Object.entries(tabs)) chip('tabs', v, estado.mode===k, ()=>setMode(k));
-  if (estado.mode!=='confronto') { const a = estado.mode==='saci'?saci:hunter;
-    for (const n of Object.keys(a.anims)) chip('anims', labels[n], a.name===n, ()=>{ clearBlood(); a.play(n); ui(); }); }
-  chip('opts', 'Câmera lenta', estado.slow, ()=>{ estado.slow=!estado.slow; ui(); });
-  chip('opts', 'Câmera de jogo', estado.gameCam, ()=>{ estado.gameCam=!estado.gameCam; resize(); ui(); });
-  chip('opts', 'Contorno', estado.outline, ()=>{ setOutline(!estado.outline); ui(); });
-  chip('opts', 'Pausar', estado.paused, ()=>{ estado.paused=!estado.paused; ui(); });
-  if (estado.paused) chip('opts', 'Quadro ›', false, ()=>{ estado.avancar(1/30); ui(); });
+  for (const id of ['tabs', 'anims', 'opts']) $(id).textContent = '';
+  for (const [k, v] of Object.entries(tabs)) chip('tabs', v, estado.mode === k, () => setMode(k));
+  if (estado.mode !== 'confronto') {
+    const a = estado.mode === 'saci' ? saci : hunter;
+    for (const n of Object.keys(a.anims))
+      chip('anims', labels[n], a.name === n, () => {
+        clearBlood();
+        a.play(n);
+        ui();
+      });
+  }
+  chip('opts', 'Câmera lenta', estado.slow, () => {
+    estado.slow = !estado.slow;
+    ui();
+  });
+  chip('opts', 'Câmera de jogo', estado.gameCam, () => {
+    estado.gameCam = !estado.gameCam;
+    resize();
+    ui();
+  });
+  chip('opts', 'Contorno', estado.outline, () => {
+    setOutline(!estado.outline);
+    ui();
+  });
+  chip('opts', 'Pausar', estado.paused, () => {
+    estado.paused = !estado.paused;
+    ui();
+  });
+  if (estado.paused)
+    chip('opts', 'Quadro ›', false, () => {
+      estado.avancar(1 / 30);
+      ui();
+    });
+  chip('opts', 'Novidades', false, () => $('news').showModal());
   $('desc').textContent = descs[estado.mode];
 }
-function setOutline(v) { estado.outline = v; post.uniforms.ol.value = v?1:0; try { localStorage.setItem('cm-ol', v?'1':''); } catch {} }
-function clearBlood() { drops.length = 0; while (splats.length) scene.remove(splats.shift()); }
+function setOutline(v) {
+  estado.outline = v;
+  post.uniforms.ol.value = v ? 1 : 0;
+  try {
+    localStorage.setItem('cm-ol', v ? '1' : '');
+  } catch {}
+}
+function clearBlood() {
+  drops.length = 0;
+  while (splats.length) scene.remove(splats.shift());
+}
 function setMode(m) {
-  estado.runA = 0; estado.mode = m; clearBlood(); estado.script = 0; estado.scriptT = 0;
-  hunter.holder.visible = m!=='saci'; saci.holder.visible = m!=='cacador';
-  hunter.holder.position.set(0,0,m==='confronto'?-1.5:0); hunter.holder.rotation.y = 0;
-  saci.holder.position.set(0,0,m==='confronto'?1.5:0); saci.holder.rotation.y = m==='confronto'?Math.PI:0;
-  hunter.play('parado'); saci.play('parado');
-  estado.yaw = m==='confronto' ? 1.5 : .55;
-  try { localStorage.setItem('cm-mode', m); } catch {}
+  estado.runA = 0;
+  estado.mode = m;
+  clearBlood();
+  estado.script = 0;
+  estado.scriptT = 0;
+  hunter.holder.visible = m !== 'saci';
+  saci.holder.visible = m !== 'cacador';
+  hunter.holder.position.set(0, 0, m === 'confronto' ? -1.5 : 0);
+  hunter.holder.rotation.y = 0;
+  saci.holder.position.set(0, 0, m === 'confronto' ? 1.5 : 0);
+  saci.holder.rotation.y = m === 'confronto' ? Math.PI : 0;
+  hunter.play('parado');
+  saci.play('parado');
+  estado.yaw = m === 'confronto' ? 1.5 : 0.55;
+  try {
+    localStorage.setItem('cm-mode', m);
+  } catch {}
   ui();
 }
 let drag = null;
-canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => { if (drag!==null) { estado.yaw -= (e.clientX-drag)*.011; drag = e.clientX; } });
-canvas.addEventListener('pointerup', () => drag = null);
-canvas.addEventListener('pointercancel', () => drag = null);
+canvas.addEventListener('pointerdown', (e) => {
+  drag = e.clientX;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (drag !== null) {
+    estado.yaw -= (e.clientX - drag) * 0.011;
+    drag = e.clientX;
+  }
+});
+canvas.addEventListener('pointerup', () => (drag = null));
+canvas.addEventListener('pointercancel', () => (drag = null));
 
 export { clearBlood, setMode, setOutline, tabs, ui };
