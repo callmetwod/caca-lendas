@@ -58,6 +58,18 @@ try {
       await page.evaluate(() => window.__cm.run(1.5));
     }
   }
+  // nenhum golpe pode passar o facão ou o braço por dentro do corpo, em nenhum quadro
+  const dentro = await page.evaluate(async () => {
+    window.__cm.setMode('cacador');
+    const { medir } = await import('/tests/e2e/clip-probe.js');
+    const ruins = [];
+    for (const nome of ['talho', 'combo', 'golpe_pesado', 'correr', 'esquiva']) {
+      const soma = (await medir(nome)).reduce((s, q) => s + q.total, 0);
+      if (soma > 0.05) ruins.push(`${nome}: arma dentro do corpo (${soma.toFixed(2)})`);
+    }
+    return ruins;
+  });
+  errors.push(...dentro);
   await page.evaluate(() => {
     window.__cm.setMode('confronto');
     window.__cm.run(20);
