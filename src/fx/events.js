@@ -1,0 +1,24 @@
+// O que cada animação dispara em cada instante (impacto, poeira, tremor).
+import { V } from '../core/toolkit.js';
+import { hunter } from '../game/actors.js';
+import { ghost, puff, shock } from './particles.js';
+import { estado } from '../core/state.js';
+import { JUMP } from '../anim/saci.js';
+
+function events(a, before) { const n = a.name, t = a.t, x = v => before<v && t>=v;
+  const feet = () => a.holder.localToWorld(V(0,0,a.pose.pos?.[2]||0));
+  if (a===hunter) {
+    if (n==='correr' && (x(.01)||x(.31))) { puff(feet(), 4, .8); estado.shake = Math.max(estado.shake,.03); }
+    if (n==='talho' && x(.34)) puff(feet(), 6, 1.2);
+    if (n==='golpe_pesado' && x(.76)) { shock(a.holder.localToWorld(V(0,0,1.35))); estado.shake = Math.max(estado.shake,.22); }
+    if (n==='combo') { if (x(.34)||x(.74)) puff(feet(), 6, 1.2); if (x(1.46)) { shock(a.holder.localToWorld(V(0,0,2.1))); estado.shake = Math.max(estado.shake,.22); } }
+    if (n==='esquiva') { if (x(.1)||x(.36)) puff(feet(), 9, 1.4); for (let q=.09;q<.34;q+=.045) if (x(q)) ghost(a); }
+    if (n==='morrer') { if (x(1.45)) puff(feet(), 7, .9); if (x(3.28)) { puff(a.holder.localToWorld(V(0,0,.6)), 14, 1.5); estado.shake = Math.max(estado.shake,.12); } }
+  } else {
+    if (n==='pular') { if (x(JUMP.off)) puff(feet(), 8, 1.1); if (x(JUMP.land)) { puff(feet(), 18, 1.8); estado.shake = Math.max(estado.shake,.13); } }
+    if (n==='garrada' && x(.62)) puff(feet(), 8, 1.4);
+    if (n==='redemoinho') { if (x(.5)) puff(feet(), 16, 2); if (x(2.2)) { shock(a.holder.position.clone()); estado.shake = Math.max(estado.shake,.2); } }
+  }
+}
+
+export { events };

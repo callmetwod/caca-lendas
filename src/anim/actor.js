@@ -1,0 +1,112 @@
+// Ator: aplica poses no modelo, atraso entre juntas, contato com o chão e desmembramento.
+import * as THREE from 'three';
+import { scene } from '../core/scene.js';
+import { ease, sin, track } from './poses.js';
+import { V, rnd } from '../core/toolkit.js';
+import { splat, spray } from '../fx/particles.js';
+
+/* ---------- atores ---------- */
+const LAG = { torso:.04, head:.11, shL:.08, shR:.09, elL:.14, elR:.15, handL:.18, hipL:.02 };
+function actor(model, anims) {
+  const holder = new THREE.Group(); scene.add(holder); holder.add(model.root);
+  const joints = model.j, baseRot = {};
+  for (const [n,o] of Object.entries(joints)) if (o.isObject3D) baseRot[n] = o.rotation.clone();
+  const bias = model.bias || {};
+  const a = { holder, j:joints, root:model.root, anims, name:'', t:0, pose:{}, from:null, blend:1, detached:[],
+    play(n) { if (this.detached.length) this.restore(); this.from = ['esquiva','apanhar'].includes(this.name) ? {...this.pose, pos:[0,this.pose.pos?.[1]||0,0]} : this.pose; this.blend = 0; this.name = n; this.t = 0; },
+    update(dt) {
+      const an = this.anims[this.name]; this.t += dt;
+      if (an.loop) this.t %= an.len;
+      this.blend = Math.min(1, this.blend + dt/.09);
+      let p = this.sample(this.stepped(an, this.t));
+      if (this.from && this.blend < 1) p = track([[0,this.from],[1,p]], this.blend);
+      this.pose = p;
+      if (this.blend>=1) this.from = null;
+      this.st = this.stepped(an, this.t); this.apply(p, dt, this.st);
+    },
+    stepped(an, t) {
+      if (!an.smear && !an.dismember) return t;
+      let q = Math.floor(t*16+1e-4)/16;
+      /* não pula a pose de impacto */
+      for (const [u,v] of an.smear||[]) if (t>=v && q<v) q = v;
+      return q;
+    },
+    sample(t) { const an = this.anims[this.name]; if (an.at) return an.at(t);
+      const p = track(an.keys, Math.min(t, an.len));
+      if (an.lag) for (const [n,d] of Object.entries(LAG)) if (p[n]) p[n] = track(an.keys, Math.max(0, Math.min(t-d, an.len)))[n] || p[n];
+      return p; },
+    pose3(p) { /* só rotações e quadril, para medir */
+      for (const [n,o] of Object.entries(joints)) { if (!baseRot[n] || this.detached.some(d=>d.o===o)) continue; const r=p[n]||[0,0,0], b=baseRot[n], e=bias[n]||0; o.rotation.set(b.x+r[0]+e, b.y+r[1], b.z+r[2]); }
+      joints.hips.position.copy(joints.hips.userData.base).add(V(...(p.pos||[0,0,0])));
+    },
+    setSole(p) { this.pose3(p); this.holder.updateMatrixWorld(true); model.contacts[0][1] = joints.footC.getWorldPosition(V()).y; },
+    lowest() { this.holder.updateMatrixWorld(true); const w = V(); return Math.min(...model.contacts.map(([n,r])=>joints[n].getWorldPosition(w).y - r)); },
+    plant(w) { joints.hips.position.y -= this.lowest()*w/this.holder.scale.y; },
+    /* durante o corte, a lâmina segue o antebraço e o fio aponta pra onde o golpe vai */
+    orient(p, t) {
+      const an = this.anims[this.name]; if (!an?.smear || !joints.weapon || this.detached.length) return;
+      const win = an.smear.find(([u,v])=>t>=u-.12 && t<v+.3); if (!win) return;
+      const [u,v] = win, w = ease(Math.min(1,(t-(u-.12))/.09)) * (1-ease(Math.max(0,Math.min(1,(t-v-.15)/.15))));
+      const tv = Math.max(u+.02, Math.min(v, t)), at = tt => { this.pose3(this.sample(tt)); this.holder.updateMatrixWorld(true); return joints.handR.getWorldPosition(V()); };
+      const vel = at(tv).sub(at(tv-.02)).normalize();
+      this.pose3(p); this.holder.updateMatrixWorld(true);
+      const arm = joints.handR.getWorldPosition(V()).sub(joints.elR.getWorldPosition(V())).normalize();
+      const out = joints.handR.getWorldPosition(V()).sub(joints.torso.getWorldPosition(V())); out.y = 0; out.normalize();
+      const dir = arm.multiplyScalar(.6).addScaledVector(out,.7).addScaledVector(vel,-.25); dir.y = Math.max(-.45, Math.min(.35, dir.y)); dir.normalize();
+      const edge = vel.addScaledVector(dir, -vel.dot(dir)).normalize();
+      const y = edge.negate(), x = V().crossVectors(y, dir).normalize();
+      const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,dir));
+      const pq = joints.handR.getWorldQuaternion(new THREE.Quaternion()).invert();
+      joints.weapon.quaternion.slerp(pq.multiply(q), w);
+    },
+    apply(p, dt, t) {
+      for (const [n,o] of Object.entries(joints)) {
+        if (!baseRot[n] || this.detached.some(d=>d.o===o)) continue;
+        const r = p[n] || [0,0,0], b = baseRot[n], e = bias[n] || 0;
+        o.rotation.set(b.x+r[0]+e, b.y+r[1], b.z+r[2]);
+      }
+      this.clock = (this.clock||0) + dt;
+      joints.cap?.forEach((g,i)=>g.rotation.set(-.2-i*.17+sin(this.clock*2.6-i*.8)*.09, 0, .06+i*.05+sin(this.clock*1.9-i*.9)*.1));
+      joints.skirt?.forEach((g,i)=>g.rotation.x = -.45 - (p.spin?.[1] ? .9 : 0) + sin(this.clock*4+i*1.7)*.09);
+      const q = p.pos || [0,0,0];
+      joints.hips.position.copy(joints.hips.userData.base).add(V(...q));
+      const sq = p.sq?.[0] || 0; this.holder.scale.set(1-sq*.5, 1+sq, 1-sq*.5);
+      /* molas: pano, chapéu e lamparina atrasam em relação ao corpo */
+      if (dt>0 && joints.coatB) {
+        const vy = (q[1]-(this.py??q[1]))/dt, vz = (q[2]-(this.pz??q[2]))/dt, tw = ((p.torso?.[1]||0)-(this.ptw??0))/dt;
+        this.py=q[1]; this.pz=q[2]; this.ptw=p.torso?.[1]||0;
+        const sp2 = this.sp ||= {x:0,v:0,z:0,w:0}, h = Math.min(dt,.033);
+        sp2.v += ((Math.max(-1,Math.min(1,vz*.25 - vy*.16)) - sp2.x)*110 - sp2.v*9)*h; sp2.x += sp2.v*h;
+        sp2.w += ((Math.max(-.8,Math.min(.8,tw*.09)) - sp2.z)*90 - sp2.w*8)*h; sp2.z += sp2.w*h;
+        joints.coatB.rotation.x += Math.max(-.25,sp2.x); joints.lamp.rotation.x += sp2.x*.9; joints.lamp.rotation.z += sp2.z;
+        joints.coatL.rotation.z += Math.abs(sp2.z)*.6; joints.coatR.rotation.z -= Math.abs(sp2.z)*.6;
+        joints.hat.rotation.x = -.08 - sp2.x*.22; joints.hat.rotation.z = -sp2.z*.2;
+      }
+      const sp = p.spin || [0,0,0];
+      const c = joints.hips.userData.base.y + q[1];
+      /* gira em torno do quadril */
+      this.root.rotation.set(sp[0],sp[1],sp[2]);
+      const pivot = V(0,c,0), moved = pivot.clone().applyEuler(this.root.rotation);
+      this.root.position.copy(pivot).sub(moved);
+      if (p.plant?.[0]) this.plant(p.plant[0]);
+      if (t!==undefined) this.orient(p, t);
+      /* carapuça e saia atrasam no pulo */
+      if (dt>0 && joints.cap) { const y = joints.hips.position.y, vy = Math.max(-6,Math.min(6,(y-(this.cy??y))/dt)); this.cy = y;
+        const c = this.cs ||= {x:0,v:0}, h = Math.min(dt,.033); c.v += ((vy*.09 - c.x)*90 - c.v*7)*h; c.x += c.v*h; }
+      if (joints.cap && this.cs) { joints.cap.forEach((g,i)=>g.rotation.x += this.cs.x*(.25+i*.12)); joints.skirt.forEach(g=>g.rotation.x += this.cs.x*.9); }
+    },
+    sever(n, vel) { const o = joints[n]; const parent = o.parent, pos = o.position.clone(), rot = o.rotation.clone();
+      scene.attach(o); this.detached.push({o,parent,pos,rot,v:vel,w:V(rnd(-9,9),rnd(-9,9),rnd(-9,9)),rest:false}); },
+    restore() { for (const d of this.detached) { d.parent.add(d.o); d.o.position.copy(d.pos); d.o.rotation.copy(d.rot); } this.detached = []; },
+    falling(dt) { for (const d of this.detached) {
+      if (d.rest) continue;
+      d.v.y -= 9.8*dt; d.o.position.addScaledVector(d.v,dt);
+      d.o.rotation.x += d.w.x*dt; d.o.rotation.z += d.w.z*dt; d.o.rotation.y += d.w.y*dt;
+      if (d.o!==joints.weapon && rnd()<dt*26) spray(d.o.position, V(0,0,0), 1, .3);
+      if (d.o.position.y < .13) { d.o.position.y = d.o===joints.weapon ? .05 : .13; if (d.o!==joints.weapon) splat(d.o.position, rnd(.16,.3));
+        if (Math.abs(d.v.y)<1.4) { d.rest = true; if (d.o===joints.weapon) d.o.rotation.set(0, rnd(0,6), 1.57); else d.o.rotation.set(1.5, rnd(0,6), rnd(-.3,.3)); } else { d.v.y *= -.28; d.v.x *= .5; d.v.z *= .5; d.w.multiplyScalar(.5); } }
+    } } };
+  return a;
+}
+
+export { actor };
