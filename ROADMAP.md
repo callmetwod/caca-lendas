@@ -12,7 +12,8 @@
 - [ ] Vida, dano e primeiro bicho corrompido em bando
 
 ## Fase 2: primeira caçada completa
-- [ ] Rastro (protótipo jogável na 0.3.0; falta decidir se fica)
+- [ ] Mapa da noite com pistas e caderno (rascunho jogável na 0.4.0)
+- [ ] Identidade de HUD e telas, depois que o fluxo do mapa for aprovado (proposta)
 - [ ] Saci como chefe, maior e com pulo melhor
 - [ ] Captura e garrafa
 

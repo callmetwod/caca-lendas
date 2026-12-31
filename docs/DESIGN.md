@@ -16,14 +16,18 @@ Documento vivo. **Decidido** é o que já foi fechado; **Proposta** ainda pode m
 
 ## Propostas
 
-### Rastro
-A noite começa às 22h, sem o chefe. Há três sinais escondidos na mata. Examinar um leva uns segundos parado, com os bichos vindo:
+### Mapa da noite
+Quatro paradas, uma por hora a partir das 22h, em caminhos que se bifurcam; depois, o Saci. Não dá para ver tudo numa noite.
 
-- crina com nó: hoje ele usa o redemoinho (você ganha uma peneirada);
-- cachimbo ainda quente: mostra onde está o próximo sinal;
-- leite talhado: ele está furioso e mais rápido, mas erra mais.
+- **Pista:** ensina uma coisa do Saci (cachimbo: onde o salto cai; crina: peneira contra o redemoinho; leite: dano em dobro depois da garra).
+- **Mata fechada:** mais bichos; no fim, uma melhoria ou arnica.
+- **Mascate:** troca patacas por remédio e melhorias.
 
-Um botão de **assobiar** chama o chefe na hora que o jogador quiser. Se não assobiar, ele chega às 3h, na força máxima.
+A escolha é entre ficar forte e saber como vencer. Morrendo, perdem-se patacas e melhorias; o **caderno** fica.
+
+Um botão de **assobiar** chama o chefe na hora que o jogador quiser; quanto mais cedo, mais fraco. Se não assobiar, ele chega às 3h, na força máxima.
+
+Ainda por testar: benzedeira (cura em troca de promessa) e encruzo de assombro (risco alto, prêmio raro).
 
 ### A garrafa
 - Levar uma lenda dá um poder dela (o Saci: um redemoinho).

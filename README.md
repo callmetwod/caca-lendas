@@ -12,7 +12,7 @@ Um jogo da **Pé Virado Jogos**.
 
 ## Em que pé está
 
-**Protótipo.** A aba Caçada já dá para jogar em rascunho: arraste o dedo (ou WASD, espaço esquiva, J golpe pesado), siga as pegadas, ache os sinais e prenda o Saci na garrafa. As outras abas mostram cada animação. Progressão e mais lendas são os próximos passos do [roadmap](ROADMAP.md).
+**Protótipo.** A aba Caçada já dá para jogar em rascunho: escolha o caminho no mapa da noite, arraste o dedo para andar (ou WASD, espaço esquiva, J golpe pesado), junte pistas no caderno e prenda o Saci na garrafa. As outras abas mostram cada animação. Progressão e mais lendas são os próximos passos do [roadmap](ROADMAP.md).
 
 ## Rodar
 
@@ -44,7 +44,8 @@ src/
   fx/      sangue, poeira, redemoinho e riscos dos golpes
   render/  passada pixelada e contorno opcional
   ui/      botões e giro da câmera
-  game/    atores e roteiro do confronto
+  rules/   regras puras (mapa da noite, caderno)
+  game/    atores, roteiro do confronto, caçada e telas dela
 scripts/   servidor local e build
 tests/     unit (regras puras) e e2e (navegador)
 docs/      design, arte, arquitetura e roadmap

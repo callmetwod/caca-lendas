@@ -2,6 +2,17 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.4.0] - 2026-12-31
+
+### Adicionado
+- Mapa da noite com caminhos que se bifurcam: pista, mata fechada e mascate, uma hora por parada.
+- Caderno do caçador, salvo no aparelho e validado na leitura.
+- Patacas, remédio e quatro melhorias que valem até o fim da caçada.
+
+### Mudado
+- As pistas substituem os três sinais soltos numa clareira única; o que se aprende vale para as próximas noites.
+- Caçada dividida em regras, cenário, telas e jogo.
+
 ## [0.3.0] - 2026-12-31
 
 ### Adicionado

@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 
 const NEWS = [
+  {
+    version: '0.4.0',
+    items: [
+      'Mapa da noite: escolha o caminho entre pista, mata fechada e mascate antes de encarar o Saci.',
+      'Caderno do caçador: o que você aprende sobre o Saci continua anotado mesmo se morrer.',
+      'Patacas, remédio e melhorias para a caçada.',
+    ],
+  },
   {
     version: '0.3.0',
     items: [
