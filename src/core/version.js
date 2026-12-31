@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 
 const NEWS = [
+  {
+    version: '0.5.0',
+    items: [
+      'Pista e mata fechada viraram níveis: clareiras ligadas por trilhas, com minimapa. O mato só abre quando a clareira fica limpa.',
+      'Bacamarte: atira em leque de longe. A noite começa com ele ou com o facão, e dá para trocar achando a outra arma.',
+      'Com o celular em pé, a câmera fica mais afastada.',
+    ],
+  },
   {
     version: '0.4.0',
     items: [

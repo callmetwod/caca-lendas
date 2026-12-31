@@ -19,6 +19,15 @@ Documento vivo. **Decidido** é o que já foi fechado; **Proposta** ainda pode m
 ### Mapa da noite
 Quatro paradas, uma por hora a partir das 22h, em caminhos que se bifurcam; depois, o Saci. Não dá para ver tudo numa noite.
 
+Pista e mata fechada são **níveis**: de 3 a 5 clareiras ligadas por trilhas, com minimapa. O mato fecha as saídas enquanto há bicho.
+
+### Armas
+- **Facão:** corta de perto, rápido. Pesado: salto com golpe de cima.
+- **Bacamarte:** tiro em leque, de longe, recarga lenta. Pesado: carga dupla.
+
+Uma é sorteada no começo da noite; a outra pode aparecer num toco no meio do nível. Ainda por fazer: foice e machado.
+
+### Paradas
 - **Pista:** ensina uma coisa do Saci (cachimbo: onde o salto cai; crina: peneira contra o redemoinho; leite: dano em dobro depois da garra).
 - **Mata fechada:** mais bichos; no fim, uma melhoria ou arnica.
 - **Mascate:** troca patacas por remédio e melhorias.

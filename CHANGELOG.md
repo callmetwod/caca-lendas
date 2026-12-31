@@ -2,6 +2,16 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.5.0] - 2026-12-31
+
+### Adicionado
+- Níveis exploráveis nas paradas de pista e mata: de 3 a 5 clareiras, minimapa, setas de saída e baú no fundo da mata.
+- Bacamarte com tiro e carga dupla; arma sorteada no começo da noite e troca no meio do nível.
+
+### Mudado
+- Saci com um pouco menos de vida.
+- Código da caçada dividido em partida, caçador, bichos, chefe, nível e toque.
+
 ## [0.4.0] - 2026-12-31
 
 ### Adicionado
