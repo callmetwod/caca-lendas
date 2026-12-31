@@ -1,0 +1,52 @@
+Licença Pé Virado de Código Disponível, versão 1.0
+Caça-Lendas. Copyright (c) 2026 Pé Virado Jogos (callmetwod)
+
+1. Definições
+"Projeto": o conteúdo deste repositório.
+"Jogo": o Caça-Lendas como um todo, incluindo nome, personagens na forma em que
+são apresentados, textos, imagens e a combinação deles.
+"Código": o código-fonte do Projeto, incluindo o que gera modelos, cenários,
+animações e efeitos.
+
+2. O que você pode fazer, sem pagar nada
+a) ler, estudar, executar e copiar o Projeto para uso pessoal e de aprendizado;
+b) modificar o Código e usar o Código, inteiro ou em partes, em um jogo ou
+   programa próprio;
+c) distribuir e vender esse jogo ou programa próprio.
+
+3. Condições para 2(b) e 2(c)
+a) Crédito visível, nos créditos do seu jogo ou na documentação:
+   "Usa código de Caça-Lendas, da Pé Virado Jogos
+   (https://github.com/callmetwod/caca-lendas)".
+b) O seu jogo precisa ser uma obra própria e distinta, com nome, proposta e
+   conteúdo seus, que ninguém confunda com o Jogo.
+c) Partes do Código que você repassar em forma de código-fonte mantêm esta
+   licença e o aviso de copyright.
+
+4. O que você não pode fazer
+a) vender, publicar, hospedar para o público ou redistribuir o Jogo, ou uma
+   versão dele com mudanças superficiais (trocar nome, cores, textos ou
+   poucos elementos);
+b) vender ou relicenciar o Código como se ele fosse o produto, por exemplo em
+   um pacote de assets ou em um modelo pronto de jogo;
+c) usar os nomes, marcas e identidade "Caça-Lendas" e "Pé Virado", ou dar a
+   entender que a Pé Virado apoia o seu projeto.
+
+Personagens e histórias do folclore brasileiro são de domínio público. Esta
+licença cobre a forma como o Projeto os representa, não o folclore.
+
+5. Contribuições
+Ao enviar uma contribuição, você declara que pode cedê-la e autoriza a Pé
+Virado Jogos a usá-la, modificá-la e licenciá-la junto com o Projeto.
+
+6. Componentes de terceiros
+Seguem as próprias licenças. Veja THIRD_PARTY_NOTICES.md.
+
+7. Sem garantia
+O Projeto é fornecido "como está", sem garantias de qualquer tipo. Na medida
+permitida pela lei, os autores não respondem por danos decorrentes do uso.
+
+8. Encerramento
+Descumprir as condições encerra automaticamente as permissões desta licença.
+
+Permissões para usos não previstos aqui podem ser pedidas à Pé Virado Jogos.

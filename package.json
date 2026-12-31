@@ -1,0 +1,20 @@
+{
+  "name": "caca-lendas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Roguelite de horror com folclore brasileiro, em 3D low poly pixelado. Pé Virado Jogos.",
+  "author": "callmetwod",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "build": "node tools/build.js",
+    "test": "node tests/smoke.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.63.0",
+    "three": "0.188.0"
+  },
+  "engines": { "node": ">=20" }
+}
