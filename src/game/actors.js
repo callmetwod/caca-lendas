@@ -5,6 +5,7 @@ import { hunterAnims } from '../anim/hunter.js';
 import { makeSaci } from '../models/saci.js';
 import { saciAnims } from '../anim/saci.js';
 
-const hunter = actor(makeHunter(), hunterAnims), saci = actor(makeSaci(), saciAnims);
+const hunter = actor(makeHunter(), hunterAnims),
+  saci = actor(makeSaci(), saciAnims);
 
 export { hunter, saci };

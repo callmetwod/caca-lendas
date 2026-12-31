@@ -36,92 +36,221 @@ import { renderer } from './core/renderer.js';
 
 /* ---------- laço ---------- */
 
-let last = performance.now(), time = 0, camT = V(0,.9,0), slowFrames = 0;
+let last = performance.now(),
+  time = 0,
+  camT = V(0, 0.9, 0),
+  slowFrames = 0;
 function step(real) {
-  let dt = real * (estado.slow ? .3 : 1);
-  if (estado.hitstop>0) { estado.hitstop -= real; dt *= .06; }
+  let dt = real * (estado.slow ? 0.3 : 1);
+  if (estado.hitstop > 0) {
+    estado.hitstop -= real;
+    dt *= 0.06;
+  }
   time += dt;
-  if (estado.mode==='confronto') runScript(dt);
-  for (const a of [hunter,saci]) {
+  if (estado.mode === 'confronto') runScript(dt);
+  for (const a of [hunter, saci]) {
     if (!a.holder.visible) continue;
-    const before = a.t; a.update(dt);
+    const before = a.t;
+    a.update(dt);
     const an = a.anims[a.name];
-    if (!an.loop && estado.mode!=='confronto' && a.t>an.len+(a.name==='morrer'?1:.25)) { clearBlood(); a.holder.position.z += a.pose.pos?.[2]||0; a.play('parado'); ui(); continue; }
+    if (!an.loop && estado.mode !== 'confronto' && a.t > an.len + (a.name === 'morrer' ? 1 : 0.25)) {
+      clearBlood();
+      a.holder.position.z += a.pose.pos?.[2] || 0;
+      a.play('parado');
+      ui();
+      continue;
+    }
     events(a, before);
-    if (an.drop && before<an.drop && a.t>=an.drop) { a.holder.updateMatrixWorld(true); a.sever('weapon', V(-.7,.6,.2)); }
-    if (an.dismember && before<an.dismember && a.t>=an.dismember) {
+    if (an.drop && before < an.drop && a.t >= an.drop) {
+      a.holder.updateMatrixWorld(true);
+      a.sever('weapon', V(-0.7, 0.6, 0.2));
+    }
+    if (an.dismember && before < an.dismember && a.t >= an.dismember) {
       const back = a.holder.rotation.y ? 1 : -1;
       a.holder.updateMatrixWorld(true);
-      const neck = a.j.head.getWorldPosition(V()), arm = a.j.shR.getWorldPosition(V());
-      a.sever('head', V(rnd(-.8,.2), 3.6, back*1.4)); a.sever('shR', V(back*1.8, 2.4, back*.6));
-      spray(neck, V(0,2.2,back), 80, 1.3); spray(arm, V(back,1,0), 40, 1.2); splat(a.holder.position, .55); estado.shake = .22;
+      const neck = a.j.head.getWorldPosition(V()),
+        arm = a.j.shR.getWorldPosition(V());
+      a.sever('head', V(rnd(-0.8, 0.2), 3.6, back * 1.4));
+      a.sever('shR', V(back * 1.8, 2.4, back * 0.6));
+      spray(neck, V(0, 2.2, back), 80, 1.3);
+      spray(arm, V(back, 1, 0), 40, 1.2);
+      splat(a.holder.position, 0.55);
+      estado.shake = 0.22;
     }
     a.falling(dt);
-    if (a.name==='morrer' && a.detached.length && a.t<1.6 && rnd()<dt*40) { a.holder.updateMatrixWorld(true); spray(a.j.torso.localToWorld(V(0,.6,.04)), V(0,1.6*(1.6-a.t),0), 2, .4); }
+    if (a.name === 'morrer' && a.detached.length && a.t < 1.6 && rnd() < dt * 40) {
+      a.holder.updateMatrixWorld(true);
+      spray(a.j.torso.localToWorld(V(0, 0.6, 0.04)), V(0, 1.6 * (1.6 - a.t), 0), 2, 0.4);
+    }
   }
-  if (estado.mode==='cacador') { const R = 1.6;
-    if (hunter.name==='correr') { estado.runA += dt*RUN.speed/R; hunter.holder.position.set(R*cos(estado.runA)-R, 0, R*sin(estado.runA)); hunter.holder.rotation.y = -estado.runA; }
-    else { hunter.holder.position.multiplyScalar(1-Math.min(1,real*6)); hunter.holder.rotation.y *= 1-Math.min(1,real*6); if (hunter.holder.position.length()<.02) { estado.runA = 0; } }
+  if (estado.mode === 'cacador') {
+    const R = 1.6;
+    if (hunter.name === 'correr') {
+      estado.runA += (dt * RUN.speed) / R;
+      hunter.holder.position.set(R * cos(estado.runA) - R, 0, R * sin(estado.runA));
+      hunter.holder.rotation.y = -estado.runA;
+    } else {
+      hunter.holder.position.multiplyScalar(1 - Math.min(1, real * 6));
+      hunter.holder.rotation.y *= 1 - Math.min(1, real * 6);
+      if (hunter.holder.position.length() < 0.02) {
+        estado.runA = 0;
+      }
+    }
   }
-  if (estado.mode==='saci') { const R = 1.3;
-    if (saci.name==='pular') { if (saci.t>JUMP.off && saci.t<JUMP.land) estado.runA += dt*2.7/R; saci.holder.position.set(R*cos(estado.runA)-R, 0, R*sin(estado.runA)); saci.holder.rotation.y = -estado.runA; }
-    else { saci.holder.position.multiplyScalar(1-Math.min(1,real*6)); saci.holder.rotation.y *= 1-Math.min(1,real*6); if (saci.holder.position.length()<.02) estado.runA = 0; }
+  if (estado.mode === 'saci') {
+    const R = 1.3;
+    if (saci.name === 'pular') {
+      if (saci.t > JUMP.off && saci.t < JUMP.land) estado.runA += (dt * 2.7) / R;
+      saci.holder.position.set(R * cos(estado.runA) - R, 0, R * sin(estado.runA));
+      saci.holder.rotation.y = -estado.runA;
+    } else {
+      saci.holder.position.multiplyScalar(1 - Math.min(1, real * 6));
+      saci.holder.rotation.y *= 1 - Math.min(1, real * 6);
+      if (saci.holder.position.length() < 0.02) estado.runA = 0;
+    }
   }
-  if (estado.dbg) for (const a of [hunter,saci]) { if (estado.mode!=='confronto') { a.holder.position.set(0,0,0); a.holder.rotation.y = 0; } }
+  if (estado.dbg)
+    for (const a of [hunter, saci]) {
+      if (estado.mode !== 'confronto') {
+        a.holder.position.set(0, 0, 0);
+        a.holder.rotation.y = 0;
+      }
+    }
   /* mordida dos golpes no ar */
   scene.updateMatrixWorld(true);
-    hSmear(hunter, ()=>[hunter.j.weapon.localToWorld(V(0,0,.36)), hunter.j.tipB.getWorldPosition(V())]);
-  sSmear(saci, ()=>[saci.j.elR.getWorldPosition(V()), saci.j.handR.localToWorld(V(0,-.34,.04))]);
-  updateBlood(dt); updateDust(dt); updateGhosts(dt);
-  const dead = saci.name==='morrer';
-  const spinning = saci.name==='redemoinho' && saci.t>.3 && saci.t<2.12;
-  updateWhirl(dt, saci.holder.position, saci.holder.visible && !dead ? (spinning ? 1 : estado.mode==='saci'&&saci.name==='parado'?.16:0) : 0);
+  hSmear(hunter, () => [hunter.j.weapon.localToWorld(V(0, 0, 0.36)), hunter.j.tipB.getWorldPosition(V())]);
+  sSmear(saci, () => [saci.j.elR.getWorldPosition(V()), saci.j.handR.localToWorld(V(0, -0.34, 0.04))]);
+  updateBlood(dt);
+  updateDust(dt);
+  updateGhosts(dt);
+  const dead = saci.name === 'morrer';
+  const spinning = saci.name === 'redemoinho' && saci.t > 0.3 && saci.t < 2.12;
+  updateWhirl(
+    dt,
+    saci.holder.position,
+    saci.holder.visible && !dead ? (spinning ? 1 : estado.mode === 'saci' && saci.name === 'parado' ? 0.16 : 0) : 0,
+  );
   updateSmoke(dt, saci.j.ember.getWorldPosition(V()), saci.holder.visible && !dead);
-  { const c = hunter.holder.visible ? hunter : saci; key.position.copy(c.holder.position).add(V(.6,2.3,1.1)); }
-  fire.intensity = 13 + sin(time*11)*1.6 + sin(time*23)*1.2;
-  hunter.j.lampLight.intensity = 2.4 + sin(time*17)*.35;
+  {
+    const c = hunter.holder.visible ? hunter : saci;
+    key.position.copy(c.holder.position).add(V(0.6, 2.3, 1.1));
+  }
+  fire.intensity = 13 + sin(time * 11) * 1.6 + sin(time * 23) * 1.2;
+  hunter.j.lampLight.intensity = 2.4 + sin(time * 17) * 0.35;
 
   /* câmera */
   const portrait = camera.aspect < 1;
-  let dist = estado.mode==='confronto' ? (portrait?11.8:9) : (portrait?9.2:6.8);
-  if (estado.mode==='saci' && (saci.name==='redemoinho'||saci.name==='pular')) dist *= 1.15;
+  let dist = estado.mode === 'confronto' ? (portrait ? 11.8 : 9) : portrait ? 9.2 : 6.8;
+  if (estado.mode === 'saci' && (saci.name === 'redemoinho' || saci.name === 'pular')) dist *= 1.15;
   if (estado.gameCam) dist = portrait ? 29 : 19;
-  scene.fog.near = dist+1; scene.fog.far = dist+15;
-  const goal = estado.mode==='confronto' ? V(0,.8,(Z(hunter).z+Z(saci).z)/2 + (saci.name==='morrer'?.55:0)) : V((hunter.holder.visible?hunter:saci).holder.position.x, .92, (hunter.holder.visible?hunter:saci).holder.position.z);
-  camT.lerp(goal, Math.min(1,real*5));
+  scene.fog.near = dist + 1;
+  scene.fog.far = dist + 15;
+  const goal =
+    estado.mode === 'confronto'
+      ? V(0, 0.8, (Z(hunter).z + Z(saci).z) / 2 + (saci.name === 'morrer' ? 0.55 : 0))
+      : V((hunter.holder.visible ? hunter : saci).holder.position.x, 0.92, (hunter.holder.visible ? hunter : saci).holder.position.z);
+  camT.lerp(goal, Math.min(1, real * 5));
   if (estado.dbg) dist = estado.dbg;
-  const pitch = estado.dbg ? .1 : estado.gameCam ? .76 : .34;
-  camera.position.set(camT.x+sin(estado.yaw)*cos(pitch)*dist, camT.y+sin(pitch)*dist, camT.z+cos(estado.yaw)*cos(pitch)*dist);
-  for (const t of trees) { const dx=t.position.x-camT.x, dz=t.position.z-camT.z; t.visible = !(dx*sin(estado.yaw)+dz*cos(estado.yaw) > .5 && Math.abs(dx*cos(estado.yaw)-dz*sin(estado.yaw)) < 2.6); }
-  estado.shake = Math.max(0, estado.shake-real*.9); estado.flash = Math.max(0, estado.flash-real*3);
-  camera.lookAt(camT.x + rnd(-estado.shake,estado.shake)*.4, camT.y-(estado.gameCam?.55:.38) + rnd(-estado.shake,estado.shake)*.4, camT.z);
-  post.uniforms.hitS.value = Math.max(0, post.uniforms.hitS.value - real*7);
-  post.uniforms.time.value = time; post.uniforms.flash.value = estado.flash;
+  const pitch = estado.dbg ? 0.1 : estado.gameCam ? 0.76 : 0.34;
+  camera.position.set(
+    camT.x + sin(estado.yaw) * cos(pitch) * dist,
+    camT.y + sin(pitch) * dist,
+    camT.z + cos(estado.yaw) * cos(pitch) * dist,
+  );
+  for (const t of trees) {
+    const dx = t.position.x - camT.x,
+      dz = t.position.z - camT.z;
+    t.visible = !(dx * sin(estado.yaw) + dz * cos(estado.yaw) > 0.5 && Math.abs(dx * cos(estado.yaw) - dz * sin(estado.yaw)) < 2.6);
+  }
+  estado.shake = Math.max(0, estado.shake - real * 0.9);
+  estado.flash = Math.max(0, estado.flash - real * 3);
+  camera.lookAt(
+    camT.x + rnd(-estado.shake, estado.shake) * 0.4,
+    camT.y - (estado.gameCam ? 0.55 : 0.38) + rnd(-estado.shake, estado.shake) * 0.4,
+    camT.z,
+  );
+  post.uniforms.hitS.value = Math.max(0, post.uniforms.hitS.value - real * 7);
+  post.uniforms.time.value = time;
+  post.uniforms.flash.value = estado.flash;
 }
 function render() {
-  renderer.setRenderTarget(rtMain); renderer.render(scene,camera);
-  const bg = scene.background, fog = scene.fog;
-  scene.background = null; scene.overrideMaterial = maskMat; camera.layers.set(1);
+  renderer.setRenderTarget(rtMain);
+  renderer.render(scene, camera);
+  const bg = scene.background;
+  scene.background = null;
+  scene.overrideMaterial = maskMat;
+  camera.layers.set(1);
   renderer.shadowMap.autoUpdate = false;
-  renderer.setClearColor(0x000000,1); renderer.setRenderTarget(rtMask); renderer.clear(); renderer.render(scene,camera);
-  renderer.autoClear = false; scene.overrideMaterial = maskMat2; camera.layers.set(2); renderer.render(scene,camera); renderer.autoClear = true;
-  scene.background = bg; scene.overrideMaterial = null; camera.layers.set(0); renderer.shadowMap.autoUpdate = true;
-  post.uniforms.tex.value = rtMain.texture; post.uniforms.depth.value = rtMain.depthTexture; post.uniforms.mask.value = rtMask.texture;
-  renderer.setRenderTarget(null); renderer.render(postScene,postCam);
+  renderer.setClearColor(0x000000, 1);
+  renderer.setRenderTarget(rtMask);
+  renderer.clear();
+  renderer.render(scene, camera);
+  renderer.autoClear = false;
+  scene.overrideMaterial = maskMat2;
+  camera.layers.set(2);
+  renderer.render(scene, camera);
+  renderer.autoClear = true;
+  scene.background = bg;
+  scene.overrideMaterial = null;
+  camera.layers.set(0);
+  renderer.shadowMap.autoUpdate = true;
+  post.uniforms.tex.value = rtMain.texture;
+  post.uniforms.depth.value = rtMain.depthTexture;
+  post.uniforms.mask.value = rtMask.texture;
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
 }
 function loop(now) {
-  const real = Math.min(.05, (now-last)/1000); last = now;
+  const real = Math.min(0.05, (now - last) / 1000);
+  last = now;
   /* aparelho fraco: baixa a resolução e desliga a sombra */
-  if (real>.036) slowFrames++; else slowFrames = Math.max(0,slowFrames-1);
-  if (slowFrames>90 && estado.pixelH>300) { estado.pixelH = 300; moon.castShadow = false; slowFrames = 0; resize(); }
-  step(estado.paused?0:real); render(); requestAnimationFrame(loop);
+  if (real > 0.036) slowFrames++;
+  else slowFrames = Math.max(0, slowFrames - 1);
+  if (slowFrames > 90 && estado.pixelH > 300) {
+    estado.pixelH = 300;
+    moon.castShadow = false;
+    slowFrames = 0;
+    resize();
+  }
+  step(estado.paused ? 0 : real);
+  render();
+  requestAnimationFrame(loop);
 }
-let saved = 'cacador'; try { saved = localStorage.getItem('cm-mode') || saved; } catch {}
-try { setOutline(!!localStorage.getItem('cm-ol')); } catch {}
-resize(); setMode(tabs[saved] ? saved : 'cacador');
+let saved = 'cacador';
+try {
+  saved = localStorage.getItem('cm-mode') || saved;
+} catch {}
+try {
+  setOutline(!!localStorage.getItem('cm-ol'));
+} catch {}
+resize();
+setMode(tabs[saved] ? saved : 'cacador');
 requestAnimationFrame(loop);
 /* usado na revisão por capturas */
 estado.avancar = step;
 // atalhos usados pelos testes e pelas capturas de tela
-window.__cm = { setMode, cam:(v)=>{ estado.gameCam=v; resize(); ui(); }, outline:(v)=>{ setOutline(v); ui(); }, dbg:(v)=>{ estado.dbg=v; }, play:(n)=>{ const a = estado.mode==='saci'?saci:hunter; clearBlood(); a.play(n); }, run(sec){ for (let t=0;t<sec;t+=1/60) step(1/60); render(); }, yaw:v=>estado.yaw=v };
-
+window.__cm = {
+  setMode,
+  cam: (v) => {
+    estado.gameCam = v;
+    resize();
+    ui();
+  },
+  outline: (v) => {
+    setOutline(v);
+    ui();
+  },
+  dbg: (v) => {
+    estado.dbg = v;
+  },
+  play: (n) => {
+    const a = estado.mode === 'saci' ? saci : hunter;
+    clearBlood();
+    a.play(n);
+  },
+  run(sec) {
+    for (let t = 0; t < sec; t += 1 / 60) step(1 / 60);
+    render();
+  },
+  yaw: (v) => (estado.yaw = v),
+};

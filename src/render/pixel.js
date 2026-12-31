@@ -5,13 +5,29 @@ import { renderer } from '../core/renderer.js';
 import { camera } from '../core/scene.js';
 
 /* ---------- renderização pixelada com contorno ---------- */
-let W=1, H=1, rtMain, rtMask;
-const maskMat = new THREE.MeshBasicMaterial({color:0xff0000, fog:false}), maskMat2 = new THREE.MeshBasicMaterial({color:0x00ff00, fog:false});
-const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+let W = 1,
+  H = 1,
+  rtMain,
+  rtMask;
+const maskMat = new THREE.MeshBasicMaterial({ color: 0xff0000, fog: false }),
+  maskMat2 = new THREE.MeshBasicMaterial({ color: 0x00ff00, fog: false });
+const postScene = new THREE.Scene(),
+  postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const post = new THREE.ShaderMaterial({
-  uniforms:{ tex:{value:null}, depth:{value:null}, mask:{value:null}, px:{value:new THREE.Vector2()}, near:{value:2}, far:{value:80}, time:{value:0}, flash:{value:0}, hitS:{value:0}, ol:{value:0} },
-  vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader:`
+  uniforms: {
+    tex: { value: null },
+    depth: { value: null },
+    mask: { value: null },
+    px: { value: new THREE.Vector2() },
+    near: { value: 2 },
+    far: { value: 80 },
+    time: { value: 0 },
+    flash: { value: 0 },
+    hitS: { value: 0 },
+    ol: { value: 0 },
+  },
+  vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `
     uniform sampler2D tex,depth,mask; uniform vec2 px; uniform float near,far,time,flash,hitS,ol; varying vec2 v;
     float dist(vec2 p){ float z=texture2D(depth,p).x*2.-1.; return 2.*near*far/(far+near-z*(far-near)); }
     float m(vec2 p){ return texture2D(mask,p).r; }
@@ -36,20 +52,26 @@ const post = new THREE.ShaderMaterial({
       c+=(fract(sin(dot(cell+floor(time*12.),vec2(12.99,78.23)))*43758.5)-.5)*.035;
       c=mix(c,vec3(.5,.03,.02),flash*(.25+dot(q,q)*2.));
       gl_FragColor=vec4(c,1.);
-    }`
+    }`,
 });
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), post));
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 
 function resize() {
-  const w = innerWidth, h = innerHeight, k = Math.max(1, h/(estado.pixelH*(estado.gameCam?1.05:1)));
-  W = Math.round(w/k); H = Math.round(h/k);
-  renderer.setPixelRatio(1); renderer.setSize(W,H,false);
-  rtMain?.dispose(); rtMask?.dispose();
-  const o = {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter};
-  rtMain = new THREE.WebGLRenderTarget(W,H,{...o, type:THREE.HalfFloatType, depthTexture:new THREE.DepthTexture(W,H)});
-  rtMask = new THREE.WebGLRenderTarget(W,H,o);
-  post.uniforms.px.value.set(1/W,1/H);
-  camera.aspect = w/h; camera.updateProjectionMatrix();
+  const w = innerWidth,
+    h = innerHeight,
+    k = Math.max(1, h / (estado.pixelH * (estado.gameCam ? 1.05 : 1)));
+  W = Math.round(w / k);
+  H = Math.round(h / k);
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  rtMain?.dispose();
+  rtMask?.dispose();
+  const o = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+  rtMain = new THREE.WebGLRenderTarget(W, H, { ...o, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(W, H) });
+  rtMask = new THREE.WebGLRenderTarget(W, H, o);
+  post.uniforms.px.value.set(1 / W, 1 / H);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
 

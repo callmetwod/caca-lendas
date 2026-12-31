@@ -3,7 +3,7 @@
 const estado = {
   mode: 'cacador',
   slow: false,
-  yaw: .55,
+  yaw: 0.55,
   gameCam: true,
   autoAll: false,
   paused: false,

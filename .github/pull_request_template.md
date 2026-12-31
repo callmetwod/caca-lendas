@@ -2,5 +2,5 @@
 
 ## Como conferir
 
-- [ ] `npm test` e `npm run build` passam
+- [ ] `npm run check` e `npm run build` passam
 - [ ] Capturas, se mudou algo visual
