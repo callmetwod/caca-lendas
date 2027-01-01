@@ -2,6 +2,16 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.13.0] - 2027-01-01
+
+### Mudado
+- Todos os personagens refeitos em cubos esculpidos por código, nos mesmos ossos, com mais gore. O mundo continua liso.
+- Facão e bacamarte juntos: o facão ataca sozinho e o tiro é um botão (tecla K) com pouca munição, que segura o Saci no chão.
+- O toco de arma virou bolsa de pólvora, e o mascate vende munição.
+
+### Removido
+- Modelos lisos, voxelizador automático, aba "A × B" e a troca de modelo. Continuam no histórico do git.
+
 ## [0.12.0] - 2027-01-01
 
 ### Adicionado

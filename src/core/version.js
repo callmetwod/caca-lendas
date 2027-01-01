@@ -1,7 +1,16 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 
 const NEWS = [
+  {
+    version: '0.13.0',
+    items: [
+      'Caçador, Saci, cachorro-do-mato, queixada e urubu refeitos em cubos esculpidos, mais grotescos.',
+      'Facão numa mão e bacamarte na outra: o facão ataca sozinho, o tiro é no botão.',
+      'O tiro tem pouca munição e segura o Saci no chão. Bolsa de pólvora no toco e no mascate.',
+      'Saiu a comparação entre liso e cubos.',
+    ],
+  },
   {
     version: '0.12.0',
     items: [

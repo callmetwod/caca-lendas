@@ -2,7 +2,7 @@
 
 [![testes](https://github.com/callmetwod/caca-lendas/actions/workflows/ci.yml/badge.svg)](https://github.com/callmetwod/caca-lendas/actions/workflows/ci.yml)
 
-Roguelite de horror com o folclore brasileiro. Celular primeiro, no navegador, em 3D low poly pixelado, sem nenhum arquivo de arte: modelos, cenário e animações são feitos só com código.
+Roguelite de horror com o folclore brasileiro. Celular primeiro, no navegador, em 3D com personagens em voxel esculpido e imagem pixelada, sem nenhum arquivo de arte: modelos, cenário e animações são feitos só com código.
 
 Um jogo da **Pé Virado Jogos**.
 
@@ -12,7 +12,7 @@ Um jogo da **Pé Virado Jogos**.
 
 ## Em que pé está
 
-**Protótipo.** A aba Caçada já dá para jogar em rascunho: escolha o caminho no mapa da noite, arraste o dedo para andar (ou WASD, espaço esquiva, J golpe pesado), junte pistas no caderno e prenda o Saci na garrafa. As outras abas mostram cada animação. Progressão e mais lendas são os próximos passos do [roadmap](ROADMAP.md).
+**Protótipo.** A aba Caçada já dá para jogar em rascunho: escolha o caminho no mapa da noite, arraste o dedo para andar (ou WASD, espaço esquiva, J golpe pesado, K tiro), ataque com o facão sem apertar nada, guarde o tiro para segurar o Saci, junte pistas no caderno e prenda o Saci na garrafa. As outras abas mostram cada animação. Progressão e mais lendas são os próximos passos do [roadmap](ROADMAP.md).
 
 ## Rodar
 
@@ -39,10 +39,10 @@ npm run build                    # gera dist/caca-lendas.html, o jogo num arquiv
 src/
   core/    renderizador, cena, estado e ferramentas de modelagem
   world/   cenário
-  models/  caçador, Saci e bichos, montados com peças primitivas e juntas
+  models/  caçador, Saci e bichos, esculpidos em cubos sobre juntas
   anim/    poses, IK das pernas e o ator que dá vida aos modelos
   fx/      sangue, poeira, redemoinho e riscos dos golpes
-  render/  passada pixelada, contorno opcional e voxelizador
+  render/  passada pixelada e contorno opcional
   ui/      botões, ícones, ajustes e giro da câmera
   rules/   regras puras (mapa da noite, caderno, ajustes)
   game/    atores, roteiro do confronto, caçada e telas dela
@@ -75,4 +75,4 @@ Este jogo é feito com ajuda de IA (Claude) na programação, na modelagem por c
 
 ## In English
 
-Caça-Lendas ("Legend Hunters") is a mobile-first horror roguelite built on Brazilian folklore, rendered as pixelated low-poly 3D, with all art generated in code. It is currently an art test. The code is source-available: you may reuse and adapt it in your own distinct games, commercial ones included, with credit to Pé Virado Jogos. You may not sell or redistribute this game as it is. See [LICENSE](LICENSE).
+Caça-Lendas ("Legend Hunters") is a mobile-first horror roguelite built on Brazilian folklore, rendered as pixelated 3D with sculpted voxel characters, with all art generated in code. It is currently a prototype. The code is source-available: you may reuse and adapt it in your own distinct games, commercial ones included, with credit to Pé Virado Jogos. You may not sell or redistribute this game as it is. See [LICENSE](LICENSE).
