@@ -54,12 +54,19 @@ const moldes = {},
 function molde(id) {
   if (!moldes[id]) {
     const m = FICHAS[id].make(true);
+    m.malha.material.color.setScalar(claro);
     moldes[id] = { m, anims: FICHAS[id].anims(m) };
   }
   return moldes[id];
 }
 /* feito na tela de abertura, para não engasgar quando o primeiro bicho aparece */
 const prepararFeras = () => Object.keys(FICHAS).forEach(molde);
+/* na mata escura o pelo clareia, senão o bicho some no chão */
+let claro = 1;
+function clarearFeras(k) {
+  claro = k;
+  for (const { m } of Object.values(moldes)) m.malha.material.color.setScalar(k);
+}
 function pegarFera(id) {
   let a = guardados[id].pop();
   if (!a) {
@@ -89,4 +96,4 @@ const feraAtual = () => feras[estado.fera] || feras.cachorro;
 /* quem está em cena na vitrine: o caçador, o Saci ou o bicho escolhido */
 const emCena = (hunter, saci) => (estado.mode === 'saci' ? saci : estado.mode === 'bichos' ? feraAtual() : hunter);
 
-export { apagarOlhos, emCena, feraAtual, feras, guardarFera, pegarFera, prepararFeras };
+export { apagarOlhos, clarearFeras, emCena, feraAtual, feras, guardarFera, pegarFera, prepararFeras };

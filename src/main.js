@@ -35,6 +35,8 @@ import { camera, fire, key, moon, scene } from './core/scene.js';
 import { hSmear, sSmear } from './fx/trails.js';
 import { trees } from './world/scenery.js';
 import { passoCacada, verCacada } from './game/cacada.js';
+import { animarHud } from './game/hud.js';
+import { ajustes } from './ui/ajustes.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
 import { renderer } from './core/renderer.js';
 
@@ -199,6 +201,8 @@ function step(real) {
       dz = t.position.z - camT.z;
     t.visible = !(dx * sin(estado.yaw) + dz * cos(estado.yaw) > 0.5 && Math.abs(dx * cos(estado.yaw) - dz * sin(estado.yaw)) < 2.6);
   }
+  animarHud(performance.now() / 1000);
+  if (!ajustes.tremor) estado.shake = 0;
   estado.shake = Math.max(0, estado.shake - real * 0.9);
   estado.flash = Math.max(0, estado.flash - real * 3);
   camera.lookAt(

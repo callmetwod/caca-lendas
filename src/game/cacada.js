@@ -1,11 +1,15 @@
 // A Caçada: a noite em paradas. O mapa de caminhos, o que acontece em cada parada e o fim.
-import { scene } from '../core/scene.js';
+import { camera, scene } from '../core/scene.js';
 import { drops, splats } from '../fx/particles.js';
 import { ARMAS, sortearArma } from '../rules/armas.js';
 import { MELHORIAS, PISTAS, gerarNoite, horaTexto } from '../rules/noite.js';
 import { limparArena, mascate, montarArena, passoArena, pegadas } from '../world/arena.js';
 import { hunter, saci } from './actors.js';
 import * as tela from './hud.js';
+import * as janelas from './janelas.js';
+import { V } from '../core/toolkit.js';
+import { estado } from '../core/state.js';
+import { luzDaMata } from '../world/luz.js';
 import { P, S, apagarCaderno, avisar, caderno, dist, sabe, salvar, tem, tocar, trocarPartida } from './partida.js';
 import { dir, parar } from './toque.js';
 import { esquivar, passoCacador, pesado } from './cacador.js';
@@ -14,10 +18,13 @@ import { prepararFeras } from './feras.js';
 import { chegarSaci, passoChefe, peneirar, prender } from './chefe.js';
 import { entrarNivel, passoNivel } from './nivel.js';
 
-const bPrender = tela.botao('Prender na garrafa', 'h-prender', () => prender());
-const bPeneira = tela.botao('Peneira', '', () => peneirar());
-const bEsquiva = tela.botao('Esquiva', '', () => esquivar());
-const bPesado = tela.botao('Golpe pesado', '', () => pesado());
+/* ordem = do alto para o canto do polegar; o golpe forte é o maior */
+const bPrender = tela.botao('Prender', 'garrafa', 'contexto', () => prender());
+const bPeneira = tela.botao('Peneira', 'peneira', 'contexto', () => peneirar());
+const bEsquiva = tela.botao('Esquiva', 'esquiva', 'esquiva', () => esquivar());
+const bPesado = tela.botao('Pesado', 'facao', 'forte', () => pesado());
+const ICONE_ARMA = { facao: 'facao', bacamarte: 'bacamarte' };
+const ICONE_MELHORIA = { fio: 'facao', couro: 'couro', braco: 'braco', folego: 'folego' };
 
 /* ---------- a noite ---------- */
 function novaNoite() {
@@ -39,17 +46,32 @@ function novaNoite() {
     avisoT: 0,
   });
   entrarArea('inicio');
-  tela.janela(
+  mostrarInicio();
+}
+function mostrarInicio() {
+  /* enquanto o David escolhe, o visual e a luz trocam aqui mesmo */
+  const q = tela.el('div', 'h-ajustes');
+  for (const [k, nome, nomes] of [
+    ['visual', 'Visual', { lampiao: 'Lampião', cordel: 'Cordel', prata: 'Prata' }],
+    ['luz', 'Luz', { atual: 'Breu', luar: 'Luar', fogueira: 'Fogueira' }],
+  ]) {
+    const l = tela.el('div', 'linha', '', q);
+    tela.el('span', '', nome, l);
+    janelas.seletor(k, nomes, l);
+  }
+  janelas.janela(
     'Caçada ao Saci',
-    `Arraste o dedo para andar; a arma ataca sozinha. Hoje você sai com o ${ARMAS[S.arma].nome.toLowerCase()}. O que você aprende fica no caderno, mesmo se morrer.`,
+    `Arraste o dedo para andar; a arma ataca sozinha. Um peteleco na tela esquiva. Hoje você sai com o ${ARMAS[S.arma].nome.toLowerCase()}.`,
     [
-      ['Caderno', () => abrirCaderno(novaNoite)],
+      ['Caderno', () => abrirCaderno(mostrarInicio), { icone: 'caderno' }],
+      ['Ajustes', () => janelas.mostrarAjustes(mostrarInicio), { icone: 'ajustes' }],
       ['Começar', abrirMapa],
     ],
+    { corpo: q },
   );
 }
 function abrirCaderno(voltar) {
-  tela.mostrarCaderno(caderno, voltar, () => {
+  janelas.mostrarCaderno(caderno, voltar, () => {
     apagarCaderno();
     abrirCaderno(voltar);
   });
@@ -57,20 +79,20 @@ function abrirCaderno(voltar) {
 function abrirMapa() {
   S.rodando = false;
   parar();
-  tela.mapa({
+  janelas.mapa({
     camadas: S.camadas,
     camada: S.camada,
     anterior: S.anterior,
     horas: S.horas,
     escolher: (i) =>
-      tela.escurecer(() => {
+      janelas.escurecer(() => {
         const no = S.camadas[S.camada][i];
         no.passou = true;
         S.anterior = i;
         S.camada++;
         entrarArea(no.tipo);
       }),
-    assobiar: () => tela.escurecer(() => entrarArea('chefe', true)),
+    assobiar: () => janelas.escurecer(() => entrarArea('chefe', true)),
     caderno: () => abrirCaderno(abrirMapa),
   });
 }
@@ -94,7 +116,7 @@ function prepararCacador(x, z) {
 }
 function entrarArea(tipo, assobio) {
   limparArea();
-  tela.fecharJanela();
+  janelas.fecharJanela();
   parar();
   tela.minimapa(null);
   tela.setas([]);
@@ -149,20 +171,22 @@ function premio() {
   parar();
   const falta = MELHORIAS.filter((m) => !tem(m.id)).sort(() => Math.random() - 0.5);
   const opcoes = falta.slice(0, 2).map((m) => [
-    `${m.nome}: ${m.desc}`,
+    m.nome,
     () => {
       S.melhorias.push(m.id);
       concluir();
     },
+    { icone: ICONE_MELHORIA[m.id], desc: m.desc },
   ]);
   opcoes.push([
-    'Arnica: recupera 35 de vida',
+    'Arnica',
     () => {
       S.hp = Math.min(100, S.hp + 35);
       concluir();
     },
+    { icone: 'arnica', desc: 'recupera 35 de vida' },
   ]);
-  tela.janela('A mata calou', 'Escolha uma coisa para levar.', opcoes, { travar: 600 });
+  janelas.janela('A mata calou', 'Escolha uma coisa para levar.', opcoes, { travar: 600, semPrincipal: true });
 }
 function aprender() {
   const { pista, aro, g } = S.alvo;
@@ -173,7 +197,7 @@ function aprender() {
   salvar();
   S.rodando = false;
   parar();
-  tela.janela(pista.nome, `${pista.texto} Anotado no caderno.`, [['Seguir', concluir]], { travar: 600 });
+  janelas.janela(pista.nome, `${pista.texto} Anotado no caderno.`, [['Seguir', concluir]], { travar: 600 });
 }
 function loja() {
   S.rodando = false;
@@ -185,7 +209,7 @@ function loja() {
   const botoes = itens.map((m) => {
     const vendido = S.loja.vendidos.includes(m.id);
     return [
-      vendido ? `${m.nome}: vendido` : `${m.nome} (${m.preco}): ${m.desc}`,
+      m.nome,
       () => {
         S.moedas -= m.preco;
         S.loja.vendidos.push(m.id);
@@ -194,12 +218,16 @@ function loja() {
         atualizarTela();
         loja();
       },
-      '',
-      vendido || S.moedas < m.preco || (m.id === 'remedio' && S.hp >= 100),
+      {
+        icone: ICONE_MELHORIA[m.id] || 'remedio',
+        desc: vendido ? 'já é seu' : m.desc,
+        preco: vendido ? 0 : m.preco,
+        desligado: vendido || S.moedas < m.preco || (m.id === 'remedio' && S.hp >= 100),
+      },
     ];
   });
   botoes.push(['Seguir viagem', concluir]);
-  tela.janela('Mascate', `Você tem ${S.moedas} patacas.`, botoes);
+  janelas.janela('Mascate', `Você tem ${S.moedas} patacas.`, botoes);
 }
 function terminar(venceu) {
   S.fim = true;
@@ -209,11 +237,12 @@ function terminar(venceu) {
     caderno.capturas++;
     salvar();
   }
-  tela.janela(
+  janelas.janela(
     venceu ? 'Saci na garrafa' : 'A mata ficou com você',
     `${horaTexto(S.horas)}. Pistas no caderno: ${caderno.pistas.length} de ${PISTAS.length}. ${venceu ? '' : 'O que você aprendeu continua anotado.'}`,
     [
-      ['Caderno', () => abrirCaderno(novaNoite)],
+      ['Sair da caçada', () => sairPara(), { icone: 'sair' }],
+      ['Caderno', () => abrirCaderno(novaNoite), { icone: 'caderno' }],
       ['Caçar de novo', novaNoite],
     ],
     { travar: 1000 },
@@ -246,30 +275,67 @@ function passoMascate() {
     loja();
   }
 }
+const naTela = V();
 function atualizarTela() {
-  tela.relogio.textContent = horaTexto(S.horas);
-  tela.moedas.textContent = `${S.moedas} patacas`;
-  tela.vida.style.width = `${S.hp}%`;
-  const b = S.boss;
-  tela.barraChefe.hidden = !b;
-  if (b) tela.vidaChefe.style.width = `${(100 * b.hp) / b.max}%`;
-  bPeneira.hidden = !(b && sabe('crina') && b.estado === 'gira');
-  bPrender.hidden = !(b?.estado === 'caido' && dist(saci.holder.position, P()) < 4);
-  bPesado.textContent !== ARMAS[S.arma].pesado && (bPesado.textContent = ARMAS[S.arma].pesado);
-  bPesado.disabled = S.cd.pesado > 0;
-  bEsquiva.disabled = S.cd.esquiva > 0;
+  tela.mostrarNoite(horaTexto(S.horas), S.horas);
+  tela.mostrarMoedas(S.moedas);
+  tela.mostrarVida(S.hp);
+  const b = S.boss,
+    arma = ARMAS[S.arma];
+  tela.mostrarChefe(b);
+  bPeneira.mostrar(!!(b && sabe('crina') && b.estado === 'gira'));
+  bPrender.mostrar(b?.estado === 'caido' && dist(saci.holder.position, P()) < 4);
+  bPesado.mudar(arma.curto, ICONE_ARMA[S.arma]);
+  bPesado.recarga(S.cd.pesado / arma.recargaPesado);
+  bEsquiva.recarga(S.cd.esquiva / (tem('folego') ? 0.6 : 1.1));
+  /* bicho ou Saci fora do quadro ganha um aviso na borda */
+  const fora = S.rodando ? S.bichos.filter((x) => x.hp > 0).map((x) => x.a.holder.position) : [];
+  if (S.rodando && b && b.estado !== 'preso') fora.push(saci.holder.position);
+  tela.alertar(
+    fora.map((p) => {
+      naTela.copy(p).setY(0.6).project(camera);
+      return [naTela.x, naTela.y];
+    }),
+  );
 }
+
+/* ---------- pausa ---------- */
+function pausar() {
+  if (!S?.rodando || estado.paused) return;
+  estado.paused = true;
+  parar();
+  const abrir = () =>
+    janelas.mostrarPausa({
+      continuar: () => {
+        janelas.fecharJanela();
+        estado.paused = false;
+      },
+      caderno: () => abrirCaderno(abrir),
+      ajustar: () => janelas.mostrarAjustes(abrir),
+      sair: () => {
+        estado.paused = false;
+        sairPara();
+      },
+    });
+  abrir();
+}
+let sairPara = () => {};
+tela.pausa.onclick = pausar;
+document.addEventListener('visibilitychange', () => document.hidden && pausar());
 
 /* ---------- entrar, sair e dedo na tela ---------- */
 function entrarCacada() {
   tela.hud.hidden = false;
   document.body.classList.add('cacando');
   prepararFeras();
+  luzDaMata(true);
   novaNoite();
 }
 function sairCacada() {
   if (tela.hud.hidden) return;
   tela.hud.hidden = true;
+  estado.paused = false;
+  luzDaMata(false);
   document.body.classList.remove('cacando');
   hunter.legs = null;
   hunter.ritmo = 1;
@@ -280,7 +346,7 @@ function sairCacada() {
   trocarPartida(null);
 }
 function aoSair(fn) {
-  tela.sair.onclick = fn;
+  sairPara = fn;
 }
 /* usado pelos testes para jogar sozinho */
 const verCacada = () => ({

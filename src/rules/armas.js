@@ -1,8 +1,8 @@
 // As armas: como cada uma ataca. Só números, para dar para testar e balancear.
 
 const ARMAS = {
-  facao: { nome: 'Facão', pesado: 'Golpe pesado', alcance: 1.5, recarga: 1.15, recargaPesado: 3.5 },
-  bacamarte: { nome: 'Bacamarte', pesado: 'Carga dupla', alcance: 4.2, recarga: 1.9, recargaPesado: 4 },
+  facao: { nome: 'Facão', pesado: 'Golpe pesado', curto: 'Pesado', alcance: 1.5, recarga: 1.15, recargaPesado: 3.5 },
+  bacamarte: { nome: 'Bacamarte', pesado: 'Carga dupla', curto: 'Carga', alcance: 4.2, recarga: 1.9, recargaPesado: 4 },
 };
 
 const sortearArma = (sorte = Math.random) => (sorte() < 0.5 ? 'facao' : 'bacamarte');

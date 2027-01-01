@@ -7,7 +7,8 @@ scene.background = new THREE.Color(0x0b1016);
 scene.fog = new THREE.Fog(0x0b1016, 11, 25);
 const camera = new THREE.PerspectiveCamera(26, 1, 2, 80);
 
-scene.add(new THREE.HemisphereLight(0x7d96b8, 0x2a1a14, 2.2));
+const ceu = new THREE.HemisphereLight(0x7d96b8, 0x2a1a14, 2.2);
+scene.add(ceu);
 const moon = new THREE.DirectionalLight(0x9db9e8, 2.3);
 moon.position.set(-4, 8, 3);
 moon.castShadow = true;
@@ -23,4 +24,4 @@ const fire = new THREE.PointLight(0xff8a35, 14, 9, 1.8);
 fire.position.set(-2.1, 1.1, -1.2);
 scene.add(fire);
 
-export { camera, fire, key, moon, scene };
+export { camera, ceu, fire, key, moon, rim, scene };

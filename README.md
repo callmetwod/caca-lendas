@@ -43,9 +43,10 @@ src/
   anim/    poses, IK das pernas e o ator que dá vida aos modelos
   fx/      sangue, poeira, redemoinho e riscos dos golpes
   render/  passada pixelada e contorno opcional
-  ui/      botões e giro da câmera
-  rules/   regras puras (mapa da noite, caderno)
+  ui/      botões, ícones, ajustes e giro da câmera
+  rules/   regras puras (mapa da noite, caderno, ajustes)
   game/    atores, roteiro do confronto, caçada e telas dela
+assets/    fontes livres
 scripts/   servidor local e build
 tests/     unit (regras puras) e e2e (navegador)
 docs/      design, arte, arquitetura e roadmap

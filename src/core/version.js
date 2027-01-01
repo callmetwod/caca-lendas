@@ -1,7 +1,17 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 
 const NEWS = [
+  {
+    version: '0.10.0',
+    items: [
+      'Tela de jogo nova em três visuais para comparar: Lampião, Cordel e Prata. Troque no começo da caçada ou nos Ajustes.',
+      'Três luzes para a mata: Breu, Luar e Fogueira.',
+      'Controles novos: o manche segue o dedo, um peteleco na tela esquiva, e o segundo dedo esquiva sem parar de andar.',
+      'Pausa e Ajustes: lado e tamanho dos botões, esquiva por botão ou deslizando, tremor e vibração.',
+      'Seta vermelha avisa de bicho fora da tela.',
+    ],
+  },
   {
     version: '0.9.0',
     items: [

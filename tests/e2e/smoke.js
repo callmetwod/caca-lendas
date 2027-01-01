@@ -1,43 +1,14 @@
 // Teste de fumaça: abre o jogo num navegador sem tela, roda todas as animações e falha se houver erro.
-import { execFileSync, spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
-import { resolve, join } from 'node:path';
-import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { abrir, encerrar, errors, jogo, root, url } from './navegador.js';
 
-const root = resolve(import.meta.dirname, '../..');
-const server = spawn(process.execPath, [join(root, 'scripts/serve.js')], {
-  env: { ...process.env, PORT: '0' },
-  stdio: ['ignore', 'pipe', 'inherit'],
-});
-// porta 0: o sistema escolhe uma livre e o servidor avisa qual
-const url = await new Promise((ok, fail) => {
-  server.stdout.once('data', (d) => ok(String(d).match(/http:\S+/)[0]));
-  server.once('exit', () => fail(new Error('o servidor não subiu')));
-});
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const errors = [];
 try {
-  const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  // usa o three.js instalado, para o teste não depender de rede
-  await page.route('https://cdn.jsdelivr.net/**', async (route) => {
-    const name = route.request().url().split('/').pop();
-    await route.fulfill({
-      body: await readFile(join(root, 'node_modules/three/build', name)),
-      contentType: 'text/javascript',
-      headers: { 'access-control-allow-origin': '*' },
-    });
-  });
-  await page.goto(url);
-  await page.waitForFunction(() => window.__cm, null, { timeout: 60000 });
+  const page = await abrir({ viewport: { width: 390, height: 780 } });
+  await jogo(page);
   // o arquivo único do build também precisa abrir sozinho e com o visual aplicado
   execFileSync(process.execPath, [join(root, 'scripts/build.js')]);
-  await page.goto(`${url}/dist/caca-lendas.html`);
-  await page.waitForFunction(() => window.__cm, null, { timeout: 60000 });
-  await page.evaluate(() => {
-    window.requestAnimationFrame = () => 0;
-  });
+  await jogo(page, `${url}/dist/caca-lendas.html`);
   const height = await page
     .locator('#tabs button')
     .first()
@@ -45,11 +16,7 @@ try {
   if (height < 48) errors.push(`botão com ${height}px de altura (mínimo 48)`);
   await page.locator('#opts button', { hasText: 'Novidades' }).click();
   await page.locator('#news button', { hasText: 'Fechar' }).click();
-  await page.goto(url);
-  await page.waitForFunction(() => window.__cm, null, { timeout: 60000 });
-  await page.evaluate(() => {
-    window.requestAnimationFrame = () => 0;
-  });
+  await jogo(page);
   for (const mode of ['cacador', 'saci', 'bichos']) {
     await page.evaluate((m) => window.__cm.setMode(m), mode);
     const names = await page.locator('#anims button').allInnerTexts();
@@ -152,12 +119,14 @@ try {
   await page.locator('#hunt .h-no:enabled').first().click();
   await page.waitForTimeout(400);
   await page.evaluate(() => window.__cm.run(4));
+  await page.locator('#hunt .h-pausa').click();
   await toque('Sair');
   await page.evaluate(() => window.__cm.setMode('rastro'));
   await toque('Começar');
   await toque('Assobiar');
   await page.waitForTimeout(400);
   await page.evaluate(() => window.__cm.run(8));
+  await page.locator('#hunt .h-pausa').click();
   await toque('Sair');
   await page.evaluate(() => {
     window.__cm.setMode('confronto');
@@ -169,11 +138,5 @@ try {
   await page.locator('#opts button', { hasText: 'Pausa' }).click();
   await page.locator('#opts button', { hasText: 'Quadro' }).click();
 } finally {
-  await browser.close();
-  server.kill();
+  await encerrar();
 }
-if (errors.length) {
-  console.error(errors.join('\n'));
-  process.exit(1);
-}
-console.log('ok: sem erros');

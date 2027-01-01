@@ -8,12 +8,27 @@ import { P, S, alvos, dist, frente, maisPerto, olhar, prenderNaArena, tem, tocar
 import { acertarChefe } from './chefe.js';
 import { terminar } from './cacada.js';
 import { dir } from './toque.js';
+import { vibrar } from '../ui/ajustes.js';
 
 const VEL = 3.3;
 
 const ocupado = () => ['pesado', 'esquiva', 'ferido', 'morto'].includes(S.golpe?.tipo);
+/* toque um pouco adiantado não se perde: espera até 0,3 s pela vez */
+function guardar(fn, arg) {
+  S.pedido = { fn, arg, t: 0.3 };
+}
+function cumprir(dt) {
+  const p = S.pedido;
+  if (!p) return;
+  S.pedido = null;
+  p.fn(p.arg);
+  /* ainda não deu: fica na fila com o tempo que restava */
+  if (S.pedido) S.pedido.t = p.t - dt;
+  if (S.pedido?.t <= 0) S.pedido = null;
+}
 function pesado() {
-  if (!S.rodando || ocupado() || S.cd.pesado > 0) return;
+  if (!S.rodando || S.golpe?.tipo === 'morto') return;
+  if (ocupado() || S.cd.pesado > 0) return guardar(pesado);
   const tiro = S.arma === 'bacamarte',
     a = maisPerto(tiro ? 6 : 3.5);
   if (a) olhar(hunter, a.p.x, a.p.z);
@@ -22,13 +37,15 @@ function pesado() {
   S.golpe = { tipo: 'pesado', bateu: false };
   S.cd.pesado = ARMAS[S.arma].recargaPesado;
 }
-function esquivar() {
-  if (!S.rodando || S.cd.esquiva > 0 || ['esquiva', 'morto'].includes(S.golpe?.tipo)) return;
+function esquivar(para) {
+  if (!S.rodando || S.golpe?.tipo === 'morto') return;
+  if (S.cd.esquiva > 0 || S.golpe?.tipo === 'esquiva') return guardar(esquivar, para);
   hunter.legs = null;
   /* andando, rola para onde o dedo aponta; parado, salta para trás sem dar as costas */
-  const andando = dir.x || dir.z;
+  const r = para || dir,
+    andando = r.x || r.z;
   tocar(hunter, andando ? 'rolar' : 'esquiva');
-  if (andando) hunter.holder.rotation.y = Math.atan2(dir.x, dir.z);
+  if (andando) hunter.holder.rotation.y = Math.atan2(r.x, r.z);
   S.golpe = { tipo: 'esquiva' };
   S.cd.esquiva = tem('folego') ? 0.6 : 1.1;
 }
@@ -37,6 +54,7 @@ function ferir(dano, forte) {
   if (t || S.golpe?.tipo === 'morto' || !S.rodando) return;
   S.hp = Math.max(0, S.hp - Math.round(dano * (tem('couro') ? 0.8 : 1)));
   estado.flash = 0.7;
+  vibrar(forte ? 60 : 25);
   estado.shake = Math.max(estado.shake, forte ? 0.22 : 0.08);
   spray(
     P()
@@ -89,6 +107,7 @@ function passoCacador(dt) {
   const g = S.golpe,
     andando = !!(dir.x || dir.z);
   for (const k in S.cd) S.cd[k] -= dt;
+  cumprir(dt);
   /* o passo acompanha a velocidade, para o pé não deslizar */
   hunter.ritmo = hunter.name === 'correr' ? VEL / hunter.anims.correr.vel : 1;
   if (g) {

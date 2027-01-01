@@ -6,6 +6,7 @@ import { proximaPista } from '../rules/noite.js';
 import { RAIO, abrirPortas, armaNoToco, bau, montarArena, objetoPista, pegadas } from '../world/arena.js';
 import { hunter } from './actors.js';
 import * as tela from './hud.js';
+import * as janelas from './janelas.js';
 import { P, S, avisar, caderno, dist } from './partida.js';
 import { parar } from './toque.js';
 import { aprender, concluir, limparArea, premio, prepararCacador } from './cacada.js';
@@ -72,15 +73,15 @@ function oferecerArma() {
   S.rodando = false;
   parar();
   const fechar = () => {
-    tela.fecharJanela();
+    janelas.fecharJanela();
     S.rodando = true;
   };
   const texto = t.arma === 'bacamarte' ? 'Atira de longe, em leque, mas demora a recarregar.' : 'Corta de perto, rápido, sem parar.';
-  tela.janela(
+  janelas.janela(
     `${nova} esquecido`,
     `${texto} Você está com o ${atual.toLowerCase()}.`,
     [
-      [`Ficar com o ${atual.toLowerCase()}`, fechar],
+      [`Ficar com o ${atual.toLowerCase()}`, fechar, { icone: S.arma }],
       [
         `Pegar o ${nova.toLowerCase()}`,
         () => {
@@ -90,6 +91,7 @@ function oferecerArma() {
           t.trocar(t.arma);
           fechar();
         },
+        { icone: t.arma },
       ],
     ],
     { travar: 500 },
@@ -136,7 +138,7 @@ function passoNivel(dt) {
       S.rodando = false;
       parar();
       const partida = S;
-      tela.escurecer(() => {
+      janelas.escurecer(() => {
         /* se o jogador saiu durante o escurecer, não há mais para onde ir */
         if (S === partida) entrarSala(j, LADOS[lado].oposto);
       });

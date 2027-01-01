@@ -2,6 +2,20 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.10.0] - 2027-01-01
+
+### Adicionado
+- Três visuais para a tela de jogo (Lampião, Cordel e Prata) e três luzes para a mata, trocáveis no jogo até a escolha final.
+- Ícones próprios em 16x16, lampião desenhado em pixel e três fontes livres embutidas no arquivo único.
+- Esquiva por peteleco e por segundo dedo; comando apertado cedo demais espera até 0,3 s.
+- Pausa (também ao trocar de aba) e ajustes salvos: lado, tamanho, esquiva, tremor e vibração.
+- Aviso de bicho fora da tela e trilhas no minimapa.
+- Teste de navegador da tela em 360x640, 390x844 e 844x390, com toque de verdade.
+
+### Mudado
+- O manche segue o dedo quando ele passa da borda, para virar depressa.
+- Janelas com um botão principal embaixo e layout próprio com o celular deitado.
+
 ## [0.9.0] - 2026-12-31
 
 ### Adicionado
