@@ -47,6 +47,9 @@ header p {
   padding: 24px 10px calc(env(safe-area-inset-bottom) + 10px);
   background: linear-gradient(#07090c00, #07090cf2 30%);
 }
+.row:empty {
+  display: none;
+}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -70,8 +73,24 @@ button[aria-pressed='true'] {
   border-color: #b0302a;
   color: #fff;
 }
+/* bichos e animações passam de lado, para os botões não cobrirem o modelo */
+#feras,
+#anims,
+#opts {
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#feras button,
+#anims button,
+#opts button {
+  flex: none;
+}
 #tabs button {
   flex: 1;
+  min-width: 0;
+  padding: 0 4px;
   max-width: 140px;
 }
 #err {

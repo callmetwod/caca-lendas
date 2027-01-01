@@ -6,6 +6,7 @@ import { drops, splats } from '../fx/particles.js';
 import { scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
+import { emCena, feraAtual, feras } from '../game/feras.js';
 import { aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
 
 /* ---------- interface ---------- */
@@ -20,14 +21,19 @@ const labels = {
   esquiva: 'Esquiva',
   apanhar: 'Apanhar',
   morrer: 'Morrer',
+  bote: 'Bote',
+  investida: 'Investida',
+  mergulho: 'Mergulho',
+  andar: 'No chão',
   pular: 'Pular',
   garrada: 'Garrada',
   redemoinho: 'Redemoinho',
 };
-const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', confronto: 'Confronto' };
+const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', bichos: 'Bichos', confronto: 'Confronto' };
 const descs = {
   cacador: 'o caçador: facão de gancho, bacamarte, chapéu de couro e a garrafa',
   saci: 'o Saci: uma perna, mão furada, carapuça pregada no crânio',
+  bichos: 'bichos corrompidos',
   confronto: 'sequência automática de combate',
   rastro: 'protótipo da caçada',
 };
@@ -48,10 +54,16 @@ function showVersion() {
 showVersion();
 
 function ui() {
-  for (const id of ['tabs', 'anims', 'opts']) $(id).textContent = '';
+  for (const id of ['tabs', 'feras', 'anims', 'opts']) $(id).textContent = '';
   for (const [k, v] of Object.entries(tabs)) chip('tabs', v, estado.mode === k, () => setMode(k));
   if (estado.mode !== 'confronto' && estado.mode !== 'rastro') {
-    const a = estado.mode === 'saci' ? saci : hunter;
+    if (estado.mode === 'bichos')
+      for (const [k, b] of Object.entries(feras))
+        chip('feras', b.nome, estado.fera === k, () => {
+          estado.fera = k;
+          setMode('bichos');
+        });
+    const a = emCena(hunter, saci);
     for (const n of Object.keys(a.anims))
       chip('anims', labels[n], a.name === n, () => {
         clearBlood();
@@ -82,7 +94,7 @@ function ui() {
       ui();
     });
   chip('opts', 'Novidades', false, () => $('news').showModal());
-  $('desc').textContent = descs[estado.mode];
+  $('desc').textContent = estado.mode === 'bichos' ? feraAtual().desc : descs[estado.mode];
 }
 function setOutline(v) {
   estado.outline = v;
@@ -102,15 +114,20 @@ function setMode(m) {
   clearBlood();
   estado.script = 0;
   estado.scriptT = 0;
-  hunter.holder.visible = m !== 'saci';
-  saci.holder.visible = m !== 'cacador';
+  hunter.holder.visible = m !== 'saci' && m !== 'bichos';
+  saci.holder.visible = m !== 'cacador' && m !== 'bichos';
+  for (const b of Object.values(feras)) {
+    b.holder.visible = m === 'bichos' && b === feraAtual();
+    b.holder.position.set(0, 0, 0);
+    b.play('parado');
+  }
   hunter.holder.position.set(0, 0, m === 'confronto' ? -1.5 : 0);
   hunter.holder.rotation.y = 0;
   saci.holder.position.set(0, 0, m === 'confronto' ? 1.5 : 0);
   saci.holder.rotation.y = m === 'confronto' ? Math.PI : 0;
   hunter.play('parado');
   saci.play('parado');
-  estado.yaw = m === 'confronto' ? 1.5 : 0.55;
+  estado.yaw = m === 'confronto' ? 1.5 : m === 'bichos' ? 0.95 : 0.55;
   if (m === 'rastro') {
     estado.yaw = 0;
     entrarCacada();

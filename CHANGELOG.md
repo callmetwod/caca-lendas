@@ -2,6 +2,14 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.6.0] - 2026-12-31
+
+### Adicionado
+- Aba Bichos com três corrompidos (cachorro-do-mato, queixada e urubu), com modelo e animações. Na caçada ainda entra o bicho de rascunho.
+
+### Mudado
+- Fileiras de botões da vitrine rolam de lado em vez de quebrar linha.
+
 ## [0.5.0] - 2026-12-31
 
 ### Adicionado

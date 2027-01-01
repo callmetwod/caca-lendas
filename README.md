@@ -39,7 +39,7 @@ npm run build                    # gera dist/caca-lendas.html, o jogo num arquiv
 src/
   core/    renderizador, cena, estado e ferramentas de modelagem
   world/   cenário
-  models/  caçador e Saci, montados com peças primitivas e juntas
+  models/  caçador, Saci e bichos, montados com peças primitivas e juntas
   anim/    poses, IK das pernas e o ator que dá vida aos modelos
   fx/      sangue, poeira, redemoinho e riscos dos golpes
   render/  passada pixelada e contorno opcional

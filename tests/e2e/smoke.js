@@ -50,7 +50,7 @@ try {
   await page.evaluate(() => {
     window.requestAnimationFrame = () => 0;
   });
-  for (const mode of ['cacador', 'saci']) {
+  for (const mode of ['cacador', 'saci', 'bichos']) {
     await page.evaluate((m) => window.__cm.setMode(m), mode);
     const names = await page.locator('#anims button').allInnerTexts();
     for (let i = 0; i < names.length; i++) {
@@ -70,6 +70,30 @@ try {
     return ruins;
   });
   errors.push(...dentro);
+  // nenhum bicho pode afundar no chão, em nenhum quadro de nenhuma animação
+  const afundou = await page.evaluate(async () => {
+    const { feras } = await import('/src/game/feras.js');
+    const { estado } = await import('/src/core/state.js');
+    const { Box3 } = await import('three');
+    const ruins = [];
+    for (const [id, bicho] of Object.entries(feras)) {
+      estado.fera = id;
+      window.__cm.setMode('bichos');
+      const caixa = new Box3();
+      for (const [nome, anim] of Object.entries(bicho.anims)) {
+        let pior = 0;
+        bicho.play(nome);
+        for (let t = 0; t < anim.len - 0.05; t += 1 / 30) {
+          bicho.update(1 / 30);
+          bicho.holder.updateMatrixWorld(true);
+          pior = Math.min(pior, caixa.setFromObject(bicho.holder, true).min.y);
+        }
+        if (pior < -0.09) ruins.push(`${id} ${nome}: afunda no chão (${pior.toFixed(2)})`);
+      }
+    }
+    return ruins;
+  });
+  errors.push(...afundou);
   // a caçada começa, mostra o mapa, entra numa parada, chama o Saci pelo assobio e dá para sair
   await page.evaluate(() => window.__cm.setMode('rastro'));
   const toque = (texto) => page.locator('#hunt button', { hasText: texto }).first().click();

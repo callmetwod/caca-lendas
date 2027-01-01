@@ -2,6 +2,7 @@
 
 const estado = {
   mode: 'cacador',
+  fera: 'cachorro',
   slow: false,
   yaw: 0.55,
   gameCam: true,

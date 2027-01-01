@@ -1,7 +1,14 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 
 const NEWS = [
+  {
+    version: '0.6.0',
+    items: [
+      'Aba Bichos: cachorro-do-mato, queixada e urubu corrompidos, cada um com o seu ataque, o tombo e a morte.',
+      'Os botões de animação passam de lado, para não cobrir o modelo.',
+    ],
+  },
   {
     version: '0.5.0',
     items: [

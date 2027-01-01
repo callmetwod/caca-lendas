@@ -12,6 +12,7 @@ import './anim/hunter.js';
 import './anim/saci.js';
 import './anim/actor.js';
 import './game/actors.js';
+import './game/feras.js';
 import './fx/particles.js';
 import './fx/events.js';
 import { updateTiro } from './fx/tiro.js';
@@ -24,6 +25,7 @@ import { V, rnd } from './core/toolkit.js';
 import { estado } from './core/state.js';
 import { Z, runScript } from './game/confronto.js';
 import { hunter, saci } from './game/actors.js';
+import { emCena, feraAtual, feras } from './game/feras.js';
 import { clearBlood, setMode, setOutline, tabs, ui } from './ui/ui.js';
 import { events } from './fx/events.js';
 import { splat, spray, updateBlood, updateDust, updateGhosts, updateSmoke, updateWhirl } from './fx/particles.js';
@@ -51,7 +53,7 @@ function step(real) {
   time += dt;
   if (estado.mode === 'confronto') runScript(dt);
   if (estado.mode === 'rastro') passoCacada(dt);
-  for (const a of [hunter, saci]) {
+  for (const a of [hunter, saci, ...Object.values(feras)]) {
     if (!a.holder.visible) continue;
     const before = a.t;
     a.update(dt);
@@ -136,7 +138,7 @@ function step(real) {
   );
   updateSmoke(dt, saci.j.ember.getWorldPosition(V()), saci.holder.visible && !dead);
   {
-    const c = hunter.holder.visible ? hunter : saci;
+    const c = estado.mode === 'bichos' ? feraAtual() : hunter.holder.visible ? hunter : saci;
     key.position.copy(c.holder.position).add(V(0.6, 2.3, 1.1));
   }
   fire.intensity = 13 + sin(time * 11) * 1.6 + sin(time * 23) * 1.2;
@@ -147,17 +149,23 @@ function step(real) {
   let dist = estado.mode === 'confronto' ? (portrait ? 13.6 : 10.4) : portrait ? 9.2 : 6.8;
   /* o chefe pede a câmera mais aberta */
   if (estado.mode === 'saci') dist *= saci.name === 'redemoinho' || saci.name === 'pular' ? 1.6 : 1.3;
+  /* o bicho é baixo e comprido; o ataque precisa de espaço para a frente */
+  if (estado.mode === 'bichos') dist = (portrait ? 8.6 : 6) * (['bote', 'investida', 'mergulho'].includes(feraAtual().name) ? 1.35 : 1);
   if (estado.gameCam) dist = portrait ? 29 : 19;
   /* em pé, a câmera recua para o caçador ficar do mesmo tamanho que no celular deitado */
   if (estado.mode === 'rastro') dist = portrait ? Math.min(30, 15 / camera.aspect) : 15;
   scene.fog.near = dist + 1;
   scene.fog.far = dist + 15;
-  const focus = hunter.holder.visible ? hunter : saci;
+  const focus = estado.mode === 'bichos' ? feraAtual() : hunter.holder.visible ? hunter : saci;
   const goal =
     estado.mode === 'confronto'
       ? V(0, 1.1, (Z(hunter).z + Z(saci).z) / 2 + (saci.name === 'morrer' ? 0.55 : 0))
-      : V(focus.holder.position.x, focus === saci ? 1.4 : 0.92, focus.holder.position.z);
-  camT.lerp(goal, Math.min(1, real * 5));
+      : V(
+          focus.holder.position.x,
+          focus === saci ? 1.4 : focus.bicho ? focus.olho : 0.92,
+          focus.holder.position.z + (focus.bicho ? focus.pose.pos?.[2] || 0 : 0),
+        );
+  camT.lerp(goal, Math.min(1, real * (estado.mode === 'bichos' ? 14 : 5)));
   if (estado.dbg) dist = estado.dbg;
   const alto = estado.gameCam || estado.mode === 'rastro';
   const pitch = estado.dbg ? 0.1 : alto ? 0.82 : 0.34;
@@ -253,7 +261,7 @@ window.__cm = {
     estado.dbg = v;
   },
   play: (n) => {
-    const a = estado.mode === 'saci' ? saci : hunter;
+    const a = emCena(hunter, saci);
     clearBlood();
     a.play(n);
   },
