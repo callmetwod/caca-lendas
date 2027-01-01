@@ -8,6 +8,7 @@ import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
 import { emCena, feraAtual, feras } from '../game/feras.js';
 import { aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
+import { CENARIOS, mostrarCenario } from '../world/cenarios/index.js';
 
 /* ---------- interface ---------- */
 const labels = {
@@ -31,7 +32,7 @@ const labels = {
   garrada: 'Garrada',
   redemoinho: 'Redemoinho',
 };
-const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', bichos: 'Bichos', confronto: 'Confronto' };
+const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', bichos: 'Bichos', cenarios: 'Cenários', confronto: 'Confronto' };
 const descs = {
   cacador: 'o caçador: facão numa mão, bacamarte na outra, lampião no cinto',
   saci: 'o Saci: uma perna, mão furada, carapuça pregada no crânio',
@@ -58,7 +59,13 @@ showVersion();
 function ui() {
   for (const id of ['tabs', 'feras', 'anims', 'opts']) $(id).textContent = '';
   for (const [k, v] of Object.entries(tabs)) chip('tabs', v, estado.mode === k, () => setMode(k));
-  if (estado.mode !== 'confronto' && estado.mode !== 'rastro') {
+  if (estado.mode === 'cenarios')
+    for (const [k, c] of Object.entries(CENARIOS))
+      chip('anims', c.nome, estado.cenario === k, () => {
+        estado.cenario = k;
+        setMode('cenarios');
+      });
+  else if (estado.mode !== 'confronto' && estado.mode !== 'rastro') {
     if (estado.mode === 'bichos')
       for (const [k, b] of Object.entries(feras))
         chip('feras', b.nome, estado.fera === k, () => {
@@ -81,11 +88,13 @@ function ui() {
     estado.slow = !estado.slow;
     ui();
   });
-  chip('opts', 'Câmera de jogo', estado.gameCam, () => {
-    estado.gameCam = !estado.gameCam;
-    resize();
-    ui();
-  });
+  /* no cenário a câmera é sempre a do jogo */
+  if (estado.mode !== 'cenarios')
+    chip('opts', 'Câmera de jogo', estado.gameCam, () => {
+      estado.gameCam = !estado.gameCam;
+      resize();
+      ui();
+    });
   chip('opts', 'Contorno', estado.outline, () => {
     setOutline(!estado.outline);
     ui();
@@ -100,7 +109,8 @@ function ui() {
       ui();
     });
   chip('opts', 'Novidades', false, () => $('news').showModal());
-  $('desc').textContent = estado.mode === 'bichos' ? feraAtual().desc : descs[estado.mode];
+  const textos = { bichos: feraAtual().desc, cenarios: CENARIOS[estado.cenario].desc };
+  $('desc').textContent = textos[estado.mode] || descs[estado.mode];
 }
 function setOutline(v) {
   estado.outline = v;
@@ -134,6 +144,19 @@ function setMode(m) {
   hunter.play('parado');
   saci.play('parado');
   estado.yaw = m === 'confronto' ? 1.5 : m === 'bichos' ? 0.95 : 0.55;
+  mostrarCenario(m === 'cenarios' ? estado.cenario : '');
+  /* no cenário, os três aparecem juntos para comparar tamanho e leitura */
+  if (m === 'cenarios') {
+    estado.yaw = 0;
+    hunter.holder.position.set(-0.2, 0, 0.7);
+    hunter.holder.rotation.y = 2.75;
+    saci.holder.position.set(1.5, 0, -0.8);
+    saci.holder.rotation.y = -0.45;
+    const bicho = feras.cachorro;
+    bicho.holder.visible = true;
+    bicho.holder.position.set(-1.6, 0, 0.2);
+    bicho.holder.rotation.set(0, 0.9, 0);
+  }
   if (m === 'rastro') {
     estado.yaw = 0;
     entrarCacada();

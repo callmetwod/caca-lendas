@@ -2,6 +2,11 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.14.0] - 2027-01-01
+
+### Adicionado
+- Aba "Cenários" com quatro opções em voxel: bambuzal, tapera de pau a pique, cruzeiro de beira de estrada e brejo, cada um com a própria luz. A caçada ainda usa a mata antiga.
+
 ## [0.13.0] - 2027-01-01
 
 ### Mudado

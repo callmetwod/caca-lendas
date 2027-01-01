@@ -112,7 +112,7 @@ function scenery() {
     [-2.6, -2.6],
     [2.2, -3.4],
     [3.1, 1.4],
-  ].forEach(([x, z]) => skull(scene, x, 0.1, z, rnd(0, 6)));
+  ].forEach(([x, z]) => skull(cenario, x, 0.1, z, rnd(0, 6)));
   /* fogueira morrendo */
   for (let i = 0; i < 7; i++)
     add(
@@ -144,4 +144,4 @@ function skull(p, x, y, z, ry) {
   for (const d of [-0.045, 0.045]) add(s, ball(0.028), 0x0a0807, d, 0.02, 0.1);
 }
 
-export { scenery, skull, trees };
+export { cenario, scenery, skull, trees };

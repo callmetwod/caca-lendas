@@ -34,6 +34,7 @@ import { JUMP } from './anim/saci.js';
 import { camera, fire, key, moon, scene } from './core/scene.js';
 import { hSmear, sSmear } from './fx/trails.js';
 import { trees } from './world/scenery.js';
+import { fogoDoCenario } from './world/cenarios/index.js';
 import { passoCacada, verCacada } from './game/cacada.js';
 import { ajustes } from './ui/ajustes.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
@@ -162,7 +163,7 @@ function step(real) {
     const c = estado.mode === 'bichos' ? feraAtual() : hunter.holder.visible ? hunter : saci;
     key.position.copy(c.holder.position).add(V(0.6, 2.3, 1.1));
   }
-  fire.intensity = 13 + sin(time * 11) * 1.6 + sin(time * 23) * 1.2;
+  fire.intensity = (13 + sin(time * 11) * 1.6 + sin(time * 23) * 1.2) * fogoDoCenario();
   hunter.j.lampLight.intensity = 2.4 + sin(time * 17) * 0.35;
 
   /* câmera */
@@ -177,6 +178,7 @@ function step(real) {
   if (estado.mode === 'rastro') dist = portrait ? Math.min(30, 15 / camera.aspect) : 15;
   scene.fog.near = dist + 1;
   scene.fog.far = dist + 15;
+  if (estado.mode === 'cenarios') dist = portrait ? Math.min(30, 15 / camera.aspect) : 15;
   const focus = estado.mode === 'bichos' ? feraAtual() : hunter.holder.visible ? hunter : saci;
   const goal =
     estado.mode === 'confronto'
@@ -187,11 +189,12 @@ function step(real) {
             estado.mode === 'rastro' ? 0 : focus.pose.pos?.[2] || 0,
           ),
         );
+  if (estado.mode === 'cenarios') goal.set(0, 0.92, 0);
   camT.lerp(goal, Math.min(1, real * (['bichos', 'cacador', 'saci'].includes(estado.mode) ? 12 : 5)));
   if (estado.dbg) dist = estado.dbg;
   /* ver o modelo de perto, nas telas de modelo */
   else if (perto()) dist = portrait ? 7.4 : 5.4;
-  const alto = (estado.gameCam && !perto()) || estado.mode === 'rastro';
+  const alto = !perto() && (estado.gameCam || estado.mode === 'rastro' || estado.mode === 'cenarios');
   const pitch = estado.dbg ? 0.1 : alto ? 0.82 : 0.34;
   camera.position.set(
     camT.x + sin(estado.yaw) * cos(pitch) * dist,

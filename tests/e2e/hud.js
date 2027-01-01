@@ -45,6 +45,8 @@ try {
       errors.push(...(await page.evaluate(conferir, seletores)).map((r) => `${width}x${height}, ${onde}: ${r}`));
     const tocar = (texto) => page.locator('#hunt button', { hasText: texto }).first().tap();
     const andar = (s) => page.evaluate((t) => window.__cm.run(t), s);
+    await page.evaluate(() => window.__cm.setMode('cenarios'));
+    await ver('cenários', ['#tabs button', '#anims button']);
     await page.evaluate(() => window.__cm.setMode('rastro'));
     await ver('início', ['.h-painel button']);
     await tocar('Começar');

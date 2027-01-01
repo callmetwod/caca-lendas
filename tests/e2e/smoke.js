@@ -25,6 +25,12 @@ try {
       await page.evaluate(() => window.__cm.run(1.5));
     }
   }
+  // cada cenário monta, e voltar devolve a mata de sempre
+  await page.evaluate(() => window.__cm.setMode('cenarios'));
+  for (let i = 0; i < 4; i++) {
+    await page.locator('#anims button').nth(i).click();
+    await page.evaluate(() => window.__cm.run(0.3));
+  }
   // nenhum golpe pode passar o facão ou o braço por dentro do corpo, em nenhum quadro
   const dentro = await page.evaluate(async () => {
     window.__cm.setMode('cacador');
