@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.14.0';
+const VERSION = '0.15.0';
 
 const NEWS = [
+  {
+    version: '0.15.0',
+    items: [
+      'Visual sem cor, só o sangue fica vermelho (dá para voltar a cor no botão)',
+      'Cenário otimizado: junta em blocos, só desenha o que está na tela e corta sombra de longe',
+      'Medidor de desempenho e teste do aparelho na aba Cenários',
+    ],
+  },
   {
     version: '0.14.0',
     items: ['Aba "Cenários": bambuzal, tapera, cruzeiro e brejo em voxel, para escolher. A caçada ainda usa a mata antiga.'],

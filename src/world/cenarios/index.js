@@ -4,11 +4,14 @@ import { ceu, fire, moon, rim, scene } from '../../core/scene.js';
 import { cenario } from '../scenery.js';
 import { bambuzal } from './bambuzal.js';
 import { tapera } from './tapera.js';
+import { assar } from './assar.js';
+import { estado } from '../../core/state.js';
 import { cruzeiro } from './cruzeiro.js';
 import { brejo } from './brejo.js';
 
 const CENARIOS = { bambuzal, tapera, cruzeiro, brejo };
-const prontos = {};
+const prontos = {},
+  assados = {};
 const padrao = {
   fundo: scene.background.getHex(),
   cima: ceu.color.getHex(),
@@ -36,7 +39,7 @@ function luz(fundo, cima, baixo, f, lua, contra, fogo, pos) {
 
 /* id vazio volta para a mata de sempre */
 function mostrarCenario(id) {
-  for (const g of Object.values(prontos)) g.visible = false;
+  for (const g of [...Object.values(prontos), ...Object.values(assados)]) g.visible = false;
   cenario.visible = !id;
   const c = CENARIOS[id];
   if (!c) {
@@ -47,8 +50,13 @@ function mostrarCenario(id) {
     prontos[id] = new THREE.Group();
     scene.add(prontos[id]);
     c.montar(prontos[id]);
+    prontos[id].visible = false;
   }
-  prontos[id].visible = true;
+  if (estado.otimizado && !assados[id]) {
+    assados[id] = assar(prontos[id]);
+    scene.add(assados[id]);
+  }
+  (estado.otimizado ? assados : prontos)[id].visible = true;
   forcaFogo = c.fogo.f;
   const { fundo, cima, baixo, f } = c.ceu;
   luz(fundo, cima, baixo, f, [c.lua.cor, c.lua.f], [c.contra.cor, c.contra.f], c.fogo.cor, new THREE.Vector3(...c.fogo.pos));

@@ -2,8 +2,9 @@
 import { rnd } from '../../core/toolkit.js';
 import { molde } from './base.js';
 
-const capim = (cor, ponta) =>
-  molde((f) => {
+/* mato é miúdo e são muitos: não faz sombra */
+const capim = (cor, ponta) => {
+  const repetir = molde((f) => {
     for (let i = 0; i < 9; i++) {
       const x = rnd(-0.18, 0.18),
         z = rnd(-0.18, 0.18),
@@ -11,6 +12,10 @@ const capim = (cor, ponta) =>
       f.risco([x, 0, z], [x + rnd(-0.12, 0.12), h, z + rnd(-0.12, 0.12)], cor, ponta);
     }
   });
+  return (...args) => {
+    repetir(...args).castShadow = false;
+  };
+};
 const pedra = (cor, escuro) =>
   molde((f) => {
     f.bola([0, 0.05, 0], [0.26, 0.17, 0.2], cor)

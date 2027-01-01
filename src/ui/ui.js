@@ -8,6 +8,7 @@ import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
 import { emCena, feraAtual, feras } from '../game/feras.js';
 import { aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
+import { medir, medidorLigado, ligarMedidor } from './medidor.js';
 import { CENARIOS, mostrarCenario } from '../world/cenarios/index.js';
 
 /* ---------- interface ---------- */
@@ -95,6 +96,25 @@ function ui() {
       resize();
       ui();
     });
+  const nivel = CORES.findIndex((c) => c.v === estado.cor);
+  /* na aba Cenários, cor e desempenho ficam numa linha própria, à vista */
+  const linha = estado.mode === 'cenarios' ? 'feras' : 'opts';
+  chip(linha, CORES[nivel].nome, false, () => {
+    setCor(CORES[(nivel + 1) % CORES.length].v);
+    ui();
+  });
+  chip(linha, 'Medidor', medidorLigado(), () => {
+    ligarMedidor(!medidorLigado());
+    ui();
+  });
+  if (estado.mode === 'cenarios') {
+    chip(linha, 'Otimizado', estado.otimizado, () => {
+      estado.otimizado = !estado.otimizado;
+      mostrarCenario(estado.cenario);
+      ui();
+    });
+    chip(linha, 'Testar aparelho', false, () => medir(setMode));
+  }
   chip('opts', 'Contorno', estado.outline, () => {
     setOutline(!estado.outline);
     ui();
@@ -111,6 +131,18 @@ function ui() {
   chip('opts', 'Novidades', false, () => $('news').showModal());
   const textos = { bichos: feraAtual().desc, cenarios: CENARIOS[estado.cenario].desc };
   $('desc').textContent = textos[estado.mode] || descs[estado.mode];
+}
+const CORES = [
+  { v: 0, nome: 'Sem cor' },
+  { v: 0.25, nome: 'Pouca cor' },
+  { v: 1, nome: 'Colorido' },
+];
+function setCor(v) {
+  estado.cor = v;
+  post.uniforms.cor.value = v;
+  try {
+    localStorage.setItem('cm-cor', v);
+  } catch {}
 }
 function setOutline(v) {
   estado.outline = v;
@@ -184,4 +216,4 @@ canvas.addEventListener('pointercancel', () => (drag = null));
 
 aoSair(() => setMode('cacador'));
 
-export { clearBlood, setMode, setOutline, tabs, ui };
+export { clearBlood, setCor, setMode, setOutline, tabs, ui };

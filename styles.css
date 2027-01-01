@@ -144,3 +144,22 @@ body.cacando #ui,
 body.cacando header {
   display: none;
 }
+
+#medidas {
+  position: fixed;
+  z-index: 5;
+  top: calc(env(safe-area-inset-top) + 4.2rem);
+  right: 0.5rem;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 70%);
+  color: #e8e4da;
+  font: 0.75rem/1.4 monospace;
+  pointer-events: none;
+}
+
+#teste pre {
+  font: 0.8rem/1.5 monospace;
+  white-space: pre-wrap;
+}

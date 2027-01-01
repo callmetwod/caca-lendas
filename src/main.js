@@ -26,7 +26,7 @@ import { estado } from './core/state.js';
 import { Z, runScript } from './game/confronto.js';
 import { hunter, saci } from './game/actors.js';
 import { apagarOlhos, emCena, feraAtual, feras } from './game/feras.js';
-import { clearBlood, setMode, setOutline, tabs, ui } from './ui/ui.js';
+import { clearBlood, setCor, setMode, setOutline, tabs, ui } from './ui/ui.js';
 import { events } from './fx/events.js';
 import { splat, spray, updateBlood, updateDust, updateGhosts, updateSmoke, updateWhirl } from './fx/particles.js';
 import { cos, sin } from './anim/poses.js';
@@ -36,6 +36,7 @@ import { hSmear, sSmear } from './fx/trails.js';
 import { trees } from './world/scenery.js';
 import { fogoDoCenario } from './world/cenarios/index.js';
 import { passoCacada, verCacada } from './game/cacada.js';
+import { contar, mostrarMedidas } from './ui/medidor.js';
 import { ajustes } from './ui/ajustes.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
 import { renderer } from './core/renderer.js';
@@ -219,6 +220,7 @@ function step(real) {
   post.uniforms.flash.value = estado.flash;
 }
 function render() {
+  contar();
   renderer.setRenderTarget(rtMain);
   renderer.render(scene, camera);
   const bg = scene.background;
@@ -259,14 +261,23 @@ function loop(now) {
   }
   step(estado.paused ? 0 : real);
   render();
+  mostrarMedidas(now);
   requestAnimationFrame(loop);
 }
+estado.desenhar = () => {
+  step(0);
+  render();
+};
 let saved = 'cacador';
 try {
   saved = localStorage.getItem('cm-mode') || saved;
 } catch {}
 try {
   setOutline(!!localStorage.getItem('cm-ol'));
+} catch {}
+try {
+  const c = Number(localStorage.getItem('cm-cor') || 0);
+  setCor([0, 0.25, 1].includes(c) ? c : 0);
 } catch {}
 resize();
 setMode(tabs[saved] ? saved : 'cacador');

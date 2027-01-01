@@ -25,10 +25,11 @@ const post = new THREE.ShaderMaterial({
     flash: { value: 0 },
     hitS: { value: 0 },
     ol: { value: 0 },
+    cor: { value: 0 },
   },
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   fragmentShader: `
-    uniform sampler2D tex,depth,mask; uniform vec2 px; uniform float near,far,time,flash,hitS,ol; varying vec2 v;
+    uniform sampler2D tex,depth,mask; uniform vec2 px; uniform float near,far,time,flash,hitS,ol,cor; varying vec2 v;
     float dist(vec2 p){ float z=texture2D(depth,p).x*2.-1.; return 2.*near*far/(far+near-z*(far-near)); }
     float m(vec2 p){ return texture2D(mask,p).r; }
     float g(vec2 p){ return texture2D(mask,p).g; }
@@ -45,7 +46,12 @@ const post = new THREE.ShaderMaterial({
       if(ol>.5 && sa>.5 && g(v)<.5) c=mix(c,vec3(.3,.035,.025),.85);
       c=mix(c,vec3(1.),hitS*step(.5,g(v)));
       c=pow(max(c,0.),vec3(1./2.2));
-      vec2 q=v-.5; c*=1.-dot(q,q)*1.15;
+      /* vibe de horror: tira a cor de tudo, menos do vermelho forte (sangue e carne) */
+      float cinza=dot(c,vec3(.299,.587,.114));
+      float verm=smoothstep(.55,.78,(c.r-max(c.g,c.b))/max(c.r,.001));
+      vec3 frio=clamp((cinza*vec3(.97,1.,1.03)-.5)*1.08+.505,0.,1.);
+      c=mix(mix(frio,c,cor),c*vec3(1.08,.8,.8),verm*(1.-cor));
+      vec2 q=v-.5; c*=1.-dot(q,q)*mix(1.5,1.15,cor);
       vec2 cell=floor(v/px);
       float bayer=mod(cell.x*2.+cell.y*3.,4.)/4.-.375;
       c=floor(c*28.+bayer+.5)/28.;

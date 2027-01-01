@@ -6,7 +6,8 @@ import { capim, caveira, ossos, pedra } from './comuns.js';
 const COLMO = [0x8a9a4a, 0xa0a452, 0x728a48],
   NO = 0x222a18;
 
-const moita = () =>
+/* u maior é menos triângulo: serve para as moitas que a névoa já apaga */
+const moita = (u) =>
   molde(
     (f) => {
       for (let i = 0; i < 5; i++) {
@@ -31,7 +32,7 @@ const moita = () =>
       }
     },
     {},
-    0.07,
+    u,
   );
 const toco = () =>
   molde((f) => {
@@ -63,7 +64,8 @@ function montar(g) {
     if (trilha) return [0, n > 0.6 ? 0x35281c : 0x2a2016];
     return [r > 3 && n > 0.8 ? 1 : 0, n > 0.9 ? 0x2a2c1a : n > -0.3 ? 0x1c2416 : 0x161c12];
   });
-  const moitas = [moita(), moita(), moita()];
+  const moitas = [moita(0.08), moita(0.08), moita(0.08)],
+    longe = [moita(0.12), moita(0.12)];
   /* paredão de bambu nas bordas e ao fundo */
   for (let z = -13; z < 7; z += 0.95)
     for (const lado of [-1, 1])
@@ -80,7 +82,7 @@ function montar(g) {
     [5.5, -9],
     [-2.9, -3.4],
   ])
-    moitas[Math.floor(rnd(0, 3))](g, [x, 0, z]);
+    (z < -7 ? longe[Math.floor(rnd(0, 2))] : moitas[Math.floor(rnd(0, 3))])(g, [x, 0, z]);
   const tocos = toco();
   for (const p of [
     [-2.1, 0, 1.9],
