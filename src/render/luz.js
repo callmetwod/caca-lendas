@@ -2,11 +2,23 @@
 import * as THREE from 'three';
 import { scene } from '../core/scene.js';
 
-const simples = new Map();
+const simples = new WeakMap();
 
 function lambert(m) {
   if (!simples.has(m)) {
-    const { color, vertexColors, flatShading, emissive, emissiveIntensity, side, polygonOffset, polygonOffsetFactor } = m;
+    const {
+      color,
+      vertexColors,
+      flatShading,
+      emissive,
+      emissiveIntensity,
+      side,
+      polygonOffset,
+      polygonOffsetFactor,
+      transparent,
+      opacity,
+      depthWrite,
+    } = m;
     const novo = new THREE.MeshLambertMaterial({
       color,
       vertexColors,
@@ -16,6 +28,9 @@ function lambert(m) {
       side,
       polygonOffset,
       polygonOffsetFactor,
+      transparent,
+      opacity,
+      depthWrite,
     });
     novo.userData.caro = m;
     simples.set(m, novo);
@@ -23,7 +38,7 @@ function lambert(m) {
   return simples.get(m);
 }
 
-/* vale para o que já está na cena: chamar de novo depois de montar coisa nova */
+/* vale para o que já está na cena: o desenho chama a cada quadro, para pegar o que acabou de entrar */
 function luzSimples(v) {
   scene.traverse((o) => {
     if (!o.isMesh) return;

@@ -3,7 +3,6 @@ import { renderer } from '../core/renderer.js';
 import { scene } from '../core/scene.js';
 import { hunter, saci } from '../game/actors.js';
 import { feras } from '../game/feras.js';
-import { luzSimples } from '../render/luz.js';
 import { post, resize } from '../render/pixel.js';
 import { estado } from '../core/state.js';
 import { moon } from '../core/scene.js';
@@ -56,7 +55,7 @@ const PARTES = [
   ['tudo', () => {}],
   ['sem sombra', () => (moon.castShadow = false)],
   ['sem contorno', () => (post.uniforms.ol.value = 0)],
-  ['luz simples', () => luzSimples(true)],
+  ['troca a luz', () => (estado.luzSimples = !estado.luzSimples)],
   ['meia resol.', () => pixels(estado.pixelH / 2)],
   ['sem bonecos', () => bonecos(false)],
   ['bonecos leves', () => (estado.bonecosLeves = true)],
@@ -69,7 +68,13 @@ const bonecos = (v) => {
 };
 
 async function medir(setMode) {
-  const antes = { leves: estado.bonecosLeves, pixelH: estado.pixelH, sombra: moon.castShadow, ol: post.uniforms.ol.value },
+  const antes = {
+      luz: estado.luzSimples,
+      leves: estado.bonecosLeves,
+      pixelH: estado.pixelH,
+      sombra: moon.castShadow,
+      ol: post.uniforms.ol.value,
+    },
     nome = CENARIOS[estado.cenario].nome,
     linhas = [`${nome} · ms por quadro`, '(até 16,7 = 60 qps)', ''];
   const voltar = () => {
@@ -77,6 +82,7 @@ async function medir(setMode) {
     post.uniforms.ol.value = antes.ol;
     scene.visible = true;
     estado.bonecosLeves = antes.leves;
+    estado.luzSimples = antes.luz;
     pixels(antes.pixelH);
     setMode('cenarios');
   };
@@ -87,7 +93,8 @@ async function medir(setMode) {
     tirar();
     await pausa();
     const ms = cronometrar(16, parado);
-    linhas.push(`${parte.padEnd(13)} ${ms.toFixed(1)}`);
+    const rotulo = parte === 'troca a luz' ? (antes.luz ? 'luz cheia' : 'luz simples') : parte;
+    linhas.push(`${rotulo.padEnd(13)} ${ms.toFixed(1)}`);
     $('teste-res').textContent = linhas.join('\n');
   }
   voltar();

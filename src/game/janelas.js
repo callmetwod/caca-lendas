@@ -148,6 +148,8 @@ const GRUPOS = [
     [
       ['sombra', 'Sombra', null],
       ['contorno', 'Contorno', null],
+      ['luzSimples', 'Luz simples', null],
+      ['bonecosLeves', 'Bonecos leves', null],
     ],
   ],
   [

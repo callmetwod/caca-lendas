@@ -38,6 +38,7 @@ import { fogoDoCenario } from './world/cenarios/index.js';
 import { passoCacada, verCacada } from './game/cacada.js';
 import { contar, mostrarMedidas } from './ui/medidor.js';
 import { usarLeves } from './render/leve.js';
+import { luzSimples } from './render/luz.js';
 import { ajustes } from './ui/ajustes.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
 import { renderer } from './core/renderer.js';
@@ -222,6 +223,8 @@ function step(real) {
 }
 function render() {
   contar();
+  /* só onde se joga: as abas de teste dos modelos continuam com a luz cheia */
+  luzSimples(estado.luzSimples && (estado.mode === 'cenarios' || estado.mode === 'rastro'));
   renderer.setRenderTarget(rtMain);
   renderer.render(scene, camera);
   /* a máscara só serve para o contorno e para o clarão do golpe: sem eles, não desenha */

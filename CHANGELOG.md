@@ -2,6 +2,9 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.19.0
+- Luz simples e Bonecos leves viram opções nos Ajustes. Luz simples vem ligada.
+
 ## 0.18.0
 - Sombra e contorno nos Ajustes.
 - Versão leve dos bonecos só na sombra e no contorno, com botão para comparar.

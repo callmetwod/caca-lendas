@@ -10,7 +10,6 @@ import { NEWS, VERSION } from '../core/version.js';
 import { emCena, feraAtual, feras } from '../game/feras.js';
 import { aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
 import { medir, medidorLigado, ligarMedidor } from './medidor.js';
-import { luzSimples } from '../render/luz.js';
 import { CENARIOS, mostrarCenario } from '../world/cenarios/index.js';
 
 /* ---------- interface ---------- */
@@ -108,16 +107,14 @@ function ui() {
     chip(linha, 'Otimizado', estado.otimizado, () => {
       estado.otimizado = !estado.otimizado;
       mostrarCenario(estado.cenario);
-      luzSimples(estado.luzSimples);
       ui();
     });
     chip(linha, 'Luz simples', estado.luzSimples, () => {
-      estado.luzSimples = !estado.luzSimples;
-      luzSimples(estado.luzSimples);
+      mudar('luzSimples', !estado.luzSimples);
       ui();
     });
     chip(linha, 'Bonecos leves', estado.bonecosLeves, () => {
-      estado.bonecosLeves = !estado.bonecosLeves;
+      mudar('bonecosLeves', !estado.bonecosLeves);
       ui();
     });
     chip(linha, 'Testar aparelho', false, () => medir(setMode));
@@ -146,6 +143,8 @@ aoMudar((a) => {
   estado.outline = a.contorno;
   post.uniforms.ol.value = a.contorno ? 1 : 0;
   moon.castShadow = a.sombra;
+  estado.luzSimples = a.luzSimples;
+  estado.bonecosLeves = a.bonecosLeves;
 });
 function clearBlood() {
   drops.length = 0;
@@ -193,7 +192,6 @@ function setMode(m) {
       localStorage.setItem('cm-mode', m);
     } catch {}
   }
-  luzSimples(estado.luzSimples && m === 'cenarios');
   ui();
 }
 let drag = null;

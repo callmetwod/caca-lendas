@@ -7,8 +7,20 @@ const OPCOES = {
   vibrar: [true, false],
   sombra: [true, false],
   contorno: [true, false],
+  luzSimples: [true, false],
+  bonecosLeves: [true, false],
 };
-const PADRAO = { esquiva: 'botao', mao: 'direita', tamanho: 'm', tremor: true, vibrar: true, sombra: true, contorno: false };
+const PADRAO = {
+  esquiva: 'botao',
+  mao: 'direita',
+  tamanho: 'm',
+  tremor: true,
+  vibrar: true,
+  sombra: true,
+  contorno: false,
+  luzSimples: true,
+  bonecosLeves: false,
+};
 /* valor que não existe (versão antiga, arquivo estragado) volta ao padrão, um por um */
 function lerAjustes(texto) {
   let lido = null;
