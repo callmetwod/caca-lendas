@@ -2,6 +2,9 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.22.0
+- Menu com a construção do Arcana (botão principal e quadrados com ícone colorido) em dez materiais, com setas temporárias para trocar.
+
 ## 0.21.0
 - Menu numa mata fechada, só com o caçador; o cachorro atravessa a trilha de tempos em tempos.
 - Três estilos de botão para escolher (Tábuas, Riscado, Losangos), com botão temporário de troca.

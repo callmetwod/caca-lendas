@@ -831,176 +831,328 @@
   color: var(--principal-texto);
   border-color: #d8a7a0;
 }
+/* A construção vem do Arcana: um botão claro em destaque, quadrados com ícone, filete fino por
+   dentro e sombra sólida. Cada estilo só troca o material. */
 #hunt .h-menu button {
+  --fundo: var(--t);
+  --tinta: var(--tt);
+  --meio: var(--t);
+  --fio: var(--tl);
+  --base: var(--ts);
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 6px 10px;
-  background: none;
+  gap: 5px;
+  min-height: 74px;
+  padding: 8px 4px;
+  color: var(--tinta);
+  background:
+    var(--tx, none) center / 180px 80px,
+    var(--fundo);
+  image-rendering: pixelated;
   border: 0;
-  color: #ece4d2;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px var(--meio),
+    inset 0 0 0 4px var(--fio),
+    0 4px 0 var(--base),
+    0 8px 14px #0008;
 }
 #hunt .h-menu button:active {
   translate: 0 3px;
+  box-shadow:
+    inset 0 0 0 3px var(--meio),
+    inset 0 0 0 4px var(--fio),
+    0 1px 0 var(--base);
+}
+#hunt .h-menu button.principal {
+  --fundo: var(--p);
+  --tinta: var(--pt);
+  --meio: var(--p);
+  --fio: var(--pl);
+  --base: var(--ps);
+  flex-direction: row;
+  gap: 12px;
+  min-height: 66px;
 }
 .h-menu button b {
   font: var(--nome);
-  font-size: 17px;
-  text-shadow: 0 2px 0 #000;
+  font-size: 14px;
 }
 #hunt .h-menu button.principal b {
-  font-size: 27px;
+  font-size: 28px;
 }
-#hunt .h-menu button.principal .ico {
-  width: 28px;
-  height: 28px;
+.ico-cor {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+.principal .ico-cor {
+  width: 34px;
+  height: 34px;
+}
+.mn-baixo {
+  gap: 14px;
 }
 .mn-linha {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 #hunt .mn-linha button {
   flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 64px;
-}
-#hunt .mn-linha .ico {
-  width: 24px;
-  height: 24px;
+  min-width: 0;
 }
 .mn-rodape {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  margin: 0;
+  text-align: center;
   color: var(--fraco);
-  font-size: 13px;
+  font-size: 12px;
 }
-#hunt .h-menu .mn-rodape button {
-  min-height: 48px;
-  color: var(--fraco);
-}
-#hunt .h-menu .mn-rodape button b {
-  font-size: 14px;
-}
-#hunt .h-menu .mn-troca {
+.mn-troca {
   position: absolute;
   top: var(--topo);
-  right: var(--lado);
-  min-height: 48px;
-  background: #0009;
-  border: 1px dashed var(--filete);
-}
-#hunt .h-menu .mn-troca b {
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: #cfc8ba;
   font-size: 13px;
+  pointer-events: auto;
+}
+.mn-troca span {
+  min-width: 112px;
+  text-align: center;
+}
+#hunt .h-menu .mn-troca button {
+  --fundo: #000a;
+  --meio: transparent;
+  --fio: #ffffff30;
+  --base: transparent;
+  --tinta: #ece4d2;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px var(--fio);
+}
+.h-menu .mn-troca b {
+  font-size: 24px;
 }
 .h-menu .mn-marca {
   margin-top: 46px;
 }
 
-/* A: tábuas pregadas */
-#hunt [data-estilo='a'] .mn-baixo button:not(.mn-novidades) {
-  position: relative;
-  background: var(--tabua) center / 100% 100%;
+/* 1 pergaminho */
+.h-menu[data-estilo='1'] {
+  --p: #e6d4a8;
+  --pt: #2a1410;
+  --pl: #8a5a2b;
+  --ps: #7a4c22;
+  --t: #2c1c18;
+  --tt: #ead9b0;
+  --tl: #a07c48;
+  --ts: #0d0605;
+}
+/* 2 musgo */
+.h-menu[data-estilo='2'] {
+  --p: #c3cd94;
+  --pt: #16240e;
+  --pl: #5c7034;
+  --ps: #4c5c2a;
+  --t: #17281f;
+  --tt: #dfe6c4;
+  --tl: #66835a;
+  --ts: #050c08;
+}
+/* o musgo cai por cima da borda de cima */
+[data-estilo='2'] .mn-baixo button::after {
+  content: '';
+  position: absolute;
+  inset: -3px 4px auto;
+  height: 15px;
+  background: var(--tx-musgo) left top / 72px 15px repeat-x;
   image-rendering: pixelated;
-  clip-path: polygon(0 8%, 3% 0, 58% 4%, 97% 0, 100% 12%, 98% 52%, 100% 92%, 94% 100%, 40% 96%, 4% 100%, 0 88%, 2% 46%);
-  filter: drop-shadow(0 5px 0 #0a0604);
+  pointer-events: none;
 }
-#hunt [data-estilo='a'] .mn-baixo button.principal {
-  min-height: 74px;
-  background-image: var(--tabua-sangue);
+/* 3 sangue */
+.h-menu[data-estilo='3'] {
+  --p: #8f201b;
+  --pt: #f6e9dc;
+  --pl: #e0a48a;
+  --ps: #430a08;
+  --t: #18151b;
+  --tt: #ded6ca;
+  --tl: #7c2b27;
+  --ts: #050407;
 }
-/* cabeça de prego nas duas pontas */
-[data-estilo='a'] .mn-baixo button:not(.mn-novidades)::before,
-[data-estilo='a'] .mn-baixo button:not(.mn-novidades)::after {
+/* o vermelho escorre do principal */
+[data-estilo='3'] .principal::after {
   content: '';
   position: absolute;
-  top: 9px;
-  left: 9px;
-  width: 6px;
-  height: 6px;
-  background: #b9b4a8;
-  box-shadow: 2px 2px 0 #17110c;
-}
-[data-estilo='a'] .mn-baixo button:not(.mn-novidades)::after {
-  left: auto;
-  right: 11px;
-}
-[data-estilo='a'] .mn-linha button:nth-child(1) {
-  rotate: -2deg;
-}
-[data-estilo='a'] .mn-linha button:nth-child(3) {
-  rotate: 2deg;
-}
-
-/* B: sem caixa, o nome riscado na própria noite */
-#hunt [data-estilo='b'] .mn-linha {
-  flex-direction: column;
-  gap: 0;
-}
-#hunt [data-estilo='b'] .mn-baixo button:not(.mn-novidades) {
-  flex: none;
-  flex-direction: row;
-  justify-content: flex-start;
-  min-height: 52px;
-  padding: 0 4px;
-}
-#hunt [data-estilo='b'] .mn-linha button {
-  border-top: 2px solid #ece4d22e;
-}
-#hunt [data-estilo='b'] .mn-linha .ico {
-  display: none;
-}
-#hunt [data-estilo='b'] .mn-linha b {
-  font-size: 23px;
-}
-#hunt [data-estilo='b'] button.principal {
-  min-height: 84px;
-}
-#hunt [data-estilo='b'] button.principal b {
-  font-size: 52px;
-  text-shadow:
-    0 4px 0 #8a1410,
-    0 0 18px #000;
-}
-#hunt [data-estilo='b'] button.principal .ico {
-  width: 44px;
-  height: 44px;
-  color: #e8463a;
-}
-
-/* C: losangos, a mesma forma do mapa */
-#hunt [data-estilo='c'] button.principal {
-  min-height: 68px;
-  background: linear-gradient(#8e201c, #4e0d0c);
-  clip-path: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%);
-}
-#hunt [data-estilo='c'] .mn-linha button {
-  position: relative;
-  min-height: 92px;
-  justify-content: flex-end;
-  padding-bottom: 2px;
-}
-#hunt [data-estilo='c'] .mn-linha .ico {
-  position: relative;
+  inset: calc(100% - 1px) 10px auto;
+  height: 15px;
+  background: var(--tx-sangue) left top / 96px 15px repeat-x;
+  image-rendering: pixelated;
+  pointer-events: none;
   z-index: 1;
-  margin-bottom: 14px;
 }
-[data-estilo='c'] .mn-linha button::before {
+/* 4 lampião: o principal é a chama */
+.h-menu[data-estilo='4'] {
+  --p: linear-gradient(#ffc457, #e07c1e);
+  --pt: #2a1002;
+  --pl: #8a3f08;
+  --ps: #6e2f06;
+  --t: #201d1e;
+  --tt: #f0c27a;
+  --tl: #8a5c2a;
+  --ts: #060505;
+}
+#hunt .h-menu[data-estilo='4'] .mn-linha button {
+  --tx: var(--tx-ferro);
+}
+#hunt .h-menu[data-estilo='4'] button.principal {
+  --meio: #ffb447;
+  box-shadow:
+    inset 0 0 0 3px #ffb447,
+    inset 0 0 0 4px var(--pl),
+    0 5px 0 var(--ps),
+    0 0 30px #ff9a2a66;
+}
+/* 5 couro costurado, como a capa do caderno */
+.h-menu[data-estilo='5'] {
+  --p: #8a4624;
+  --pt: #f7e4bd;
+  --pl: #f0cf94;
+  --ps: #3c1a0a;
+  --t: #412719;
+  --tt: #e8cda0;
+  --tl: #b08a5a;
+  --ts: #160b06;
+}
+#hunt .h-menu[data-estilo='5'] .mn-baixo button {
+  --tx: var(--tx-couro);
+  border-radius: 14px;
+  box-shadow:
+    0 4px 0 var(--base),
+    0 8px 14px #0008;
+  outline: 2px dashed var(--fio);
+  outline-offset: -6px;
+}
+/* 6 tábua lisa, filete de osso */
+.h-menu[data-estilo='6'] {
+  --p: #a06a3a;
+  --pt: #fff1d2;
+  --pl: #f1dcae;
+  --ps: #4a2c14;
+  --t: #4c3424;
+  --tt: #ead9b6;
+  --tl: #9c8260;
+  --ts: #1a0f08;
+}
+#hunt .h-menu[data-estilo='6'] .mn-baixo button {
+  --tx: var(--tx-madeira);
+  border-radius: 6px;
+}
+/* 7 placa esmaltada de venda, anos 1950 */
+.h-menu[data-estilo='7'] {
+  --p: #17594f;
+  --pt: #f3ead0;
+  --pl: #f3ead0;
+  --ps: #0a2a25;
+  --t: #ece0bd;
+  --tt: #14453d;
+  --tl: #17594f;
+  --ts: #7d7358;
+}
+#hunt .h-menu[data-estilo='7'] .mn-baixo button {
+  box-shadow:
+    inset 0 0 0 3px var(--meio),
+    inset 0 0 0 5px var(--fio),
+    0 4px 0 var(--base),
+    0 8px 14px #0008;
+}
+[data-estilo='7'] .principal::before,
+[data-estilo='7'] .principal::after {
   content: '';
   position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  rotate: 45deg;
-  border-radius: 4px;
-  background: #24212a;
-  border: 3px solid #050409;
-  box-shadow: 0 0 0 2px #ece4c8;
+  top: 50%;
+  left: 14px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  background: #b7b3a6;
+  box-shadow: inset -2px -2px 0 #5a564c;
+}
+[data-estilo='7'] .principal::after {
+  left: auto;
+  right: 14px;
+}
+/* 8 rótulo de garrafa: a que prende as lendas */
+.h-menu[data-estilo='8'] {
+  --p: #eee0bb;
+  --pt: #7c1712;
+  --pl: #9a2018;
+  --ps: #8a7a55;
+  --t: #eee0bb;
+  --tt: #2a1a12;
+  --tl: #9a2018;
+  --ts: #8a7a55;
+}
+#hunt .h-menu[data-estilo='8'] .mn-baixo button {
+  --tx: linear-gradient(var(--pl) 0 9px, transparent 9px calc(100% - 9px), var(--pl) calc(100% - 9px));
+  background-size: auto;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--meio),
+    inset 0 0 0 3px var(--fio),
+    0 4px 0 var(--base),
+    0 8px 14px #0008;
+}
+/* 9 oratório: portinhas em arco, azul e ouro */
+.h-menu[data-estilo='9'] {
+  --p: #d9b25a;
+  --pt: #1a1430;
+  --pl: #6e4e14;
+  --ps: #5c4010;
+  --t: #1b2748;
+  --tt: #e8cd86;
+  --tl: #b8913f;
+  --ts: #070b18;
+}
+#hunt .h-menu[data-estilo='9'] .mn-linha button {
+  min-height: 90px;
+  border-radius: 40px 40px 8px 8px;
+}
+/* 10 barro e cal, parede de casa de roça */
+.h-menu[data-estilo='10'] {
+  --p: #e9e4d8;
+  --pt: #3a150c;
+  --pl: #a4482a;
+  --ps: #8a3a20;
+  --t: #93482c;
+  --tt: #f4e6d4;
+  --tl: #d99a78;
+  --ts: #3d180c;
+}
+/* barrado de oca no pé da parede */
+#hunt .h-menu[data-estilo='10'] .mn-baixo button {
+  --tx: linear-gradient(transparent calc(100% - 14px), #6e2a14 calc(100% - 14px));
+  background-size: auto;
+  border-radius: 6px 12px 7px 11px;
+  box-shadow:
+    0 4px 0 var(--base),
+    0 8px 14px #0008;
+}
+#hunt .h-menu[data-estilo='10'] .mn-linha button {
+  padding-bottom: 16px;
+  min-height: 82px;
+}
+#hunt .h-menu[data-estilo='10'] button.principal {
+  padding-bottom: 14px;
+  min-height: 72px;
 }
 
 /* ---------- mapa da noite ---------- */
@@ -1250,15 +1402,10 @@
   .h-menu .mn-marca {
     margin-top: 12px;
   }
-  #hunt [data-estilo='b'] .mn-linha {
-    flex-direction: row;
-    gap: 14px;
-  }
-  #hunt [data-estilo='b'] button.principal {
-    min-height: 60px;
-  }
-  #hunt [data-estilo='c'] .mn-linha button {
-    min-height: 84px;
+  .mn-troca {
+    left: auto;
+    right: var(--lado);
+    translate: none;
   }
   .mn-baixo {
     width: 320px;
@@ -1299,5 +1446,15 @@
 @media (prefers-reduced-motion: reduce) {
   #hunt * {
     animation: none !important;
+  }
+}
+
+/* tela estreita: o nome do quadrado não pode cortar */
+@media (max-width: 374px) {
+  .mn-linha {
+    gap: 7px;
+  }
+  .h-menu .mn-linha button b {
+    font-size: 12.5px;
   }
 }

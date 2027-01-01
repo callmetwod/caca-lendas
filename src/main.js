@@ -198,7 +198,7 @@ function step(real) {
   /* menu: câmera baixa, respirando devagar, com o céu livre para o nome do jogo */
   if (estado.mode === 'menu') {
     dist = portrait ? 11.5 : 8.6;
-    goal.set(portrait ? 0 : -1.7, portrait ? 0.7 : 1.2, -0.6);
+    goal.set(portrait ? 0 : -1.7, portrait ? (innerHeight < 700 ? 1.05 : 0.7) : 1.2, -0.6);
     estado.yaw = sin(time * 0.17) * 0.07;
     scene.fog.near = dist + 1;
     scene.fog.far = dist + 15;
