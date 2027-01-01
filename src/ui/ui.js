@@ -2,7 +2,7 @@
 import { estado } from '../core/state.js';
 import { OPCOES } from '../rules/ajustes.js';
 import { ajustes, mudar } from './ajustes.js';
-import { hunter, saci } from '../game/actors.js';
+import { hunter, saci, saciCubos } from '../game/actors.js';
 import { post, resize } from '../render/pixel.js';
 import { drops, splats } from '../fx/particles.js';
 import { scene } from '../core/scene.js';
@@ -33,8 +33,9 @@ const labels = {
   garrada: 'Garrada',
   redemoinho: 'Redemoinho',
 };
-const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', bichos: 'Bichos', confronto: 'Confronto' };
+const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', comparar: 'A × B', bichos: 'Bichos', confronto: 'Confronto' };
 const descs = {
+  comparar: 'o Saci dos dois jeitos: liso à esquerda, esculpido em cubos à direita',
   cacador: 'o caçador: facão de gancho, bacamarte, chapéu de couro e a garrafa',
   saci: 'o Saci: uma perna, mão furada, carapuça pregada no crânio',
   bichos: 'bichos corrompidos',
@@ -72,14 +73,16 @@ function ui() {
       chip('anims', labels[n], a.name === n, () => {
         clearBlood();
         a.play(n);
+        if (estado.mode === 'comparar') saciCubos.play(n);
         ui();
       });
   }
-  chip('opts', `Modelo: ${ajustes.modelo === 'liso' ? 'liso' : `${ajustes.modelo} cubos`}`, ajustes.modelo !== 'liso', () => {
-    const v = OPCOES.modelo;
-    mudar('modelo', v[(v.indexOf(ajustes.modelo) + 1) % v.length]);
-    ui();
-  });
+  if (estado.mode !== 'comparar')
+    chip('opts', `Modelo: ${ajustes.modelo === 'liso' ? 'liso' : `${ajustes.modelo} cubos`}`, ajustes.modelo !== 'liso', () => {
+      const v = OPCOES.modelo;
+      mudar('modelo', v[(v.indexOf(ajustes.modelo) + 1) % v.length]);
+      ui();
+    });
   chip('opts', 'Perto', estado.perto, () => {
     estado.perto = !estado.perto;
     ui();
@@ -122,6 +125,14 @@ function clearBlood() {
 }
 function setMode(m) {
   sairCacada();
+  /* a comparação abre de perto o bastante; o botão "Câmera de jogo" continua valendo */
+  if (m === 'comparar') {
+    estado.gameCam = false;
+    resize();
+  } else if (estado.mode === 'comparar') {
+    estado.gameCam = true;
+    resize();
+  }
   estado.runA = 0;
   estado.mode = m;
   clearBlood();
@@ -129,6 +140,8 @@ function setMode(m) {
   estado.scriptT = 0;
   hunter.holder.visible = m !== 'saci' && m !== 'bichos';
   saci.holder.visible = m !== 'cacador' && m !== 'bichos';
+  saciCubos.holder.visible = m === 'comparar';
+  hunter.holder.visible &&= m !== 'comparar';
   for (const b of Object.values(feras)) {
     b.holder.visible = m === 'bichos' && b === feraAtual();
     b.holder.position.set(0, 0, 0);
@@ -140,7 +153,9 @@ function setMode(m) {
   saci.holder.rotation.y = m === 'confronto' ? Math.PI : 0;
   hunter.play('parado');
   saci.play('parado');
-  estado.yaw = m === 'confronto' ? 1.5 : m === 'bichos' ? 0.95 : 0.55;
+  saciCubos.play('parado');
+  /* de quase frente na comparação, para os dois caberem lado a lado */
+  estado.yaw = m === 'confronto' ? 1.5 : m === 'bichos' ? 0.95 : m === 'comparar' ? 0.12 : 0.55;
   if (m === 'rastro') {
     estado.yaw = 0;
     entrarCacada();

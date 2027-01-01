@@ -2,6 +2,15 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.12.0] - 2027-01-01
+
+### Adicionado
+- Saci esculpido em cubos por código (não convertido), nos mesmos ossos do liso: animações, ataque e desmembramento valem para os dois.
+- Aba "A × B" para comparar lado a lado no cenário liso.
+
+### Mudado
+- Saci liso: boca refeita com gengiva em arco e dentes com raiz, costelas expostas, carne no ombro e sangue; olhos menores e sem os riscos vermelhos na cara.
+
 ## [0.11.0] - 2027-01-01
 
 ### Adicionado

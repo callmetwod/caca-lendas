@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 
 const NEWS = [
+  {
+    version: '0.12.0',
+    items: [
+      'Aba "A × B": o Saci dos dois jeitos, lado a lado, com as mesmas animações.',
+      'Saci liso com boca nova (gengiva e dentes tortos), costelas expostas e mais sangue.',
+      'Saci em cubos esculpido do zero, dente por dente, com a mão furada e as costelas de fora.',
+    ],
+  },
   {
     version: '0.11.0',
     items: [

@@ -24,7 +24,7 @@ import './game/confronto.js';
 import { V, rnd } from './core/toolkit.js';
 import { estado } from './core/state.js';
 import { Z, runScript } from './game/confronto.js';
-import { hunter, saci } from './game/actors.js';
+import { hunter, saci, saciCubos } from './game/actors.js';
 import { apagarOlhos, emCena, feraAtual, feras } from './game/feras.js';
 import { clearBlood, setMode, setOutline, tabs, ui } from './ui/ui.js';
 import { events } from './fx/events.js';
@@ -56,7 +56,7 @@ function step(real) {
   time += dt;
   if (estado.mode === 'confronto') runScript(dt);
   if (estado.mode === 'rastro') passoCacada(dt);
-  for (const a of [hunter, saci, ...Object.values(feras)]) {
+  for (const a of [hunter, saci, saciCubos, ...Object.values(feras)]) {
     if (!a.holder.visible) continue;
     const before = a.t;
     a.update(dt);
@@ -106,6 +106,13 @@ function step(real) {
         estado.runA = 0;
       }
     }
+  }
+  if (estado.mode === 'comparar') {
+    /* lado a lado na tela, qualquer que seja o giro da câmera */
+    const lado = V(cos(estado.yaw), 0, -sin(estado.yaw)).multiplyScalar(estado.perto ? 0.6 : 0.74);
+    saci.holder.position.copy(lado).negate();
+    saciCubos.holder.position.copy(lado);
+    saci.holder.rotation.y = saciCubos.holder.rotation.y = 0;
   }
   if (estado.mode === 'saci') {
     const R = 1.3;
@@ -162,6 +169,7 @@ function step(real) {
   {
     const c = estado.mode === 'bichos' ? feraAtual() : hunter.holder.visible ? hunter : saci;
     key.position.copy(c.holder.position).add(V(0.6, 2.3, 1.1));
+    if (estado.mode === 'comparar') key.position.set(0, 3, 2.3);
   }
   fire.intensity = 13 + sin(time * 11) * 1.6 + sin(time * 23) * 1.2;
   hunter.j.lampLight.intensity = 2.4 + sin(time * 17) * 0.35;
@@ -169,6 +177,7 @@ function step(real) {
   /* câmera */
   const portrait = camera.aspect < 1;
   let dist = estado.mode === 'confronto' ? (portrait ? 13.6 : 10.4) : portrait ? 9.2 : 6.8;
+  if (estado.mode === 'comparar') dist = (portrait ? 13.8 : 9) * (saci.name === 'redemoinho' || saci.name === 'pular' ? 1.25 : 1);
   /* o chefe pede a câmera mais aberta */
   if (estado.mode === 'saci') dist *= saci.name === 'redemoinho' || saci.name === 'pular' ? 1.6 : 1.3;
   /* o bicho é baixo e comprido; o ataque precisa de espaço para a frente */
@@ -180,18 +189,20 @@ function step(real) {
   scene.fog.far = dist + 15;
   const focus = estado.mode === 'bichos' ? feraAtual() : hunter.holder.visible ? hunter : saci;
   const goal =
-    estado.mode === 'confronto'
-      ? V(0, 1.1, (Z(hunter).z + Z(saci).z) / 2 + (saci.name === 'morrer' ? 0.55 : 0))
-      : V(focus.holder.position.x, focus === saci ? 1.4 : focus.bicho ? focus.olho : 0.92, focus.holder.position.z).add(
-          /* a animação avança por dentro: a câmera vai junto, na vitrine */
-          V(sin(focus.holder.rotation.y), 0, cos(focus.holder.rotation.y)).multiplyScalar(
-            estado.mode === 'rastro' ? 0 : focus.pose.pos?.[2] || 0,
-          ),
-        );
+    estado.mode === 'comparar'
+      ? V(-0.12, estado.perto ? 2.2 : 1.4, 0)
+      : estado.mode === 'confronto'
+        ? V(0, 1.1, (Z(hunter).z + Z(saci).z) / 2 + (saci.name === 'morrer' ? 0.55 : 0))
+        : V(focus.holder.position.x, focus === saci ? 1.4 : focus.bicho ? focus.olho : 0.92, focus.holder.position.z).add(
+            /* a animação avança por dentro: a câmera vai junto, na vitrine */
+            V(sin(focus.holder.rotation.y), 0, cos(focus.holder.rotation.y)).multiplyScalar(
+              estado.mode === 'rastro' ? 0 : focus.pose.pos?.[2] || 0,
+            ),
+          );
   camT.lerp(goal, Math.min(1, real * (['bichos', 'cacador', 'saci'].includes(estado.mode) ? 12 : 5)));
   if (estado.dbg) dist = estado.dbg;
   /* para comparar os cubos de perto, nas telas de modelo */
-  else if (perto()) dist = portrait ? 7.4 : 5.4;
+  else if (perto()) dist = estado.mode === 'comparar' ? (portrait ? 10 : 5) : portrait ? 7.4 : 5.4;
   const alto = (estado.gameCam && !perto()) || estado.mode === 'rastro';
   const pitch = estado.dbg ? 0.1 : alto ? 0.82 : 0.34;
   camera.position.set(

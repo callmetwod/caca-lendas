@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { scene } from '../core/scene.js';
 import { LADOS_CUBO, cubos, grade, tom } from '../rules/voxel.js';
 import { ajustes } from '../ui/ajustes.js';
+import { estado } from '../core/state.js';
 
 /* altura do caçador parado: 16, 32 ou 64 cubos cabem nela */
 const ALTURA = 1.9;
@@ -195,7 +196,8 @@ function chao(no, res) {
 
 /* chamado antes de desenhar: o que ainda não está na resolução escolhida é trocado */
 function vestir() {
-  const res = ajustes.modelo;
+  /* na comparação, o mundo e o Saci liso ficam lisos */
+  const res = estado.mode === 'comparar' ? 'liso' : ajustes.modelo;
   const passa = (no, raiz, fundo) => {
     if (no.userData.voxel) [raiz, fundo] = [no, no.userData.voxel === 'cenario'];
     if (raiz && no.isMesh && !no.isInstancedMesh && (no.userData.res ?? 'liso') !== res && !no.userData.cubo) {

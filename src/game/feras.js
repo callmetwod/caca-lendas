@@ -87,6 +87,7 @@ function apagarOlhos(a) {
 
 const feraAtual = () => feras[estado.fera] || feras.cachorro;
 /* quem está em cena na vitrine: o caçador, o Saci ou o bicho escolhido */
-const emCena = (hunter, saci) => (estado.mode === 'saci' ? saci : estado.mode === 'bichos' ? feraAtual() : hunter);
+const emCena = (hunter, saci) =>
+  estado.mode === 'saci' || estado.mode === 'comparar' ? saci : estado.mode === 'bichos' ? feraAtual() : hunter;
 
 export { apagarOlhos, emCena, feraAtual, feras, guardarFera, pegarFera, prepararFeras };
