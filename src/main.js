@@ -37,6 +37,7 @@ import { trees } from './world/scenery.js';
 import { fogoDoCenario } from './world/cenarios/index.js';
 import { passoCacada, verCacada } from './game/cacada.js';
 import { contar, mostrarMedidas } from './ui/medidor.js';
+import { usarLeves } from './render/leve.js';
 import { ajustes } from './ui/ajustes.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
 import { renderer } from './core/renderer.js';
@@ -232,6 +233,7 @@ function render() {
   renderer.render(postScene, postCam);
 }
 function mascara() {
+  usarLeves(true);
   const bg = scene.background;
   scene.background = null;
   scene.overrideMaterial = maskMat;
@@ -250,6 +252,7 @@ function mascara() {
   scene.overrideMaterial = null;
   camera.layers.set(0);
   renderer.shadowMap.autoUpdate = true;
+  usarLeves(false);
 }
 function loop(now) {
   const real = Math.min(0.05, (now - last) / 1000);
@@ -275,9 +278,6 @@ estado.desenhar = (parado) => {
 let saved = 'cacador';
 try {
   saved = localStorage.getItem('cm-mode') || saved;
-} catch {}
-try {
-  setOutline(!!localStorage.getItem('cm-ol'));
 } catch {}
 resize();
 setMode(tabs[saved] ? saved : 'cacador');

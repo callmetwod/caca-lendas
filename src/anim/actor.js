@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { scene } from '../core/scene.js';
 import { ease, sin, track } from './poses.js';
+import { aliviar } from '../render/leve.js';
 import { V, rnd } from '../core/toolkit.js';
 import { splat, spray } from '../fx/particles.js';
 
@@ -13,6 +14,7 @@ function rasga(malha, osso) {
     ix = g.attributes.skinIndex,
     fora = new Set();
   malha.userData.inteira ||= w.array.slice();
+  g.userData.rasgada = true;
   osso.traverse((b) => b.isBone && fora.add(malha.skeleton.bones.indexOf(b)));
   for (let t = 0; t < w.count; t += 3) {
     let s = 0;
@@ -34,6 +36,7 @@ function costura(malha) {
   if (!malha?.userData.inteira) return;
   malha.geometry.attributes.skinWeight.array.set(malha.userData.inteira);
   malha.geometry.attributes.skinWeight.needsUpdate = true;
+  malha.geometry.userData.rasgada = false;
 }
 
 /* tronco de uma animação com as pernas de outra; o tronco guarda a direção que tinha no mundo */
@@ -53,6 +56,7 @@ function actor(model, anims, size = 1) {
   const holder = new THREE.Group();
   scene.add(holder);
   holder.add(model.root);
+  aliviar(model.root);
   holder.scale.setScalar(size);
   const joints = model.j,
     baseRot = {};

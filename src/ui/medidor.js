@@ -59,6 +59,7 @@ const PARTES = [
   ['luz simples', () => luzSimples(true)],
   ['meia resol.', () => pixels(estado.pixelH / 2)],
   ['sem bonecos', () => bonecos(false)],
+  ['bonecos leves', () => (estado.bonecosLeves = true)],
   ['sem cenário', () => esconderCenario()],
   ['sem lógica', () => {}, true],
   ['tela vazia', () => (scene.visible = false), true],
@@ -68,13 +69,14 @@ const bonecos = (v) => {
 };
 
 async function medir(setMode) {
-  const antes = { pixelH: estado.pixelH, sombra: moon.castShadow, ol: post.uniforms.ol.value },
+  const antes = { leves: estado.bonecosLeves, pixelH: estado.pixelH, sombra: moon.castShadow, ol: post.uniforms.ol.value },
     nome = CENARIOS[estado.cenario].nome,
     linhas = [`${nome} · ms por quadro`, '(até 16,7 = 60 qps)', ''];
   const voltar = () => {
     moon.castShadow = antes.sombra;
     post.uniforms.ol.value = antes.ol;
     scene.visible = true;
+    estado.bonecosLeves = antes.leves;
     pixels(antes.pixelH);
     setMode('cenarios');
   };

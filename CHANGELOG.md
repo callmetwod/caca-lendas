@@ -2,6 +2,10 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.18.0
+- Sombra e contorno nos Ajustes.
+- Versão leve dos bonecos só na sombra e no contorno, com botão para comparar.
+
 ## 0.17.0
 - Teste do aparelho por parte (sombra, contorno, luz, resolução, bonecos, cenário, lógica).
 - Botão de luz simples (Lambert) na aba Cenários.

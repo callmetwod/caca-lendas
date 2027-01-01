@@ -3,7 +3,8 @@ import { estado } from '../core/state.js';
 import { hunter, saci } from '../game/actors.js';
 import { post, resize } from '../render/pixel.js';
 import { drops, splats } from '../fx/particles.js';
-import { scene } from '../core/scene.js';
+import { aoMudar, mudar } from './ajustes.js';
+import { moon, scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
 import { emCena, feraAtual, feras } from '../game/feras.js';
@@ -115,6 +116,10 @@ function ui() {
       luzSimples(estado.luzSimples);
       ui();
     });
+    chip(linha, 'Bonecos leves', estado.bonecosLeves, () => {
+      estado.bonecosLeves = !estado.bonecosLeves;
+      ui();
+    });
     chip(linha, 'Testar aparelho', false, () => medir(setMode));
   }
   chip('opts', 'Contorno', estado.outline, () => {
@@ -135,12 +140,13 @@ function ui() {
   $('desc').textContent = textos[estado.mode] || descs[estado.mode];
 }
 function setOutline(v) {
-  estado.outline = v;
-  post.uniforms.ol.value = v ? 1 : 0;
-  try {
-    localStorage.setItem('cm-ol', v ? '1' : '');
-  } catch {}
+  mudar('contorno', v);
 }
+aoMudar((a) => {
+  estado.outline = a.contorno;
+  post.uniforms.ol.value = a.contorno ? 1 : 0;
+  moon.castShadow = a.sombra;
+});
 function clearBlood() {
   drops.length = 0;
   while (splats.length) scene.remove(splats.shift());

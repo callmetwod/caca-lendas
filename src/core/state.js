@@ -18,6 +18,7 @@ const estado = {
   pixelH: 420,
   otimizado: true,
   luzSimples: false,
+  bonecosLeves: false,
   runA: 0,
   dbg: 0,
 };

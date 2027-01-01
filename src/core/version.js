@@ -1,7 +1,14 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 
 const NEWS = [
+  {
+    version: '0.18.0',
+    items: [
+      'Ajustes: dá para desligar sombra e contorno em celular fraco',
+      'Botão "Bonecos leves" na aba Cenários: sombra e contorno com menos triângulos',
+    ],
+  },
   {
     version: '0.17.0',
     items: [

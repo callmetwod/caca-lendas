@@ -142,6 +142,14 @@ const GRUPOS = [
       ['tamanho', 'Tamanho', { p: 'P', m: 'M', g: 'G' }],
     ],
   ],
+  /* em celular fraco, desligar os dois dá folga */
+  [
+    'Imagem',
+    [
+      ['sombra', 'Sombra', null],
+      ['contorno', 'Contorno', null],
+    ],
+  ],
   [
     'Impacto',
     [
