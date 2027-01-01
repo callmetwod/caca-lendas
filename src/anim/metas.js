@@ -25,7 +25,6 @@ const METAS_CACADOR = {
     onda: [1.64],
   },
   golpe_pesado: { hit: 0.7, solta: 1.3, braco: [-0.3, 0], arma: [0.25, 0, 0], smear: [[0.57, 0.74]], onda: [0.74] },
-  tiro: { hit: 0.1, solta: 0.5, tiro: 0.1 },
   rolar: { solta: 0.72, arma: [0.5, 0, 0], vulto: [0.1, 0.5], poeira: [0.32, 0.55], extra: (t) => ({ desvio: [0, 0, rolamento(t).z] }) },
 };
 const METAS_SACI = {

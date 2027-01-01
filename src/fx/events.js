@@ -34,7 +34,7 @@ function events(a, before) {
       shock(a.holder.localToWorld(V(0, 0, 1.35)));
       estado.shake = Math.max(estado.shake, 0.22);
     }
-    if (n === 'tiro' && x(0.3)) disparo(a, false);
+    if (n === 'tiro' && x(0.1)) disparo(a, false);
     if (n === 'carga' && x(0.58)) disparo(a, true);
     if (n === 'combo') {
       if (x(0.34) || x(0.74)) puff(feet(), 6, 1.2);

@@ -1,9 +1,9 @@
 // Uma parada explorável: clareiras ligadas por trilhas, o mato que fecha enquanto há bicho e o que há no fim.
 import { rnd } from '../core/toolkit.js';
-import { ARMAS, outraArma } from '../rules/armas.js';
+import { BACAMARTE, carregar } from '../rules/armas.js';
 import { LADOS, bichosDaSala, gerarNivel } from '../rules/nivel.js';
 import { proximaPista } from '../rules/noite.js';
-import { RAIO, abrirPortas, armaNoToco, bau, montarArena, objetoPista, pegadas } from '../world/arena.js';
+import { RAIO, abrirPortas, bau, montarArena, objetoPista, pegadas, polvoraNoToco } from '../world/arena.js';
 import { hunter } from './actors.js';
 import * as tela from './hud.js';
 import * as janelas from './janelas.js';
@@ -57,45 +57,12 @@ function entrarSala(i, de) {
       pegadas(entrada, p);
     }
   }
-  if (i === n.arma) {
-    const p = { x: 3.2, z: -2.2 },
-      arma = outraArma(S.arma);
-    S.toco = { p, arma, oferecido: false, ...armaNoToco(arma, p.x, p.z) };
+  if (i === n.polvora && !sala.vazia) {
+    const p = { x: 3.2, z: -2.2 };
+    S.toco = { p, ...polvoraNoToco(p.x, p.z) };
   }
   tela.minimapa(n);
   tela.setas(sala.limpa ? Object.keys(sala.portas) : []);
-}
-
-function oferecerArma() {
-  const t = S.toco,
-    nova = ARMAS[t.arma].nome,
-    atual = ARMAS[S.arma].nome;
-  S.rodando = false;
-  parar();
-  const fechar = () => {
-    janelas.fecharJanela();
-    S.rodando = true;
-  };
-  const texto = t.arma === 'bacamarte' ? 'Atira de longe, em leque, mas demora a recarregar.' : 'Corta de perto, rápido, sem parar.';
-  janelas.janela(
-    `${nova} esquecido`,
-    `${texto} Você está com o ${atual.toLowerCase()}.`,
-    [
-      [`Ficar com o ${atual.toLowerCase()}`, fechar, { icone: S.arma }],
-      [
-        `Pegar o ${nova.toLowerCase()}`,
-        () => {
-          t.arma = S.arma;
-          S.arma = outraArma(S.arma);
-          S.cd.auto = S.cd.pesado = 0;
-          t.trocar(t.arma);
-          fechar();
-        },
-        { icone: t.arma },
-      ],
-    ],
-    { travar: 500 },
-  );
 }
 
 function passoNivel(dt) {
@@ -109,13 +76,13 @@ function passoNivel(dt) {
     tela.minimapa(n);
     if (n.atual !== n.fim) avisar('O mato abriu.', 2);
   }
-  if (S.toco) {
-    const d = dist(S.toco.p, P());
-    if (d > 2.2) S.toco.oferecido = false;
-    else if (d < 1.1 && sala.limpa && !S.toco.oferecido) {
-      S.toco.oferecido = true;
-      return oferecerArma();
-    }
+  /* o bornal fica no toco até fazer falta */
+  if (S.toco && sala.limpa && S.balas < BACAMARTE.balas && dist(S.toco.p, P()) < 1.1) {
+    S.balas = carregar(S.balas, 2);
+    S.toco.pegar();
+    S.toco = null;
+    sala.vazia = true;
+    avisar('Pólvora no bornal.', 2);
   }
   if (!sala.limpa) return;
   if (n.atual === n.fim) {

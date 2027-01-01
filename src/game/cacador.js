@@ -1,18 +1,18 @@
-// O caçador na partida: andar, atacar com a arma da noite, esquivar e apanhar.
+// O caçador na partida: andar, cortar sozinho, atirar, esquivar e apanhar.
 import { V } from '../core/toolkit.js';
 import { estado } from '../core/state.js';
 import { spray, splat } from '../fx/particles.js';
-import { ARMAS, danoDoTiro } from '../rules/armas.js';
+import { BACAMARTE, FACAO, danoDoTiro } from '../rules/armas.js';
 import { hunter } from './actors.js';
 import { P, S, alvos, dist, frente, maisPerto, olhar, prenderNaArena, tem, tocar } from './partida.js';
-import { acertarChefe } from './chefe.js';
+import { acertarChefe, atordoar } from './chefe.js';
 import { terminar } from './cacada.js';
 import { dir } from './toque.js';
 import { vibrar } from '../ui/ajustes.js';
 
 const VEL = 3.3;
 
-const ocupado = () => ['pesado', 'esquiva', 'ferido', 'morto'].includes(S.golpe?.tipo);
+const ocupado = () => ['pesado', 'tiro', 'esquiva', 'ferido', 'morto'].includes(S.golpe?.tipo);
 /* toque um pouco adiantado não se perde: espera até 0,3 s pela vez */
 function guardar(fn, arg) {
   S.pedido = { fn, arg, t: 0.3 };
@@ -29,13 +29,24 @@ function cumprir(dt) {
 function pesado() {
   if (!S.rodando || S.golpe?.tipo === 'morto') return;
   if (ocupado() || S.cd.pesado > 0) return guardar(pesado);
-  const tiro = S.arma === 'bacamarte',
-    a = maisPerto(tiro ? 6 : 3.5);
+  const a = maisPerto(3.5);
   if (a) olhar(hunter, a.p.x, a.p.z);
   hunter.legs = null;
-  tocar(hunter, tiro ? 'carga' : 'golpe_pesado');
+  tocar(hunter, 'golpe_pesado');
   S.golpe = { tipo: 'pesado', bateu: false };
-  S.cd.pesado = ARMAS[S.arma].recargaPesado;
+  S.cd.pesado = FACAO.recargaPesado;
+}
+/* o bacamarte: poucas balas, acerta de longe e para o Saci no lugar */
+function tiro() {
+  if (!S.rodando || S.golpe?.tipo === 'morto' || S.balas <= 0) return;
+  if (ocupado() || S.cd.tiro > 0) return guardar(tiro);
+  const a = maisPerto(BACAMARTE.alcance);
+  if (a) olhar(hunter, a.p.x, a.p.z);
+  hunter.legs = null;
+  tocar(hunter, 'tiro');
+  S.golpe = { tipo: 'tiro', bateu: false };
+  S.cd.tiro = BACAMARTE.recarga;
+  S.balas--;
 }
 function esquivar(para) {
   if (!S.rodando || S.golpe?.tipo === 'morto') return;
@@ -92,14 +103,16 @@ function bater(raio, avanco, dano) {
   for (const a of alvos()) if (dist(a.p, c) < raio + a.raio) acertar(a, dano);
   estado.hitstop = 0.05;
 }
-function atirar(cheio, reforco) {
+function disparar() {
   const f = frente(hunter);
   for (const a of alvos()) {
     const dx = a.p.x - P().x,
       dz = a.p.z - P().z,
       d = Math.hypot(dx, dz) || 1,
-      dano = danoDoTiro(d - a.raio, (dx * f.x + dz * f.z) / d, cheio);
-    if (dano) acertar(a, dano * (reforco ? 1.5 : 1));
+      dano = danoDoTiro(d - a.raio, (dx * f.x + dz * f.z) / d);
+    if (!dano) continue;
+    acertar(a, dano);
+    if (a.chefe) atordoar();
   }
   estado.hitstop = 0.04;
 }
@@ -112,11 +125,10 @@ function passoCacador(dt) {
   hunter.ritmo = hunter.name === 'correr' ? VEL / hunter.anims.correr.vel : 1;
   if (g) {
     const an = hunter.anims[hunter.name];
-    if ((g.tipo === 'talho' || g.tipo === 'pesado') && !g.bateu && hunter.t >= an.hit) {
+    if (g.tipo !== 'morto' && g.bateu === false && hunter.t >= an.hit) {
       g.bateu = true;
-      const comum = g.tipo === 'talho';
-      if (S.arma === 'bacamarte') atirar(!comum, tem(comum ? 'fio' : 'braco'));
-      else if (comum) bater(1.3, 0.9, tem('fio') ? 1.5 : 1);
+      if (g.tipo === 'tiro') disparar();
+      else if (g.tipo === 'talho') bater(1.3, 0.9, tem('fio') ? 1.5 : 1);
       else bater(1.5, 1.6, tem('braco') ? 6 : 4);
     }
     const fim = an.solta || an.len;
@@ -144,17 +156,16 @@ function passoCacador(dt) {
   if (!S.golpe) {
     const nome = andando ? 'correr' : 'parado';
     if (hunter.name !== nome) tocar(hunter, nome);
-    const arma = ARMAS[S.arma],
-      a = S.cd.auto <= 0 && maisPerto(arma.alcance);
+    const a = S.cd.auto <= 0 && maisPerto(FACAO.alcance);
     if (a) {
       olhar(hunter, a.p.x, a.p.z);
       /* andando, o golpe usa o tronco do talho e as pernas da corrida */
       hunter.legs = andando ? 'correr' : null;
-      tocar(hunter, S.arma === 'bacamarte' ? 'tiro' : 'talho');
+      tocar(hunter, 'talho');
       S.golpe = { tipo: 'talho', bateu: false };
-      S.cd.auto = arma.recarga;
+      S.cd.auto = FACAO.recarga;
     }
   } else if (S.golpe.tipo === 'talho' && !andando) hunter.legs = null;
 }
 
-export { esquivar, ferir, passoCacador, pesado };
+export { esquivar, ferir, passoCacador, pesado, tiro };

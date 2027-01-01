@@ -4,7 +4,7 @@ import { estado } from '../core/state.js';
 import { ehPeteleco } from '../rules/ajustes.js';
 import * as tela from './hud.js';
 import { S } from './partida.js';
-import { esquivar, pesado } from './cacador.js';
+import { esquivar, pesado, tiro } from './cacador.js';
 
 const dir = { x: 0, z: 0 };
 const RAIO = 48;
@@ -75,13 +75,14 @@ const soltar = (e) => {
 canvas.addEventListener('pointerup', soltar);
 canvas.addEventListener('pointercancel', soltar);
 
-/* teclado: WASD ou setas, espaço esquiva, J golpe forte */
+/* teclado: WASD ou setas, espaço esquiva, J golpe forte, K tiro */
 const teclas = new Set();
 addEventListener('keydown', (e) => {
   if (!vale()) return;
   const k = e.key.toLowerCase();
   if (k === ' ') esquivar();
   if (k === 'j') pesado();
+  if (k === 'k') tiro();
   teclas.add(k);
   moverPorTecla();
 });

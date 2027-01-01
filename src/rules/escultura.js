@@ -72,3 +72,21 @@ function sombra(b, c, dir, canto) {
 }
 
 export { bloco, bola, caixa, sombra, tubo };
+
+/* contorno fechado num plano: dentro do contorno e na fatia de um cubo de grossura.
+   eixo 0: chapa de lado, pontos [z, y]; eixo 1: chapa deitada, pontos [x, z] */
+function poligono(eixo, onde, u, pontos) {
+  return (x, y, z) => {
+    const [a, b, c] = eixo === 0 ? [z, y, x] : [x, z, y];
+    if (Math.abs(c - onde) > u * 0.5) return 1;
+    let dentro = false;
+    for (let i = 0, j = pontos.length - 1; i < pontos.length; j = i++) {
+      const [x1, y1] = pontos[i],
+        [x2, y2] = pontos[j];
+      if (y1 > b !== y2 > b && a < ((x2 - x1) * (b - y1)) / (y2 - y1) + x1) dentro = !dentro;
+    }
+    return dentro ? -1 : 1;
+  };
+}
+
+export { poligono };

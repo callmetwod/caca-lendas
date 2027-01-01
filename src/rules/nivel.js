@@ -33,8 +33,8 @@ function gerarNivel(sorte = Math.random) {
   const caminho = [fim];
   while (salas[caminho[0]].pai >= 0) caminho.unshift(salas[caminho[0]].pai);
   const meio = salas.map((_, i) => i).filter((i) => i !== 0 && i !== fim),
-    arma = meio.length ? meio[Math.floor(sorte() * meio.length)] : -1;
-  return { salas, fim, caminho, arma };
+    polvora = meio.length ? meio[Math.floor(sorte() * meio.length)] : -1;
+  return { salas, fim, caminho, polvora };
 }
 
 /* quantos bichos cada clareira solta, pelo tipo de parada e pela hora */

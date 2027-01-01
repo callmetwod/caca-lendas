@@ -1,7 +1,6 @@
 // As janelas da Caçada: aviso com botões, mapa da noite, caderno, pausa e ajustes.
 import { CAMADAS, PISTAS, TIPOS, horaTexto } from '../rules/noite.js';
 import { ajustes, mudar } from '../ui/ajustes.js';
-import { OPCOES } from '../rules/ajustes.js';
 import { elIcone } from '../ui/icones.js';
 import { acoes, el, hud } from './hud.js';
 
@@ -134,9 +133,7 @@ function mostrarCaderno(dados, voltar, apagar) {
 }
 
 /* ---------- ajustes ---------- */
-const NOMES_MODELO = { liso: 'Liso', 16: '16', 32: '32', 64: '64' };
 const GRUPOS = [
-  ['Modelos', [['modelo', 'Modelo', NOMES_MODELO]]],
   [
     'Controles',
     [
@@ -156,8 +153,7 @@ const GRUPOS = [
 function seletor(k, nomes, pai) {
   const g = el('div', 'h-opcoes', '', pai);
   const pinta = () => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(ajustes[k]) === b.dataset.v));
-  /* a ordem vem das opções: num objeto, as chaves numéricas passariam na frente */
-  for (const [v, nome] of k === 'modelo' ? OPCOES.modelo.map((o) => [o, nomes[o]]) : Object.entries(nomes)) {
+  for (const [v, nome] of Object.entries(nomes)) {
     const b = el('button', '', nome, g);
     b.dataset.v = v;
     b.onclick = () => {
@@ -201,4 +197,4 @@ function mostrarPausa({ continuar, caderno, ajustar, sair }) {
   ]);
 }
 
-export { escurecer, fecharJanela, janela, mapa, mostrarAjustes, mostrarCaderno, mostrarPausa, seletor, NOMES_MODELO };
+export { escurecer, fecharJanela, janela, mapa, mostrarAjustes, mostrarCaderno, mostrarPausa, seletor };

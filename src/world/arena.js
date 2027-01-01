@@ -84,33 +84,21 @@ function bau(x, z) {
   return { abrir: () => (tampa.rotation.x = -1.9) };
 }
 
-/* a outra arma, esquecida num toco, com um aro para achar */
-function armaNoToco(arma, x, z) {
+/* um bornal de pólvora esquecido num toco, com um aro para achar */
+function polvoraNoToco(x, z) {
   const g = joint(grupo, x, 0, z);
   add(g, limb(0.34, 0.42, 0.45, 0.02, 8), 0x3a2a1c, 0, 0.22, 0);
-  let peca = null;
-  const desenhar = (qual) => {
-    if (peca) g.remove(peca);
-    peca = joint(g, 0, 0.52, 0);
-    if (qual === 'bacamarte') {
-      add(peca, box(0.3, 0.09, 0.11, 0.008), 0x5a3418, -0.25, 0, 0);
-      add(peca, limb(0.05, 0.05, 0.45, 0.004, 8), 0x6a6e72, 0.12, 0.02, 0, 0, 0, Math.PI / 2);
-      add(peca, limb(0.09, 0.05, 0.12, 0.004, 8), 0xb08a40, 0.4, 0.02, 0, 0, 0, -Math.PI / 2);
-    } else {
-      add(peca, box(0.24, 0.07, 0.07, 0.008), 0x3e271a, -0.34, 0, 0);
-      add(peca, box(0.66, 0.035, 0.18, 0.006), 0x9aa0a6, 0.1, 0, 0);
-      add(peca, box(0.16, 0.036, 0.1, 0.006), 0x9aa0a6, 0.45, 0, 0.06, 0, -0.6, 0);
-    }
-  };
-  desenhar(arma);
-  add(g, new THREE.TorusGeometry(0.7, 0.025, 4, 22), brilho(0x80c8ff, 0x2a6aa0), 0, 0.04, 0, Math.PI / 2);
-  return { trocar: desenhar };
+  const saco = joint(g, 0, 0.55, 0);
+  add(saco, box(0.26, 0.2, 0.18, 0.02), 0x5a3418);
+  add(saco, box(0.28, 0.07, 0.2, 0.01), 0x70462a, 0, 0.09, 0);
+  add(saco, box(0.05, 0.05, 0.02), 0xb08a42, 0, 0.06, 0.11);
+  const aro = add(g, new THREE.TorusGeometry(0.7, 0.025, 4, 22), brilho(0x80c8ff, 0x2a6aa0), 0, 0.04, 0, Math.PI / 2);
+  return { pegar: () => (saco.visible = aro.visible = false) };
 }
 
 function montarArena(tipo, portas = [], aberta = true) {
   limparArena();
   grupo = new THREE.Group();
-  grupo.userData.voxel = 'cenario';
   scene.add(grupo);
   cercar(grupo, tipo === 'mata' ? 0x1f3022 : tipo === 'chefe' ? 0x2a1a18 : 0x242a20, portas);
   for (const l of portas) porta(l, aberta);
@@ -177,4 +165,4 @@ function mascate(x, z) {
   return g;
 }
 
-export { RAIO, abrirPortas, armaNoToco, bau, limparArena, mascate, montarArena, objetoPista, passoArena, pegadas };
+export { RAIO, abrirPortas, bau, limparArena, mascate, montarArena, objetoPista, passoArena, pegadas, polvoraNoToco };

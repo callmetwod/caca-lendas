@@ -37,38 +37,37 @@ function conferir(seletores) {
 const TELA = ['.h-eu .h-vida', '.h-noite', '.h-bolsa', '.h-mini', '.h-pausa', '.h-chefe', '.h-aviso', '.h-acoes button'];
 
 try {
-  for (const [width, height] of FORMATOS)
-    for (const modelo of ['liso', '32']) {
-      const page = await abrir({ viewport: { width, height }, hasTouch: true });
-      await page.addInitScript((v) => localStorage.setItem('cl-ajustes', JSON.stringify({ modelo: v, tamanho: 'g' })), modelo);
-      await jogo(page);
-      const ver = async (onde, seletores) =>
-        errors.push(...(await page.evaluate(conferir, seletores)).map((r) => `${width}x${height} ${modelo}, ${onde}: ${r}`));
-      const tocar = (texto) => page.locator('#hunt button', { hasText: texto }).first().tap();
-      const andar = (s) => page.evaluate((t) => window.__cm.run(t), s);
-      await page.evaluate(() => window.__cm.setMode('rastro'));
-      await ver('início', ['.h-painel button']);
-      await tocar('Começar');
-      await ver('mapa', ['.h-painel button']);
-      await page.locator('#hunt .h-no:enabled').first().tap();
-      await page.waitForTimeout(400);
-      await andar(0.5);
-      await ver('caçada', TELA);
-      await page.locator('.h-pausa').tap();
-      await ver('pausa', ['.h-painel button']);
-      await tocar('Sair');
-      await page.evaluate(() => window.__cm.setMode('rastro'));
-      await tocar('Começar');
-      await tocar('Assobiar');
-      await page.waitForTimeout(400);
-      await andar(2.6);
-      await page.evaluate(() => {
-        window.__cm.cacada().S.boss.estado = 'caido';
-        window.__cm.run(0.05);
-      });
-      await ver('chefe', TELA);
-      await page.close();
-    }
+  for (const [width, height] of FORMATOS) {
+    const page = await abrir({ viewport: { width, height }, hasTouch: true });
+    await page.addInitScript(() => localStorage.setItem('cl-ajustes', JSON.stringify({ tamanho: 'g' })));
+    await jogo(page);
+    const ver = async (onde, seletores) =>
+      errors.push(...(await page.evaluate(conferir, seletores)).map((r) => `${width}x${height}, ${onde}: ${r}`));
+    const tocar = (texto) => page.locator('#hunt button', { hasText: texto }).first().tap();
+    const andar = (s) => page.evaluate((t) => window.__cm.run(t), s);
+    await page.evaluate(() => window.__cm.setMode('rastro'));
+    await ver('início', ['.h-painel button']);
+    await tocar('Começar');
+    await ver('mapa', ['.h-painel button']);
+    await page.locator('#hunt .h-no:enabled').first().tap();
+    await page.waitForTimeout(400);
+    await andar(0.5);
+    await ver('caçada', TELA);
+    await page.locator('.h-pausa').tap();
+    await ver('pausa', ['.h-painel button']);
+    await tocar('Sair');
+    await page.evaluate(() => window.__cm.setMode('rastro'));
+    await tocar('Começar');
+    await tocar('Assobiar');
+    await page.waitForTimeout(400);
+    await andar(2.6);
+    await page.evaluate(() => {
+      window.__cm.cacada().S.boss.estado = 'caido';
+      window.__cm.run(0.05);
+    });
+    await ver('chefe', TELA);
+    await page.close();
+  }
 
   // controles: manche, peteleco, segundo dedo, pausa e mão esquerda
   const page = await abrir({ viewport: { width: 390, height: 844 }, hasTouch: true });

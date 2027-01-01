@@ -1,192 +1,330 @@
-// Modelo do Saci.
+// O Saci, esculpido em cubos à mão: cada dente, costela e ferida é escolhido, não convertido.
 import * as THREE from 'three';
-import { add, ball, box, cone, joint, mat, rnd } from '../core/toolkit.js';
-import { skull } from '../world/scenery.js';
-import { Corpo } from '../core/pele.js';
+import { joint, mat } from '../core/toolkit.js';
+import { CorpoCubos } from '../core/corpo-cubos.js';
+import { bola, caixa, tubo } from '../rules/escultura.js';
 import { molas } from '../anim/molas.js';
 
-/* boca: gengiva em arco e dentes nascendo dela, tortos e de tamanhos diferentes, com falhas */
-const arco = (x) => 0.188 - x * x * 4.2;
-function boca(c, { raw, bone, deep }) {
-  const velho = 0x9c8a62;
-  /* o fundo escuro, para o dente ter contra o que aparecer */
-  c.duro('head', new THREE.BoxGeometry(0.19, 0.05, 0.03), 0x0a0303, [0, 1.64, 0.128]);
-  for (const [osso, y] of [
-    ['head', 1.67],
-    ['jaw', 1.594],
-  ])
-    for (let x = -0.1; x < 0.09; x += 0.025) c.espinho(osso, [x, y, arco(x) - 0.008], [x + 0.03, y, arco(x + 0.03) - 0.008], 0.017, raw, 5);
-  /* x, comprimento, grossura, inclinação */
-  const cima = [
-      [-0.094, 0.028, 0.009, -0.01],
-      [-0.068, 0.07, 0.014, -0.006],
-      [-0.04, 0.034, 0.011, 0.007],
-      [-0.015, 0.045, 0.012, -0.004],
-      [0.02, 0.022, 0.01, 0.003],
-      [0.043, 0.036, 0.011, -0.008],
-      [0.07, 0.062, 0.014, 0.008],
-      [0.095, 0.025, 0.009, 0.004],
-    ],
-    baixo = [
-      [-0.082, 0.034, 0.01, 0.008],
-      [-0.052, 0.05, 0.012, -0.004],
-      [-0.026, 0.02, 0.009, 0.002],
-      [0.004, 0.038, 0.011, 0.006],
-      [0.032, 0.056, 0.013, -0.005],
-      [0.082, 0.032, 0.01, -0.008],
-    ];
-  cima.forEach(([x, l, r, t], i) =>
-    c.espinho('head', [x, 1.668, arco(x)], [x + t, 1.668 - l, arco(x) + 0.008], r, i % 3 ? bone : velho, 5),
-  );
-  baixo.forEach(([x, l, r, t], i) =>
-    c.espinho('jaw', [x, 1.597, arco(x)], [x + t, 1.597 + l, arco(x) + 0.008], r, i % 2 ? bone : velho, 5),
-  );
-  for (const [x, l] of [
-    [-0.075, 0.05],
-    [0.05, 0.085],
-  ])
-    c.duro('jaw', new THREE.BoxGeometry(0.009, l, 0.008), deep, [x, 1.59 - l / 2, arco(x) - 0.004]);
-}
-/* costela exposta de um lado, couro arrancado do ombro e sangue escorrido */
-function feridas(c, { raw, bone, deep }) {
-  for (let i = 0; i < 4; i++) {
-    const y = 1.31 - i * 0.05;
-    c.duro('torso', new THREE.BoxGeometry(0.1, 0.034, 0.02), deep, [-0.11, y - 0.012, 0.105 - i * 0.006], [0, -0.45, 0.2]);
-    c.espinho('torso', [-0.19, y + 0.022, 0.055], [-0.105, y - 0.008, 0.135 - i * 0.008], 0.013, bone, 5);
-    c.espinho('torso', [-0.105, y - 0.008, 0.135 - i * 0.008], [-0.045, y - 0.02, 0.13 - i * 0.008], 0.011, bone, 5);
-  }
-  c.duro('torso', new THREE.IcosahedronGeometry(0.05, 0), raw, [0.19, 1.47, 0.045], [0.3, 0.2, 0.4], [1.2, 0.8, 0.6]);
-  for (const [x, y, z, l] of [
-    [-0.13, 1.15, 0.08, 0.12],
-    [-0.07, 1.1, 0.07, 0.08],
-    [0.2, 1.4, 0.085, 0.1],
-  ])
-    c.duro('torso', new THREE.BoxGeometry(0.012, l, 0.01), raw, [x, y - l / 2, z]);
+/* o mesmo cubo dos outros modelos na tela: descontada a escala do chefe */
+const U = 1.9 / 64 / 1.55;
+
+const COR = {
+  pele: 0x44434c,
+  pele2: 0x2f2e36,
+  luz: 0x5b5963,
+  carne: 0x9a2018,
+  viva: 0xb8382a,
+  fundo: 0x3a0705,
+  breu: 0x090404,
+  osso: 0xd3c7a4,
+  velho: 0x9c8757,
+  couro: 0x761210,
+  couro2: 0x4a0a07,
+  pano: 0x5c120d,
+  pano2: 0x370a07,
+  ferro: 0x6a655e,
+  pau: 0x3a2414,
+  unha: 0x1a120d,
+  garra: 0xa99e88,
+};
+
+/* caixa que envolve uma lista de pontos, com folga */
+const em = (pontos, folga) =>
+  [0, 1].map((m) => [0, 1, 2].map((i) => Math[m ? 'max' : 'min'](...pontos.map((p) => p[i])) + (m ? 1 : -1) * folga));
+
+function ferramentas(c) {
+  const t = (osso, a, b, ra, rb, cor, sx = 1) =>
+    c.em(osso).b.encher(tubo(a, b, ra, rb, sx), em([a, b], Math.max(ra, rb) * Math.max(1, sx)), cor);
+  const o = (osso, p, r, cor) => {
+    const [x, y = x, z = x] = [r].flat();
+    return c.em(osso).b.encher(bola(p, x, y, z), em([p], Math.max(x, y, z)), cor);
+  };
+  const q = (osso, min, max, cor) => c.em(osso).b.encher(caixa(min, max), [min, max], cor);
+  const cavar = (osso, p, r) => c.em(osso).b.cavar(bola(p, ...r), em([p], Math.max(...r)));
+  const pintar = (osso, p, r, cor) => c.em(osso).b.pintar(bola(p, ...r), em([p], Math.max(...r)), cor);
+  /* cubo pelo número da casa, para desenhar dente e pingo um a um */
+  const casa = (osso, i, j, k, cor) => c.em(osso).b.ponto((i + 0.5) * U, (j + 0.5) * U, (k + 0.5) * U, cor);
+  return { t, o, q, cavar, pintar, casa };
 }
 
-/* carne do Saci: seco, comprido, barriga aberta. Uma superfície só */
-function carnes(c, { skin, skin2, raw, deep, bone, cap }) {
-  const k = 0.045;
-  c.carne('hips', [-0.07, 0.92, 0], [0.07, 0.92, 0], 0.095, 0.095, skin2, { k });
-  /* espinha e lombo finos, costela larga, ombro ossudo */
-  c.carne('torso', [0, 0.96, -0.03], [0, 1.16, -0.05], 0.075, 0.08, skin2, { sx: 1.15, k });
-  c.carne('torso', [0, 1.2, -0.01], [0, 1.38, -0.02], 0.13, 0.145, skin, { sx: 1.3, k: 0.07 });
-  c.carne('torso', [0, 1.45, -0.05], [0, 1.52, 0.0], 0.095, 0.06, skin, { sx: 1.3, k: 0.05 });
+function tronco(c) {
+  const { t, o, cavar, pintar, casa } = ferramentas(c);
+  t('hips', [-0.07, 0.92, 0], [0.07, 0.92, 0], 0.1, 0.1, COR.pele2);
+  t('torso', [0, 0.95, -0.03], [0, 1.17, -0.05], 0.085, 0.09, COR.pele2, 1.15);
+  t('torso', [0, 1.21, -0.01], [0, 1.37, -0.02], 0.13, 0.145, COR.pele, 1.3);
+  t('torso', [0, 1.45, -0.05], [0, 1.5, 0], 0.1, 0.07, COR.pele, 1.3);
   for (const e of [-1, 1]) {
-    c.carne('torso', [e * 0.05, 1.37, 0.1], [e * 0.15, 1.36, 0.075], 0.05, 0.045, skin, { k: 0.04 });
-    c.carne('torso', [e * 0.03, 1.46, 0.075], [e * 0.24, 1.46, 0.01], 0.02, 0.028, skin, { k: 0.03 });
-    c.carne('torso', [e * 0.1, 1.42, -0.1], [e * 0.16, 1.24, -0.11], 0.05, 0.03, skin2, { k: 0.04 });
-    /* costelas marcadas na pele */
-    for (let i = 0; i < 4; i++) {
-      const y = 1.3 - i * 0.046;
-      c.carne('torso', [e * 0.165, y + 0.02, -0.02], [e * 0.11, y - 0.012, 0.105 - i * 0.008], 0.014, 0.013, i > 1 ? bone : 0x55535c, {
-        k: 0.016,
-      });
+    t('torso', [e * 0.05, 1.38, 0.1], [e * 0.16, 1.37, 0.08], 0.055, 0.05, COR.pele);
+    t('torso', [e * 0.03, 1.47, 0.08], [e * 0.24, 1.47, 0.01], 0.022, 0.03, COR.luz);
+    o('torso', [e * 0.14, 1.34, -0.11], [0.065, 0.1, 0.045], COR.pele2);
+  }
+  /* costela marcada do lado esquerdo, uma fileira de cubos claros por costela */
+  for (let i = 0; i < 4; i++) {
+    const y = 1.29 - i * 0.052;
+    for (const [x, z] of [
+      [0.06, 0.12],
+      [0.1, 0.11],
+      [0.14, 0.09],
+      [0.17, 0.05],
+    ])
+      pintar('torso', [x, y - x * 0.15, z], [0.03, 0.013, 0.05], COR.luz);
+  }
+  /* rasgo da barriga: buraco fundo, borda viva, espinha lá no fundo e tripa enrolada */
+  pintar('torso', [0.005, 1.14, 0.08], [0.125, 0.215, 0.12], COR.viva);
+  pintar('torso', [0.005, 1.14, 0.08], [0.1, 0.185, 0.12], COR.fundo);
+  cavar('torso', [0.005, 1.13, 0.1], [0.085, 0.165, 0.125]);
+  for (let y = 0.99; y < 1.3; y += 0.058) {
+    o('torso', [0, y, -0.035], [0.032, 0.02, 0.03], COR.osso);
+  }
+  [
+    [-0.035, 1.06, 0.015, 0],
+    [0.005, 1.045, 0.03, 1],
+    [0.045, 1.065, 0.02, 0],
+    [0.04, 1.105, 0.025, 1],
+    [0, 1.115, 0.035, 0],
+    [-0.04, 1.135, 0.02, 1],
+    [-0.015, 1.17, 0.03, 0],
+    [0.025, 1.18, 0.015, 1],
+  ].forEach(([x, y, z, n]) => o('torso', [x, y, z], 0.034, n ? COR.viva : COR.carne));
+  /* lado direito: a pele abriu e as costelas saíram */
+  pintar('torso', [-0.15, 1.24, 0.08], [0.11, 0.13, 0.11], COR.carne);
+  cavar('torso', [-0.155, 1.23, 0.11], [0.085, 0.11, 0.07]);
+  pintar('torso', [-0.14, 1.23, 0.04], [0.09, 0.11, 0.06], COR.fundo);
+  for (let i = 0; i < 4; i++) {
+    const y = 1.31 - i * 0.052;
+    t('torso', [-0.19, y + 0.02, 0.035], [-0.135, y, 0.115], 0.015, 0.015, COR.osso);
+    t('torso', [-0.135, y, 0.115], [-0.06, y - 0.022, 0.125], 0.015, 0.011, COR.osso);
+  }
+  /* couro arrancado no ombro esquerdo */
+  pintar('torso', [0.2, 1.47, 0.05], [0.07, 0.055, 0.08], COR.carne);
+  pintar('torso', [0.2, 1.47, 0.07], [0.04, 0.03, 0.06], COR.viva);
+  /* espinha que furou as costas, em degraus */
+  for (let n = 0; n < 8; n++) {
+    const y = 1.0 + n * 0.07,
+      z = -0.115 - Math.sin(Math.min(1, n / 6) * 2.6) * 0.055,
+      k = Math.floor((z + 0.02) / U),
+      j = Math.floor(y / U),
+      longo = n % 2 ? 5 : 3;
+    for (let a = 0; a <= longo; a++)
+      for (const i of [-1, 0]) casa('torso', i, j + Math.floor(a / 2), k - a, a < 2 ? COR.fundo : a < longo ? COR.velho : COR.osso);
+  }
+  /* colar de dentes */
+  for (let n = -4; n <= 4; n++) {
+    const x = n * 0.043,
+      i = Math.floor(x / U),
+      j = Math.floor((1.44 + x * x * 1.6) / U),
+      k = Math.floor((0.15 - x * x * 1.9) / U);
+    for (let a = 0; a < (n % 2 ? 3 : 4); a++) casa('torso', i, j - a, k, a ? COR.osso : COR.pau);
+  }
+}
+
+/* dentes desenhados casa a casa: quantos cubos cada um desce (ou sobe). 0 é a falha */
+const CIMA = [2, 4, 0, 2, 0, 2, 0, 1, 0, 4, 2],
+  BAIXO = [0, 0, 2, 0, 1, 0, 3, 0, 2, 0, 0];
+function cabeca(c) {
+  const { t, o, q, cavar, pintar, casa } = ferramentas(c);
+  t('head', [0, 1.5, 0.01], [0, 1.64, 0.02], 0.055, 0.052, COR.pele2);
+  o('head', [0, 1.755, 0.035], [0.152, 0.118, 0.14], COR.pele);
+  /* focinho onde a gengiva de cima se prende, testa pesada e maçãs do rosto */
+  q('head', [-0.105, 1.672, 0.08], [0.105, 1.715, 0.19], COR.pele);
+
+  for (const e of [-1, 1]) {
+    t('head', [e * 0.022, 1.775, 0.175], [e * 0.07, 1.802, 0.18], 0.022, 0.024, COR.pele2);
+    t('head', [e * 0.07, 1.802, 0.18], [e * 0.135, 1.775, 0.13], 0.024, 0.018, COR.pele2);
+    o('head', [e * 0.115, 1.705, 0.12], [0.038, 0.028, 0.04], COR.luz);
+    cavar('head', [e * 0.064, 1.745, 0.18], [0.038, 0.032, 0.05]);
+    pintar('head', [e * 0.064, 1.745, 0.14], [0.045, 0.04, 0.05], COR.breu);
+    /* orelha comprida, rasgada na ponta */
+    t('head', [e * 0.13, 1.74, 0.02], [e * 0.24, 1.785, -0.02], 0.036, 0.024, COR.pele);
+    t('head', [e * 0.24, 1.785, -0.02], [e * 0.34, 1.845, -0.055], 0.022, 0.01, COR.pele2);
+    cavar('head', [e * 0.225, 1.755, -0.01], [0.022, 0.022, 0.05]);
+  }
+  for (const i of [-2, 1]) casa('head', i, 88, 9, COR.breu);
+  /* o vão da boca, escuro */
+  q('head', [-0.105, 1.56, 0.06], [0.105, 1.672, 0.115], COR.breu);
+  /* queixo solto */
+  t('jaw', [-0.075, 1.537, 0.09], [0.075, 1.537, 0.09], 0.032, 0.032, COR.pele);
+  q('jaw', [-0.095, 1.507, 0.08], [0.095, 1.547, 0.17], COR.pele);
+  q('jaw', [-0.04, 1.482, 0.13], [0.04, 1.512, 0.175], COR.pele2);
+  q('jaw', [-0.04, 1.547, 0.09], [0.04, 1.562, 0.15], COR.carne);
+  /* gengivas e dentes, em arco: o meio vem para a frente */
+  for (let n = 0; n < 11; n++) {
+    const i = n - 5,
+      longe = Math.abs(i),
+      k = longe > 3 ? 8 : longe > 1 ? 9 : 10;
+    for (const d of [0, 1]) {
+      casa('head', i, 87, k - d, d || n % 3 === 1 ? COR.fundo : COR.couro2);
+      casa('jaw', i, 80, k - d, d || n % 3 === 0 ? COR.fundo : COR.couro2);
     }
+    for (let a = 0; a < CIMA[n]; a++) casa('head', i, 86 - a, k, a === 0 ? COR.velho : COR.osso);
+    for (let a = 0; a < BAIXO[n]; a++) casa('jaw', i, 81 + a, k, a === 0 ? COR.velho : COR.osso);
   }
-  /* rasgo do peito ao quadril */
-  c.corta('torso', [0.01, 1.3, 0.155], [0, 1.08, 0.09], 0.035, 0.085, deep, { k: 0.025 });
-  /* pescoço e crânio: testa pesada, cara funda, queixo solto */
-  c.carne('head', [0, 1.5, 0.01], [0, 1.64, 0.02], 0.052, 0.05, skin2, { k: 0.03 });
-  c.carne('head', [0, 1.77, 0.02], [0, 1.74, 0.07], 0.145, 0.12, skin, { k: 0.05 });
-  c.carne('head', [-0.08, 1.795, 0.155], [0.08, 1.795, 0.155], 0.034, 0.034, skin2, { k: 0.03 });
-  c.carne('head', [0, 1.745, 0.185], [0, 1.705, 0.215], 0.018, 0.026, skin2, { k: 0.02 });
-  for (const e of [-1, 1]) {
-    c.carne('head', [e * 0.1, 1.715, 0.13], [e * 0.075, 1.675, 0.15], 0.032, 0.022, skin, { k: 0.025 });
-    c.corta('head', [e * 0.066, 1.735, 0.215], [e * 0.066, 1.732, 0.17], 0.036, 0.03, 0x0b0605, { k: 0.012 });
-    /* orelha comprida e rasgada */
-    c.carne('head', [e * 0.13, 1.74, 0.02], [e * 0.22, 1.775, -0.015], 0.034, 0.022, skin, { k: 0.02 });
-    c.carne('head', [e * 0.22, 1.775, -0.015], [e * 0.33, 1.83, -0.05], 0.022, 0.006, skin2, { k: 0.012 });
+  /* bochecha direita sem couro: dá para ver os dentes de trás */
+  pintar('head', [-0.12, 1.68, 0.11], [0.05, 0.045, 0.08], COR.carne);
+  cavar('head', [-0.135, 1.65, 0.12], [0.032, 0.022, 0.06]);
+  for (const k of [6, 7]) {
+    casa('head', -7, 86, k, COR.osso);
+    casa('head', -7, 85, k, k % 2 ? COR.osso : COR.velho);
   }
-  c.corta('head', [-0.1, 1.645, 0.15], [0.1, 1.645, 0.15], 0.032, 0.032, deep, { k: 0.01 });
-  c.carne('jaw', [-0.07, 1.585, 0.09], [0.07, 1.585, 0.09], 0.032, 0.032, skin, { k: 0.01 });
-  c.carne('jaw', [-0.05, 1.572, 0.14], [0.05, 1.572, 0.14], 0.034, 0.034, skin, { k: 0.03 });
-  c.carne('jaw', [0, 1.555, 0.17], [0, 1.53, 0.185], 0.026, 0.012, skin2, { k: 0.02 });
-  c.carne('jaw', [-0.05, 1.612, 0.13], [0.05, 1.612, 0.13], 0.016, 0.016, raw, { k: 0.006 });
-  /* carapuça de couro cru, curta e murcha: gomos tortos, vinco fundo entre eles e costura à mostra */
-  c.carne('head', [0, 1.835, 0.02], [0, 1.875, 0.015], 0.162, 0.13, cap, { k: 0.015 });
-  c.corta('head', [-0.15, 1.87, 0.14], [0.02, 1.86, 0.165], 0.012, 0.01, deep, { k: 0.01 });
+  /* baba de sangue */
+  for (const [i, n] of [
+    [-4, 3],
+    [2, 5],
+  ])
+    for (let a = 0; a < n; a++) casa('jaw', i, 78 - a, 9, a > n - 3 ? COR.viva : COR.carne);
+}
+
+function carapuca(c) {
+  const { t, o, casa } = ferramentas(c);
+  o('head', [0, 1.845, 0.02], [0.168, 0.062, 0.148], COR.couro);
   for (let i = 0; i < 6; i++) {
     const y = 1.89 + i * 0.135,
-      r = [0.112, 0.088, 0.066, 0.047, 0.031, 0.018][i],
-      t = i % 2 ? 0.018 : -0.016;
-    c.carne('cap' + i, [t, y + 0.015, 0.03 - t], [-t * 0.6, y + 0.12, 0.03 + t], r * 1.08, r * 0.78, i % 2 ? 0x4a0b08 : cap, { k: 0.018 });
-    if (i < 4) c.espinho('cap' + i, [r * 0.7, y + 0.05, 0.03 + r * 0.7], [r * 1.25, y + 0.085, 0.03 + r * 1.2], 0.006, bone, 4);
+      r = [0.112, 0.09, 0.068, 0.05, 0.034, 0.022][i],
+      d = i % 2 ? 0.018 : -0.016;
+    t('cap' + i, [d, y + 0.01, 0.03 - d], [-d * 0.6, y + 0.13, 0.03 + d], r * 1.08, r * 0.8, i % 2 ? COR.couro2 : COR.couro);
+    /* costura: pontos claros alternados na frente de cada gomo */
+    for (let a = 0; a < 3; a++) casa('cap' + i, (a % 2) - 1, Math.floor((y + 0.03 + a * 0.035) / U), Math.floor((0.03 + r) / U), COR.velho);
   }
+  /* pregos e o sangue que desce deles */
+  for (let n = 0; n < 9; n++) {
+    const a = (n / 9) * 6.28 + 0.15,
+      i = Math.floor((Math.sin(a) * 0.17) / U),
+      j = Math.floor(1.838 / U),
+      k = Math.floor((0.02 + Math.cos(a) * 0.15) / U);
+    casa('head', i, j, k, COR.ferro);
+    casa('head', i, j + 1, k, COR.ferro);
+    for (let d = 1; d <= [4, 2, 0, 3, 0, 0, 5, 0, 2][n]; d++) casa('head', i, j - d, k, d > 2 ? COR.viva : COR.carne);
+  }
+}
+
+function bracos(c) {
+  const { t, q, cavar, pintar, casa } = ferramentas(c);
+  const Y = 1.43;
   for (const [l, e] of [
     ['L', 1],
     ['R', -1],
   ]) {
-    const Y = 1.43,
-      x = (v) => e * v;
-    c.carne('sh' + l, [x(0.25), Y, 0], [x(0.3), Y + 0.005, 0], 0.07, 0.066, skin, { k: 0.05 });
-    c.carne('sh' + l, [x(0.3), Y, 0], [x(0.5), Y, 0], 0.056, 0.05, skin, { k: 0.03 });
-    c.carne('sh' + l, [x(0.5), Y, 0], [x(0.72), Y, 0], 0.05, 0.032, skin, { k: 0.03 });
-    /* cotovelo saltado */
-    c.carne('el' + l, [x(0.74), Y, -0.012], [x(0.77), Y, -0.01], 0.042, 0.038, skin2, { k: 0.025 });
-    c.carne('el' + l, [x(0.78), Y, 0], [x(0.96), Y, 0.004], 0.046, 0.04, skin2, { k: 0.03 });
-    c.carne('el' + l, [x(0.96), Y, 0.004], [x(1.2), Y, 0], 0.04, 0.025, skin2, { k: 0.03 });
+    const x = (v) => e * v,
+      p = (v, y = 0, z = 0) => [x(v), Y + y, z];
+    t('sh' + l, p(0.25), p(0.31, 0.005), 0.072, 0.068, COR.pele);
+    t('sh' + l, p(0.31), p(0.5), 0.058, 0.052, COR.pele);
+    t('sh' + l, p(0.5), p(0.74), 0.052, 0.035, COR.pele);
+    t('el' + l, p(0.74, 0, -0.012), p(0.78, 0, -0.01), 0.046, 0.042, COR.pele2);
+    t('el' + l, p(0.78), p(0.96), 0.048, 0.044, COR.pele2);
+    t('el' + l, p(0.96), p(1.21), 0.042, 0.028, COR.pele2);
+    /* grilhão de ferro no punho */
+    for (let a = 0; a < 2; a++) t('el' + l, p(1.13 + a * U), p(1.135 + a * U), 0.05, 0.05, a ? COR.ferro : COR.pau);
     if (l === 'R') {
-      c.corta('el' + l, [x(0.84), Y + 0.045, 0.01], [x(1.02), Y + 0.045, 0.01], 0.02, 0.018, deep, { k: 0.01 });
-      c.carne('el' + l, [x(0.83), Y + 0.026, 0.01], [x(1.03), Y + 0.026, 0.01], 0.011, 0.01, bone, { k: 0.004 });
+      pintar('el' + l, p(0.92, 0.04), [0.14, 0.04, 0.06], COR.carne);
+      cavar('el' + l, p(0.92, 0.05), [0.11, 0.028, 0.035]);
+      t('el' + l, p(0.83, 0.022), p(1.02, 0.022), 0.012, 0.012, COR.osso);
+    } else {
+      pintar('sh' + l, p(0.46, 0.03, 0.03), [0.09, 0.05, 0.05], COR.carne);
+      pintar('sh' + l, p(0.46, 0.04, 0.04), [0.05, 0.03, 0.03], COR.viva);
     }
-    /* mão: palma para baixo na pose aberta, dedos em duas falanges e garra */
-    c.carne('hand' + l, [x(1.23), Y, 0], [x(1.31), Y, 0], 0.034, 0.05, skin, { k: 0.02 });
-    for (let i = 0; i < 4; i++) {
-      const z = 0.05 - i * 0.033,
-        d = z * 0.5,
-        f = 1 - Math.abs(i - 1.3) * 0.1;
-      const a = [x(1.33), Y, z],
-        b = [x(1.33 + 0.09 * f), Y - 0.012, z + d * 0.5],
-        g = [x(1.33 + 0.16 * f), Y - 0.05, z + d];
-      c.carne('hand' + l, a, b, 0.018, 0.016, skin2, { k: 0.01 });
-      c.carne('hand' + l, b, g, 0.016, 0.011, skin2, { k: 0.006 });
-      c.espinho('hand' + l, g, [x(1.33 + 0.23 * f), Y - 0.17, z + d * 1.6], 0.013, 0x9a9080, 5);
+    /* mão: palma chata, quatro dedos em degrau e garra */
+    q('hand' + l, [Math.min(x(1.21), x(1.33)), Y - 0.028, -0.065], [Math.max(x(1.21), x(1.33)), Y + 0.02, 0.07], COR.pele);
+    for (let d = 0; d < 4; d++) {
+      const z = 0.052 - d * 0.036,
+        f = [0.9, 1, 1, 0.82][d];
+      t('hand' + l, p(1.33, -0.005, z), p(1.33 + 0.09 * f, -0.02, z * 1.2), 0.018, 0.016, COR.pele2);
+      t('hand' + l, p(1.33 + 0.09 * f, -0.02, z * 1.2), p(1.33 + 0.16 * f, -0.06, z * 1.4), 0.015, 0.013, COR.pele2);
+      t('hand' + l, p(1.33 + 0.16 * f, -0.062, z * 1.4), p(1.33 + 0.21 * f, -0.17, z * 1.55), 0.013, 0.008, COR.garra);
     }
-    c.carne('hand' + l, [x(1.26), Y - 0.01, 0.04], [x(1.32), Y - 0.035, 0.085], 0.018, 0.013, skin2, { k: 0.01 });
-    c.espinho('hand' + l, [x(1.32), Y - 0.035, 0.085], [x(1.35), Y - 0.13, 0.12], 0.012, 0x9a9080, 5);
-  }
-  /* a única perna: digitígrada, como bicho, com batata grossa */
-  c.carne('hipC', [0, 0.87, 0], [0, 0.66, 0.012], 0.105, 0.084, skin, { k: 0.05 });
-  c.carne('hipC', [0, 0.66, 0.012], [0, 0.46, 0], 0.084, 0.056, skin, { k: 0.03 });
-  c.carne('kneeC', [0, 0.46, 0.014], [0, 0.43, 0.014], 0.056, 0.052, skin2, { k: 0.025 });
-  c.carne('kneeC', [0, 0.42, -0.01], [0, 0.3, -0.03], 0.055, 0.058, skin, { k: 0.03 });
-  c.carne('kneeC', [0, 0.3, -0.03], [0, 0.09, 0], 0.056, 0.032, skin2, { k: 0.03 });
-  c.carne('ankC', [0, 0.1, -0.02], [0, 0.07, -0.01], 0.032, 0.036, skin2, { k: 0.025 });
-  c.carne('ankC', [0, 0.08, 0], [0, -0.09, 0], 0.036, 0.04, skin, { k: 0.02 });
-  c.carne('footC', [0, -0.1, 0.0], [0, -0.115, 0.07], 0.045, 0.045, skin2, { k: 0.025, sx: 1.3 });
-  for (let t = -1; t <= 1; t++) {
-    c.carne('footC', [t * 0.045, -0.115, 0.08], [t * 0.07, -0.122, 0.17], 0.032, 0.025, skin2, { k: 0.012 });
-    c.espinho('footC', [t * 0.07, -0.118, 0.18], [t * 0.084, -0.15, 0.29], 0.024, 0x17100c, 5);
-  }
-  c.carne('footC', [0, -0.11, -0.03], [0, -0.125, -0.08], 0.026, 0.02, skin2, { k: 0.015 });
-  /* coto da outra perna: carne viva e osso serrado */
-  c.carne('stump', [0.12, 0.87, -0.02], [0.185, 0.755, -0.02], 0.075, 0.056, skin, { k: 0.04 });
-  c.carne('stump', [0.187, 0.75, -0.02], [0.192, 0.738, -0.02], 0.05, 0.044, raw, { k: 0.008 });
-  c.carne('stump', [0.19, 0.74, -0.02], [0.225, 0.675, -0.02], 0.019, 0.016, bone, { k: 0.004 });
-  /* tripas penduradas */
-  const t1 = 0x9a3a34,
-    t2 = 0x6e1712;
-  c.carne('torso', [-0.05, 1.05, 0.05], [0.05, 1.02, 0.06], 0.045, 0.05, t1, { k: 0.01 });
-  c.carne('torso', [0.045, 1.1, 0.045], [-0.03, 1.13, 0.05], 0.036, 0.04, t2, { k: 0.01 });
-  c.carne('torso', [0, 1.19, 0.05], [0.03, 1.22, 0.045], 0.04, 0.034, t1, { k: 0.01 });
-  c.carne('tripa0', [0.03, 0.99, 0.095], [0.03, 0.86, 0.13], 0.03, 0.026, t1, { k: 0.012 });
-  c.carne('tripa1', [0.03, 0.86, 0.13], [0.035, 0.74, 0.14], 0.026, 0.024, t2, { k: 0.012 });
-  c.carne('tripa2', [0.035, 0.74, 0.14], [0.025, 0.63, 0.14], 0.024, 0.014, t1, { k: 0.012 });
-  c.carne('tripa3', [-0.06, 0.98, 0.095], [-0.06, 0.87, 0.13], 0.024, 0.022, t2, { k: 0.012 });
-  c.carne('tripa4', [-0.06, 0.87, 0.13], [-0.045, 0.77, 0.13], 0.022, 0.015, t1, { k: 0.012 });
-  c.modela(0.0225);
-  boca(c, { raw, bone, deep });
-  feridas(c, { raw, bone, deep });
-  /* espinha que furou as costas */
-  for (let i = 0; i < 8; i++) {
-    const y = 1.0 + i * 0.07,
-      z = -0.115 - Math.sin(Math.min(1, i / 6) * 2.6) * 0.055;
-    c.espinho('torso', [0, y, z + 0.03], [0, y + 0.03, z - 0.075 - (i % 2) * 0.02], 0.022, bone, 5);
+    t('hand' + l, p(1.26, -0.015, 0.06), p(1.33, -0.045, 0.095), 0.018, 0.015, COR.pele2);
+    t('hand' + l, p(1.33, -0.045, 0.095), p(1.36, -0.13, 0.12), 0.012, 0.008, COR.garra);
+    if (l === 'L') {
+      /* a mão furada: buraco quadrado que atravessa a palma, com a borda viva */
+      const i = Math.floor(1.27 / U),
+        j = Math.floor(Y / U);
+      for (let a = -2; a <= 2; a++)
+        for (let b = -2; b <= 2; b++)
+          for (let h = -2; h <= 2; h++) {
+            const B = c.em('hand' + l).b,
+              dentro = Math.abs(a) <= 1 && Math.abs(b) <= 1;
+            if (dentro) B.celulas.delete(`${i + a},${j + h},${b}`);
+            else if (B.tem(i + a, j + h, b) && Math.abs(a) + Math.abs(b) < 4) casa('hand' + l, i + a, j + h, b, COR.viva);
+          }
+    }
   }
 }
 
-/* mesmos ossos, nomes e comprimentos nos dois modelos, para as animações valerem nos dois */
+function perna(c) {
+  const { t, o, pintar } = ferramentas(c);
+  t('hipC', [0, 0.87, 0], [0, 0.66, 0.012], 0.11, 0.088, COR.pele);
+  t('hipC', [0, 0.66, 0.012], [0, 0.46, 0], 0.088, 0.06, COR.pele);
+  o('kneeC', [0, 0.445, 0.02], 0.062, COR.pele2);
+  t('kneeC', [0, 0.42, -0.01], [0, 0.3, -0.03], 0.058, 0.062, COR.pele);
+  t('kneeC', [0, 0.3, -0.03], [0, 0.09, 0], 0.06, 0.035, COR.pele2);
+  o('ankC', [0, 0.085, -0.012], 0.042, COR.pele2);
+  t('ankC', [0, 0.08, 0], [0, -0.09, 0], 0.038, 0.042, COR.pele);
+  t('footC', [0, -0.1, 0], [0, -0.115, 0.07], 0.045, 0.045, COR.pele2, 1.35);
+  for (let d = -1; d <= 1; d++) {
+    t('footC', [d * 0.048, -0.115, 0.08], [d * 0.072, -0.122, 0.17], 0.03, 0.025, COR.pele2);
+    t('footC', [d * 0.072, -0.12, 0.18], [d * 0.088, -0.148, 0.28], 0.018, 0.01, COR.unha);
+  }
+  t('footC', [0, -0.11, -0.03], [0, -0.125, -0.085], 0.026, 0.018, COR.pele2);
+  pintar('hipC', [0.06, 0.62, 0.07], [0.05, 0.08, 0.05], COR.carne);
+  /* o coto da outra perna: carne viva e osso serrado */
+  t('stump', [0.12, 0.87, -0.02], [0.185, 0.755, -0.02], 0.078, 0.06, COR.pele);
+  t('stump', [0.188, 0.748, -0.02], [0.193, 0.738, -0.02], 0.058, 0.052, COR.viva);
+  t('stump', [0.195, 0.735, -0.02], [0.232, 0.665, -0.02], 0.022, 0.018, COR.osso);
+}
+
+/* o que balança: tripa pendurada e os trapos da saia */
+function soltos(c) {
+  const { t, q } = ferramentas(c);
+  const tripa = [
+    ['tripa0', [0.03, 0.99, 0.095], [0.03, 0.86, 0.13], 0.032, COR.viva],
+    ['tripa1', [0.03, 0.86, 0.13], [0.035, 0.74, 0.14], 0.028, COR.carne],
+    ['tripa2', [0.035, 0.74, 0.14], [0.025, 0.62, 0.14], 0.022, COR.viva],
+    ['tripa3', [-0.06, 0.98, 0.095], [-0.06, 0.87, 0.13], 0.026, COR.carne],
+    ['tripa4', [-0.06, 0.87, 0.13], [-0.045, 0.76, 0.13], 0.02, COR.viva],
+  ];
+  for (const [osso, a, b, r, cor] of tripa) t(osso, a, b, r, r * 0.8, cor);
+  t('hips', [-0.13, 0.94, 0], [0.13, 0.94, 0], 0.125, 0.125, COR.couro2);
+  /* cada trapo é uma tábua de um cubo de grossura, com a ponta desfiada */
+  const comp = [12, 19, 15, 22, 13, 18, 21, 14, 17, 11];
+  return comp.map((n, i) => {
+    const a = (i / comp.length) * 6.28 + 0.31,
+      nome = 'saia' + i,
+      p = [Math.sin(a) * 0.17, 0.94, Math.cos(a) * 0.13];
+    c.osso(nome, 'hips', p);
+    for (let col = -2; col <= 2; col++) {
+      const longo = n - [3, 0, 1, 0, 4][(col + 2 + i) % 5];
+      q(
+        nome,
+        [p[0] + (col - 0.5) * U, p[1] - longo * U, p[2] - U / 2],
+        [p[0] + (col + 0.5) * U, p[1], p[2] + U / 2],
+        i % 3 ? COR.pano : COR.pano2,
+      );
+    }
+    return { nome, a };
+  });
+}
+
+function enfeites(c) {
+  const { t, o, cavar, casa } = ferramentas(c);
+  /* duas caveiras penduradas no cinto */
+  for (const [x, z] of [
+    [0.19, 0.11],
+    [-0.2, 0.08],
+  ]) {
+    o('hips', [x, 0.86, z], [0.05, 0.048, 0.045], COR.osso);
+    const i = Math.floor(x / U),
+      j = Math.floor(0.862 / U),
+      k = Math.floor((z + 0.045) / U);
+    casa('hips', i - 1, j, k, COR.breu);
+    casa('hips', i + 1, j, k, COR.breu);
+    casa('hips', i, j - 2, k, COR.fundo);
+  }
+  /* cachimbo cravado no canto do queixo */
+  t('jaw', [0.085, 1.6, 0.17], [0.12, 1.59, 0.3], 0.017, 0.017, COR.pau);
+  t('jaw', [0.125, 1.58, 0.32], [0.128, 1.65, 0.32], 0.028, 0.04, COR.pau);
+  cavar('jaw', [0.128, 1.66, 0.32], [0.022, 0.022, 0.022]);
+}
+
+/* nomes e comprimentos dos ossos: as animações dependem deles */
 function esqueleto(c) {
   c.osso('hips', null, [0, 0.92, 0]);
   c.osso('torso', 'hips', [0, 0.98, 0]);
@@ -212,10 +350,11 @@ function esqueleto(c) {
   c.osso('tripa3', 'hips', [-0.06, 0.97, 0.1]);
   c.osso('tripa4', 'tripa3', [-0.06, 0.87, 0.13]);
 }
-/* fecha a malha e liga o que é igual nos dois: apoio no chão, garras, postura e molas */
+
+/* fecha a malha e liga apoio no chão, garras, postura e molas */
 function acabar(c) {
   const j = c.j;
-  const contacts = [['footC', SACI_SOLE]];
+  const contacts = [['footC', 0]];
   const r = c.fecha();
   /* o coto nasce torto para trás */
   j.stump.rotation.set(-0.3, 0, 0.5);
@@ -236,103 +375,51 @@ function acabar(c) {
   return r;
 }
 
-/* ---------- SACI ---------- */
-let SACI_SOLE = 0;
 function makeSaci() {
-  const c = new Corpo(),
+  const c = new CorpoCubos(U),
     { j } = c;
-  const skin = 0x3b3a42,
-    skin2 = 0x29282f,
-    raw = 0x8c1c16,
-    deep = 0x3c0806,
-    bone = 0xcabd9c,
-    cap = 0x701210;
-  const wet = mat(raw, { roughness: 0.3 });
-  const eye = mat(0xffffff, { emissive: 0xf4f8ff, emissiveIntensity: 3.5 });
   esqueleto(c);
-  carnes(c, { skin, skin2, raw, deep, bone, cap });
-  add(j.hips, new THREE.CylinderGeometry(0.155, 0.17, 0.05, 10), 0x3a0c0a, 0, 0.02, 0);
-  j.skirt = [];
-  for (let i = 0; i < 15; i++) {
-    const a = (i / 15) * 6.28,
-      len = rnd(0.22, 0.44),
-      g = joint(j.hips, Math.sin(a) * 0.17, 0.02, Math.cos(a) * 0.13);
-    g.rotation.order = 'YXZ';
-    g.rotation.set(-0.45, a, 0);
-    add(g, box(0.085, len, 0.014, 0.028), rnd() < 0.35 ? 0x3c0c09 : 0x5f130e, 0, -len / 2, 0);
-    j.skirt.push(g);
+  tronco(c);
+  cabeca(c);
+  carapuca(c);
+  bracos(c);
+  perna(c);
+  const trapos = soltos(c);
+  enfeites(c);
+  /* volumes que seguram o corpo em cima do chão */
+  for (const [osso, a, b, r] of [
+    ['hips', [0, 0.92, 0], [0, 0.92, 0], 0.1],
+    ['torso', [0, 1.0, -0.03], [0, 1.4, -0.02], 0.13],
+    ['head', [0, 1.75, 0.04], [0, 1.75, 0.04], 0.13],
+    ['shL', [0.3, 1.43, 0], [0.72, 1.43, 0], 0.05],
+    ['shR', [-0.3, 1.43, 0], [-0.72, 1.43, 0], 0.05],
+    ['elL', [0.78, 1.43, 0], [1.2, 1.43, 0], 0.04],
+    ['elR', [-0.78, 1.43, 0], [-1.2, 1.43, 0], 0.04],
+    ['kneeC', [0, 0.43, 0], [0, 0.09, 0], 0.05],
+    ['footC', [0, -0.11, 0], [0, -0.12, 0.17], 0.03],
+  ])
+    c.apoio(osso, a, b, r);
+  /* olhos e brasa acesos: cubos inteiros, na mesma grade */
+  const olho = mat(0xffffff, { emissive: 0xf4f8ff, emissiveIntensity: 3.5 }),
+    brasa = mat(0xff6a1a, { emissive: 0xff5000, emissiveIntensity: 3 }),
+    acesos = [
+      ...[-3.5, 3.5].map((i) => c.solta('head', new THREE.BoxGeometry(U, U, U), olho, [i * U, 90.5 * U, 7.5 * U])),
+      c.solta('jaw', new THREE.BoxGeometry(U * 2, U, U * 2), brasa, [0.128, 1.66, 0.32]),
+    ];
+  j.ember = joint(j.jaw, 0.128, 0.06, 0.25);
+  const r = acabar(c);
+  for (const m of acesos) {
+    m.userData.cubo = true;
+    m.castShadow = false;
   }
-  skull(j.hips, 0.17, -0.08, 0.12, 0.7);
-  j.hips.children.at(-1).scale.setScalar(0.6);
-  skull(j.hips, -0.18, -0.1, 0.08, -0.8);
-  j.hips.children.at(-1).scale.setScalar(0.5);
-  /* colar de dentes */
-  for (let i = 0; i < 9; i++) {
-    const a = (i - 4) * 0.26;
-    add(
-      j.torso,
-      cone(0.018, 0.085, 4),
-      bone,
-      Math.sin(a) * 0.2,
-      0.5 - Math.cos(a) * 0.07,
-      0.12 + Math.cos(a) * 0.08,
-      Math.PI - 0.2,
-      0,
-      -a * 0.5,
-    );
-  }
-  for (const s of [-1, 1]) {
-    add(j.head, ball(0.034, 0), 0x0b0605, s * 0.066, 0.203, 0.118);
-    add(j.head, ball(0.015, 0), eye, s * 0.066, 0.203, 0.148).castShadow = false;
-  }
-  /* cachimbo cravado no queixo */
-  const pipe = joint(j.jaw, 0.08, 0.0, 0.15);
-  pipe.rotation.set(0.15, 0.35, 0);
-  add(pipe, box(0.026, 0.026, 0.14), 0x2a1a10, 0, 0, 0.06);
-  add(pipe, box(0.026, 0.026, 0.1), 0x2a1a10, 0, -0.022, 0.155, 0.5, 0, 0);
-  add(pipe, new THREE.CylinderGeometry(0.045, 0.032, 0.09, 6), 0x3a2414, 0, 0.02, 0.19);
-  add(pipe, ball(0.03), mat(0xff6a1a, { emissive: 0xff5000, emissiveIntensity: 3 }), 0, 0.07, 0.19);
-  j.ember = joint(pipe, 0, 0.09, 0.19);
-  /* carapuça de couro cru pregada no crânio */
-  const c0 = joint(j.head, 0, 0.3, 0);
-  j.cap = [0, 1, 2, 3, 4, 5].map((i) => j['cap' + i]);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * 6.28 + 0.3;
-    add(
-      c0,
-      box(0.018, 0.018, 0.07),
-      mat(0x55504a, { metalness: 0.6, roughness: 0.4 }),
-      Math.sin(a) * 0.175,
-      -0.04,
-      Math.cos(a) * 0.175,
-      0,
-      a,
-      0,
-    );
-    /* o sangue desce atrás e dos lados; na cara ficava parecendo palito */
-    if (Math.cos(a + 0.15) < 0.6)
-      add(c0, box(0.02, rnd(0.05, 0.12), 0.012), wet, Math.sin(a + 0.15) * 0.172, -0.09, Math.cos(a + 0.15) * 0.172, 0, a, 0);
-  }
-  /* braços longos com garras; mão esquerda furada */
-  for (const s of ['L', 'R']) {
-    add(
-      j['el' + s],
-      new THREE.TorusGeometry(0.04, 0.012, 4, 7),
-      mat(0x55504a, { metalness: 0.6, roughness: 0.4 }),
-      0,
-      -0.42,
-      0,
-      1.57,
-      0,
-      0,
-    );
-    if (s === 'L') {
-      /* o furo da mão esquerda */
-      add(j.handL, new THREE.TorusGeometry(0.034, 0.011, 5, 9), wet, 0.016, -0.065, 0, 0, Math.PI / 2, 0);
-      add(j.handL, new THREE.CircleGeometry(0.03, 8), 0x020101, 0.033, -0.065, 0, 0, Math.PI / 2, 0);
-    }
-  }
-  return acabar(c);
+  r.j.skirt = trapos.map(({ nome, a }) => {
+    const b = r.j[nome];
+    b.rotation.order = 'YXZ';
+    b.rotation.set(-0.45, a, 0);
+    return b;
+  });
+  r.j.cap = [0, 1, 2, 3, 4, 5].map((i) => r.j['cap' + i]);
+  return r;
 }
 
-export { makeSaci, esqueleto, acabar };
+export { makeSaci };

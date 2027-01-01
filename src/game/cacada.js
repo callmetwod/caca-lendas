@@ -1,18 +1,17 @@
 // A Caçada: a noite em paradas. O mapa de caminhos, o que acontece em cada parada e o fim.
 import { camera, scene } from '../core/scene.js';
 import { drops, splats } from '../fx/particles.js';
-import { ARMAS, sortearArma } from '../rules/armas.js';
+import { BACAMARTE, FACAO, carregar } from '../rules/armas.js';
 import { MELHORIAS, PISTAS, gerarNoite, horaTexto } from '../rules/noite.js';
 import { limparArena, mascate, montarArena, passoArena, pegadas } from '../world/arena.js';
 import { hunter, saci } from './actors.js';
 import * as tela from './hud.js';
 import * as janelas from './janelas.js';
-import { NOMES_MODELO } from './janelas.js';
 import { V } from '../core/toolkit.js';
 import { estado } from '../core/state.js';
 import { P, S, apagarCaderno, avisar, caderno, dist, sabe, salvar, tem, tocar, trocarPartida } from './partida.js';
 import { dir, parar } from './toque.js';
-import { esquivar, passoCacador, pesado } from './cacador.js';
+import { esquivar, passoCacador, pesado, tiro } from './cacador.js';
 import { descartar, passoBichos } from './bichos.js';
 import { prepararFeras } from './feras.js';
 import { chegarSaci, passoChefe, peneirar, prender } from './chefe.js';
@@ -22,15 +21,15 @@ import { entrarNivel, passoNivel } from './nivel.js';
 const bPrender = tela.botao('Prender', 'garrafa', 'contexto', () => prender());
 const bPeneira = tela.botao('Peneira', 'peneira', 'contexto', () => peneirar());
 const bEsquiva = tela.botao('Esquiva', 'esquiva', 'esquiva', () => esquivar());
+const bTiro = tela.botao('Tiro', 'bacamarte', 'tiro', () => tiro());
 const bPesado = tela.botao('Pesado', 'facao', 'forte', () => pesado());
-const ICONE_ARMA = { facao: 'facao', bacamarte: 'bacamarte' };
 const ICONE_MELHORIA = { fio: 'facao', couro: 'couro', braco: 'braco', folego: 'folego' };
 
 /* ---------- a noite ---------- */
 function novaNoite() {
   limparArea();
   trocarPartida({
-    arma: sortearArma(),
+    balas: BACAMARTE.balas,
     rodando: false,
     camadas: gerarNoite(),
     camada: 0,
@@ -40,7 +39,7 @@ function novaNoite() {
     moedas: 3,
     melhorias: [],
     bichos: [],
-    cd: { auto: 0, pesado: 0, esquiva: 0 },
+    cd: { auto: 0, pesado: 0, tiro: 0, esquiva: 0 },
     golpe: null,
     boss: null,
     avisoT: 0,
@@ -49,20 +48,14 @@ function novaNoite() {
   mostrarInicio();
 }
 function mostrarInicio() {
-  /* versão em cubos para comparar: troca na hora */
-  const q = tela.el('div', 'h-ajustes'),
-    l = tela.el('div', 'linha', '', q);
-  tela.el('span', '', 'Modelo', l);
-  janelas.seletor('modelo', NOMES_MODELO, l);
   janelas.janela(
     'Caçada ao Saci',
-    `Arraste o dedo para andar; a arma ataca sozinha. Um peteleco na tela esquiva. Hoje você sai com o ${ARMAS[S.arma].nome.toLowerCase()}.`,
+    'Arraste o dedo para andar; o facão corta sozinho. O bacamarte tem pouca bala e segura o Saci no lugar. Um peteleco na tela esquiva.',
     [
       ['Caderno', () => abrirCaderno(mostrarInicio), { icone: 'caderno' }],
       ['Ajustes', () => janelas.mostrarAjustes(mostrarInicio), { icone: 'ajustes' }],
       ['Começar', abrirMapa],
     ],
-    { corpo: q },
   );
 }
 function abrirCaderno(voltar) {
@@ -128,7 +121,7 @@ function entrarArea(tipo, assobio) {
     bau: null,
     toco: null,
   });
-  S.cd = { auto: 0, pesado: 0, esquiva: 0 };
+  S.cd = { auto: 0, pesado: 0, tiro: 0, esquiva: 0 };
   saci.holder.visible = false;
   saci.holder.position.set(0, -30, 0);
   saci.play('parado');
@@ -154,6 +147,7 @@ function concluir() {
   S.rodando = false;
   S.horas = Math.min(5, S.horas + 1);
   S.hp = Math.min(100, S.hp + 12); // fôlego entre uma parada e outra
+  S.balas = carregar(S.balas);
   parar();
   hunter.legs = null;
   tocar(hunter, 'parado');
@@ -199,6 +193,7 @@ function loja() {
   parar();
   const itens = [
     { id: 'remedio', nome: 'Remédio', desc: 'recupera 40 de vida', preco: 3 },
+    { id: 'polvora', nome: 'Pólvora', desc: 'enche o bacamarte', preco: 2 },
     ...MELHORIAS.filter((m) => !tem(m.id) || S.loja.vendidos.includes(m.id)),
   ];
   const botoes = itens.map((m) => {
@@ -209,15 +204,17 @@ function loja() {
         S.moedas -= m.preco;
         S.loja.vendidos.push(m.id);
         if (m.id === 'remedio') S.hp = Math.min(100, S.hp + 40);
+        else if (m.id === 'polvora') S.balas = BACAMARTE.balas;
         else S.melhorias.push(m.id);
         atualizarTela();
         loja();
       },
       {
-        icone: ICONE_MELHORIA[m.id] || 'remedio',
+        icone: ICONE_MELHORIA[m.id] || (m.id === 'polvora' ? 'bacamarte' : 'remedio'),
         desc: vendido ? 'já é seu' : m.desc,
         preco: vendido ? 0 : m.preco,
-        desligado: vendido || S.moedas < m.preco || (m.id === 'remedio' && S.hp >= 100),
+        desligado:
+          vendido || S.moedas < m.preco || (m.id === 'remedio' && S.hp >= 100) || (m.id === 'polvora' && S.balas >= BACAMARTE.balas),
       },
     ];
   });
@@ -275,13 +272,13 @@ function atualizarTela() {
   tela.mostrarNoite(horaTexto(S.horas), S.horas);
   tela.mostrarMoedas(S.moedas);
   tela.mostrarVida(S.hp);
-  const b = S.boss,
-    arma = ARMAS[S.arma];
+  const b = S.boss;
   tela.mostrarChefe(b);
   bPeneira.mostrar(!!(b && sabe('crina') && b.estado === 'gira'));
   bPrender.mostrar(b?.estado === 'caido' && dist(saci.holder.position, P()) < 4);
-  bPesado.mudar(arma.curto, ICONE_ARMA[S.arma]);
-  bPesado.recarga(S.cd.pesado / arma.recargaPesado);
+  bPesado.recarga(S.cd.pesado / FACAO.recargaPesado);
+  bTiro.mudar(`Tiro ${S.balas}`, 'bacamarte');
+  bTiro.recarga(S.balas ? S.cd.tiro / BACAMARTE.recarga : 1);
   bEsquiva.recarga(S.cd.esquiva / (tem('folego') ? 0.6 : 1.1));
   /* bicho ou Saci fora do quadro ganha um aviso na borda */
   const fora = S.rodando ? S.bichos.filter((x) => x.hp > 0).map((x) => x.a.holder.position) : [];
@@ -349,6 +346,7 @@ const verCacada = () => ({
   pos: P(),
   chefe: saci.holder.position,
   pesado,
+  tiro,
   esquivar,
   prender,
   peneirar,

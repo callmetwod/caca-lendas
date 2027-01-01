@@ -7,15 +7,13 @@ import { METAS_CACADOR, METAS_SACI } from '../anim/metas.js';
 import zumbi from '../anim/prontas/zumbi.js';
 import espadachim from '../anim/prontas/espadachim.js';
 import { makeSaci } from '../models/saci.js';
-import { makeSaciCubos } from '../models/saci-cubos.js';
 import { saciAnims } from '../anim/saci.js';
 
 /* chefe: bem maior que o caçador */
 const BOSS = 1.55;
 
 const modeloCacador = makeHunter(),
-  modeloSaci = makeSaci(),
-  modeloCubos = makeSaciCubos();
+  modeloSaci = makeSaci();
 /* o conjunto que o David escolheu: prontas onde ganharam, nossas no resto */
 const hunter = actor(modeloCacador, {
     ...gentePronta(modeloCacador, espadachim, METAS_CACADOR),
@@ -23,8 +21,4 @@ const hunter = actor(modeloCacador, {
   }),
   saci = actor(modeloSaci, { ...saciPronto(modeloSaci, zumbi, METAS_SACI), ...saciAnims }, BOSS);
 
-/* o Saci desenhado em cubos, só na tela de comparação */
-const saciCubos = actor(modeloCubos, { ...saciPronto(modeloCubos, zumbi, METAS_SACI), ...saciAnims }, BOSS);
-saciCubos.holder.visible = false;
-
-export { BOSS, hunter, saci, saciCubos };
+export { BOSS, hunter, saci };

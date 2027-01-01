@@ -5,7 +5,6 @@ import { scene } from '../core/scene.js';
 
 /* ---------- cenário ---------- */
 const cenario = new THREE.Group();
-cenario.userData.voxel = 'cenario';
 scene.add(cenario);
 function ground() {
   const g = new THREE.PlaneGeometry(40, 40, 110, 110);

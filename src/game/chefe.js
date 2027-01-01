@@ -36,6 +36,17 @@ function acertarChefe(dano) {
     avisar('Ele caiu. Chegue perto e prenda na garrafa.', 8);
   }
 }
+/* o tiro segura o Saci no chão; no ar ou no redemoinho, não */
+function atordoar() {
+  const b = S.boss;
+  if (!b || !['espera', 'garra', 'tonto'].includes(b.estado)) return;
+  firmar(saci);
+  b.estado = 'tonto';
+  b.t = 1.6;
+  saci.play('apanhar');
+  saci.semAvanco();
+  avisar('O tiro segurou o Saci. Avance!', 1.6);
+}
 function peneirar() {
   const b = S.boss;
   if (!b || b.estado !== 'gira' || dist(saci.holder.position, P()) > 4) return;
@@ -144,4 +155,4 @@ function passoChefe(dt) {
   }
 }
 
-export { acertarChefe, chegarSaci, passoChefe, peneirar, prender };
+export { acertarChefe, atordoar, chegarSaci, passoChefe, peneirar, prender };

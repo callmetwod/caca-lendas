@@ -30,6 +30,19 @@ const MIRA = {
   pos: [0, -0.16, 0],
 };
 const hunterAnims = {
+  /* o bacamarte está na mão esquerda: estica o braço, dispara e leva o coice */
+  tiro: {
+    len: 0.65,
+    hit: 0.1,
+    solta: 0.45,
+    keys: [
+      [0, H_guard],
+      [0.09, G(MIRA), 'snap'],
+      [0.2, G({ ...MIRA, torso: [-0.1, -0.55, 0], shL: [-2.0, 0, 0.15], elL: [-0.35, 0, 0], pos: [0, -0.13, -0.08] }), 'out'],
+      [0.42, G(MIRA)],
+      [0.65, H_guard],
+    ],
+  },
   /* carga dupla: mais tempo puxando o ar e um coice que quase derruba */
   carga: {
     len: 1.4,
