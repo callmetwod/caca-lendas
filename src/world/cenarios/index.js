@@ -8,8 +8,11 @@ import { assar } from './assar.js';
 import { estado } from '../../core/state.js';
 import { cruzeiro } from './cruzeiro.js';
 import { brejo } from './brejo.js';
+import { mata } from './mata.js';
 
 const CENARIOS = { bambuzal, tapera, cruzeiro, brejo };
+/* a mata é só do menu: não entra nas opções para escolher */
+const TODOS = { ...CENARIOS, mata };
 const prontos = {},
   assados = {};
 const padrao = {
@@ -41,7 +44,7 @@ function luz(fundo, cima, baixo, f, lua, contra, fogo, pos) {
 function mostrarCenario(id) {
   for (const g of [...Object.values(prontos), ...Object.values(assados)]) g.visible = false;
   cenario.visible = !id;
-  const c = CENARIOS[id];
+  const c = TODOS[id];
   if (!c) {
     forcaFogo = 1;
     return luz(padrao.fundo, padrao.cima, padrao.baixo, padrao.ceu, padrao.lua, padrao.contra, ...padrao.fogo);

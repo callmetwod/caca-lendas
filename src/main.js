@@ -37,6 +37,7 @@ import { trees } from './world/scenery.js';
 import { fogoDoCenario } from './world/cenarios/index.js';
 import { passoCacada, verCacada } from './game/cacada.js';
 import { contar, mostrarMedidas } from './ui/medidor.js';
+import { passoCena } from './game/menu-cena.js';
 import { usarLeves } from './render/leve.js';
 import { luzSimples } from './render/luz.js';
 import { ajustes } from './ui/ajustes.js';
@@ -59,6 +60,7 @@ function step(real) {
   time += dt;
   if (estado.mode === 'confronto') runScript(dt);
   if (estado.mode === 'rastro') passoCacada(dt);
+  if (estado.mode === 'menu') passoCena(dt);
   for (const a of [hunter, saci, ...Object.values(feras)]) {
     if (!a.holder.visible) continue;
     const before = a.t;
@@ -195,8 +197,8 @@ function step(real) {
   if (estado.mode === 'cenarios') goal.set(0, 0.92, 0);
   /* menu: câmera baixa, respirando devagar, com o céu livre para o nome do jogo */
   if (estado.mode === 'menu') {
-    dist = portrait ? 13.5 : 8.6;
-    goal.set(portrait ? 0.15 : -1.6, portrait ? 1.25 : 1.2, -0.6);
+    dist = portrait ? 11.5 : 8.6;
+    goal.set(portrait ? 0 : -1.7, portrait ? 0.7 : 1.2, -0.6);
     estado.yaw = sin(time * 0.17) * 0.07;
     scene.fog.near = dist + 1;
     scene.fog.far = dist + 15;

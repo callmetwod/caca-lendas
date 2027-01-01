@@ -11,6 +11,7 @@ import { emCena, feraAtual, feras } from '../game/feras.js';
 import { abrirCaderno, aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
 import { fecharJanela, mostrarAjustes } from '../game/janelas.js';
 import { cobrirMenu, esconderMenu, mostrarMenu } from './menu.js';
+import { comecarCena } from '../game/menu-cena.js';
 import { medir, medidorLigado, ligarMedidor } from './medidor.js';
 import { CENARIOS, mostrarCenario } from '../world/cenarios/index.js';
 
@@ -192,7 +193,7 @@ function setMode(m) {
   hunter.play('parado');
   saci.play('parado');
   estado.yaw = m === 'confronto' ? 1.5 : m === 'bichos' ? 0.95 : 0.55;
-  mostrarCenario(m === 'cenarios' ? estado.cenario : cena ? 'tapera' : '');
+  mostrarCenario(m === 'cenarios' ? estado.cenario : cena ? 'mata' : '');
   /* no cenário, os três aparecem juntos para comparar tamanho e leitura */
   if (m === 'cenarios') {
     estado.yaw = 0;
@@ -205,13 +206,14 @@ function setMode(m) {
     bicho.holder.position.set(-1.6, 0, 0.2);
     bicho.holder.rotation.set(0, 0.9, 0);
   }
-  /* no menu o caçador espera no terreiro e o Saci espia de trás da casa */
+  /* no menu só o caçador, na beira da trilha */
   if (cena) {
     estado.yaw = 0;
-    hunter.holder.position.set(-0.7, 0, 0.3);
-    hunter.holder.rotation.y = 0.5;
-    saci.holder.position.set(1.35, 0, -2.7);
-    saci.holder.rotation.y = -0.35;
+    hunter.holder.position.set(0, 0, 0);
+    hunter.holder.rotation.y = 0.35;
+    saci.holder.visible = false;
+    saci.holder.position.set(0, -30, 0);
+    comecarCena();
     mostrarMenu({
       cacar: () => setMode('rastro'),
       caderno: () => janelaDoMenu(abrirCaderno),

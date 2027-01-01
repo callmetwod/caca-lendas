@@ -2,6 +2,10 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.21.0
+- Menu numa mata fechada, só com o caçador; o cachorro atravessa a trilha de tempos em tempos.
+- Três estilos de botão para escolher (Tábuas, Riscado, Losangos), com botão temporário de troca.
+
 ## 0.20.0
 - Menu inicial sobre a tapera, com Caçar, Caderno, Ajustes, Ateliê (telas de teste) e Novidades.
 - Mapa da noite em tela cheia: losangos, trilhas tracejadas, acampamento e marcador; toque escolhe, botão segue.
