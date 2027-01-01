@@ -21,9 +21,7 @@ function assar(grupo) {
     const m = o.material,
       tipo = `${m.emissive.getHex()},${m.emissiveIntensity},${m.roughness}`;
     if (!materiais.has(tipo)) {
-      const novo = m.clone();
-      novo.shadowSide = THREE.DoubleSide;
-      materiais.set(tipo, novo);
+      materiais.set(tipo, m.clone());
     }
     const { position, normal, color } = o.geometry.attributes;
     giro.getNormalMatrix(o.matrixWorld);
@@ -39,7 +37,7 @@ function assar(grupo) {
       if (!b) baldes.set(chave, (b = { tipo, sombra, P: [], N: [], C: [] }));
       for (let k = 0; k < 3; k++) {
         b.P.push(tri[k].x, tri[k].y, tri[k].z);
-        b.N.push(Math.round(n.x * 127), Math.round(n.y * 127), Math.round(n.z * 127));
+        b.N.push(Math.round(n.x * 127), Math.round(n.y * 127), Math.round(n.z * 127), 0);
         b.C.push(color.getX(i + k), color.getY(i + k), color.getZ(i + k));
       }
     }
@@ -48,8 +46,9 @@ function assar(grupo) {
   for (const b of baldes.values()) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3));
-    /* a direção da face cabe em um byte por eixo */
-    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b.N), 3, true));
+    /* um byte por eixo e um sobrando: placa de celular sofre com vértice fora de múltiplo de 4 bytes */
+    const direcao = new THREE.InterleavedBuffer(new Int8Array(b.N), 4);
+    g.setAttribute('normal', new THREE.InterleavedBufferAttribute(direcao, 3, 0, true));
     g.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 3));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, materiais.get(b.tipo));

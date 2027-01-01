@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 
 const NEWS = [
+  {
+    version: '0.16.0',
+    items: [
+      'A cor voltou como era antes',
+      'Conserto da otimização, que deixava alguns cenários mais lentos no celular',
+      'O teste do aparelho mede também sem sombra',
+    ],
+  },
   {
     version: '0.15.0',
     items: [

@@ -96,13 +96,8 @@ function ui() {
       resize();
       ui();
     });
-  const nivel = CORES.findIndex((c) => c.v === estado.cor);
-  /* na aba Cenários, cor e desempenho ficam numa linha própria, à vista */
+  /* na aba Cenários o desempenho fica numa linha própria, à vista */
   const linha = estado.mode === 'cenarios' ? 'feras' : 'opts';
-  chip(linha, CORES[nivel].nome, false, () => {
-    setCor(CORES[(nivel + 1) % CORES.length].v);
-    ui();
-  });
   chip(linha, 'Medidor', medidorLigado(), () => {
     ligarMedidor(!medidorLigado());
     ui();
@@ -131,18 +126,6 @@ function ui() {
   chip('opts', 'Novidades', false, () => $('news').showModal());
   const textos = { bichos: feraAtual().desc, cenarios: CENARIOS[estado.cenario].desc };
   $('desc').textContent = textos[estado.mode] || descs[estado.mode];
-}
-const CORES = [
-  { v: 0, nome: 'Sem cor' },
-  { v: 0.25, nome: 'Pouca cor' },
-  { v: 1, nome: 'Colorido' },
-];
-function setCor(v) {
-  estado.cor = v;
-  post.uniforms.cor.value = v;
-  try {
-    localStorage.setItem('cm-cor', v);
-  } catch {}
 }
 function setOutline(v) {
   estado.outline = v;
@@ -216,4 +199,4 @@ canvas.addEventListener('pointercancel', () => (drag = null));
 
 aoSair(() => setMode('cacador'));
 
-export { clearBlood, setCor, setMode, setOutline, tabs, ui };
+export { clearBlood, setMode, setOutline, tabs, ui };

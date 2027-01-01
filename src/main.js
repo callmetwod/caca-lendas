@@ -26,7 +26,7 @@ import { estado } from './core/state.js';
 import { Z, runScript } from './game/confronto.js';
 import { hunter, saci } from './game/actors.js';
 import { apagarOlhos, emCena, feraAtual, feras } from './game/feras.js';
-import { clearBlood, setCor, setMode, setOutline, tabs, ui } from './ui/ui.js';
+import { clearBlood, setMode, setOutline, tabs, ui } from './ui/ui.js';
 import { events } from './fx/events.js';
 import { splat, spray, updateBlood, updateDust, updateGhosts, updateSmoke, updateWhirl } from './fx/particles.js';
 import { cos, sin } from './anim/poses.js';
@@ -274,10 +274,6 @@ try {
 } catch {}
 try {
   setOutline(!!localStorage.getItem('cm-ol'));
-} catch {}
-try {
-  const c = Number(localStorage.getItem('cm-cor') || 0);
-  setCor([0, 0.25, 1].includes(c) ? c : 0);
 } catch {}
 resize();
 setMode(tabs[saved] ? saved : 'cacador');

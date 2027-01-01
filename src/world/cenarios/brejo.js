@@ -143,8 +143,8 @@ function montar(g) {
 const brejo = {
   nome: 'D. Brejo',
   desc: 'água preta, boi aberto afundando e fogo-fátuo andando por cima',
-  ceu: { fundo: 0x08100f, cima: 0x8aa8b0, baixo: 0x2a2010, f: 2.4 },
-  lua: { cor: 0xc0d8e8, f: 3.1 },
+  ceu: { fundo: 0x08100f, cima: 0x8aa8b0, baixo: 0x2a2010, f: 1.9 },
+  lua: { cor: 0xc0d8e8, f: 2.4 },
   contra: { cor: 0xc47a4a, f: 1.4 },
   fogo: { cor: 0x50e8a8, f: 0.8, pos: [2.4, 0.9, -3.4] },
   montar,

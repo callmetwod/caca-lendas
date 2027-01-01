@@ -2,6 +2,11 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.16.0
+- Saiu o filtro sem cor.
+- Cenário assado: direção da face alinhada em 4 bytes e sombra de um lado só.
+- Teste do aparelho também mede sem sombra.
+
 ## 0.15.0
 - Visual sem cor com o vermelho preservado, e botão para alternar.
 - Cenário assado em blocos por ladrilho, sem faces viradas para o chão, sombra só perto e bambu de longe mais grosso.
