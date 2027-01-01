@@ -88,8 +88,8 @@ button[aria-pressed='true'] {
   flex: none;
 }
 #tabs button {
-  flex: 1;
-  min-width: 0;
+  /* com letra grande no celular o nome não cabe: a linha quebra em duas em vez de cortar */
+  flex: 1 0 auto;
   padding: 0 4px;
   max-width: 140px;
 }

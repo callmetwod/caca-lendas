@@ -17,6 +17,7 @@ const estado = {
   scriptT: 0,
   pixelH: 420,
   otimizado: true,
+  luzSimples: false,
   runA: 0,
   dbg: 0,
 };

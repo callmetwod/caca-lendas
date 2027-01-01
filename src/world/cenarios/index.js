@@ -62,5 +62,7 @@ function mostrarCenario(id) {
   luz(fundo, cima, baixo, f, [c.lua.cor, c.lua.f], [c.contra.cor, c.contra.f], c.fogo.cor, new THREE.Vector3(...c.fogo.pos));
 }
 const fogoDoCenario = () => forcaFogo;
+/* some com a cena parada sem mexer na luz: serve para medir o peso dela */
+const esconderCenario = () => [...Object.values(prontos), ...Object.values(assados)].forEach((g) => (g.visible = false));
 
-export { CENARIOS, fogoDoCenario, mostrarCenario };
+export { CENARIOS, esconderCenario, fogoDoCenario, mostrarCenario };

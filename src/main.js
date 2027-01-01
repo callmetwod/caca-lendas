@@ -223,6 +223,15 @@ function render() {
   contar();
   renderer.setRenderTarget(rtMain);
   renderer.render(scene, camera);
+  /* a máscara só serve para o contorno e para o clarão do golpe: sem eles, não desenha */
+  if (post.uniforms.ol.value > 0.5 || post.uniforms.hitS.value > 0) mascara();
+  post.uniforms.tex.value = rtMain.texture;
+  post.uniforms.depth.value = rtMain.depthTexture;
+  post.uniforms.mask.value = rtMask.texture;
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
+}
+function mascara() {
   const bg = scene.background;
   scene.background = null;
   scene.overrideMaterial = maskMat;
@@ -241,11 +250,6 @@ function render() {
   scene.overrideMaterial = null;
   camera.layers.set(0);
   renderer.shadowMap.autoUpdate = true;
-  post.uniforms.tex.value = rtMain.texture;
-  post.uniforms.depth.value = rtMain.depthTexture;
-  post.uniforms.mask.value = rtMask.texture;
-  renderer.setRenderTarget(null);
-  renderer.render(postScene, postCam);
 }
 function loop(now) {
   const real = Math.min(0.05, (now - last) / 1000);
@@ -264,8 +268,8 @@ function loop(now) {
   mostrarMedidas(now);
   requestAnimationFrame(loop);
 }
-estado.desenhar = () => {
-  step(0);
+estado.desenhar = (parado) => {
+  if (!parado) step(0);
   render();
 };
 let saved = 'cacador';

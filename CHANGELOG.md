@@ -2,6 +2,12 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.17.0
+- Teste do aparelho por parte (sombra, contorno, luz, resolução, bonecos, cenário, lógica).
+- Botão de luz simples (Lambert) na aba Cenários.
+- Máscara do contorno só é desenhada quando usada.
+- Abas quebram em duas linhas quando o nome não cabe.
+
 ## 0.16.0
 - Saiu o filtro sem cor.
 - Cenário assado: direção da face alinhada em 4 bytes e sombra de um lado só.
