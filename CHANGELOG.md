@@ -2,6 +2,9 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.24.0
+- Menu escolhido: Relíquias. O dourado virou vermelho-sangue no menu e nas janelas.
+
 ## 0.23.0
 - Menu em duas arrumações (Lista e Relíquias), inspirado em interfaces góticas: filete de prata próprio, facho dourado e objetos em voxel.
 - Janelas (ajustes, caderno e as da caçada) com o mesmo visual.

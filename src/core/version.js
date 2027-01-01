@@ -1,7 +1,11 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.23.0';
+const VERSION = '0.24.0';
 
 const NEWS = [
+  {
+    version: '0.24.0',
+    items: ['Menu com os quadros de objetos e o destaque em vermelho-sangue'],
+  },
   {
     version: '0.23.0',
     items: ['Menu e janelas novos: filete de prata, facho dourado e quadros com objetos', 'Duas arrumações de menu para comparar'],

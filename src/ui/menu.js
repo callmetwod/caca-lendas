@@ -30,31 +30,6 @@ const caderno = botao('', 'Caderno', 'caderno', linha),
   novidades = botao('mn-novidades', 'Novidades', 'carta', linha);
 el('p', 'mn-rodape', `Pé Virado Jogos · ${VERSION}`, menu);
 
-/* duas arrumações para o David escolher: as setas do alto trocam (some depois da escolha) */
-const ESTILOS = ['Lista', 'Relíquias'];
-const troca = el('div', 'mn-troca', '', menu);
-const volta = botao('', '‹', '', troca),
-  nome = el('span', '', '', troca),
-  vai = botao('', '›', '', troca);
-volta.setAttribute('aria-label', 'Estilo anterior');
-vai.setAttribute('aria-label', 'Próximo estilo');
-let atual = 1;
-function vestir(n) {
-  atual = ((n - 1 + ESTILOS.length) % ESTILOS.length) + 1;
-  menu.dataset.estilo = atual;
-  nome.textContent = `${atual}. ${ESTILOS[atual - 1]}`;
-  try {
-    localStorage.setItem('cl-menu2', atual);
-  } catch {}
-}
-volta.onclick = () => vestir(atual - 1);
-vai.onclick = () => vestir(atual + 1);
-let salvo = 1;
-try {
-  salvo = Number(localStorage.getItem('cl-menu2')) || 1;
-} catch {}
-vestir(salvo);
-
 function mostrarMenu(acoes) {
   cacar.onclick = acoes.cacar;
   caderno.onclick = acoes.caderno;
