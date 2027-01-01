@@ -17,9 +17,7 @@ Os modelos desses pacotes não são usados. `scripts/animacoes.js` converte os m
 
 Licença SIL Open Font License 1.1 (texto em `assets/fontes/OFL-1.1.txt`), via [Fontsource](https://fontsource.org):
 
-- [Almendra](https://fontsource.org/fonts/almendra), de Ana Sanfelippo: visual Lampião.
-- [Alfa Slab One](https://fontsource.org/fonts/alfa-slab-one), de JM Solé: visual Cordel.
-- [IM Fell English SC](https://fontsource.org/fonts/im-fell-english-sc), de Igino Marini: visual Prata.
+- [IM Fell English SC](https://fontsource.org/fonts/im-fell-english-sc), de Igino Marini: tela de jogo.
 
 # Componentes de terceiros
 

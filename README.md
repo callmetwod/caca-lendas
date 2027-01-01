@@ -42,7 +42,7 @@ src/
   models/  caçador, Saci e bichos, montados com peças primitivas e juntas
   anim/    poses, IK das pernas e o ator que dá vida aos modelos
   fx/      sangue, poeira, redemoinho e riscos dos golpes
-  render/  passada pixelada e contorno opcional
+  render/  passada pixelada, contorno opcional e voxelizador
   ui/      botões, ícones, ajustes e giro da câmera
   rules/   regras puras (mapa da noite, caderno, ajustes)
   game/    atores, roteiro do confronto, caçada e telas dela

@@ -7,9 +7,9 @@ import { limparArena, mascate, montarArena, passoArena, pegadas } from '../world
 import { hunter, saci } from './actors.js';
 import * as tela from './hud.js';
 import * as janelas from './janelas.js';
+import { NOMES_MODELO } from './janelas.js';
 import { V } from '../core/toolkit.js';
 import { estado } from '../core/state.js';
-import { luzDaMata } from '../world/luz.js';
 import { P, S, apagarCaderno, avisar, caderno, dist, sabe, salvar, tem, tocar, trocarPartida } from './partida.js';
 import { dir, parar } from './toque.js';
 import { esquivar, passoCacador, pesado } from './cacador.js';
@@ -49,16 +49,11 @@ function novaNoite() {
   mostrarInicio();
 }
 function mostrarInicio() {
-  /* enquanto o David escolhe, o visual e a luz trocam aqui mesmo */
-  const q = tela.el('div', 'h-ajustes');
-  for (const [k, nome, nomes] of [
-    ['visual', 'Visual', { lampiao: 'Lampião', cordel: 'Cordel', prata: 'Prata' }],
-    ['luz', 'Luz', { atual: 'Breu', luar: 'Luar', fogueira: 'Fogueira' }],
-  ]) {
-    const l = tela.el('div', 'linha', '', q);
-    tela.el('span', '', nome, l);
-    janelas.seletor(k, nomes, l);
-  }
+  /* versão em cubos para comparar: troca na hora */
+  const q = tela.el('div', 'h-ajustes'),
+    l = tela.el('div', 'linha', '', q);
+  tela.el('span', '', 'Modelo', l);
+  janelas.seletor('modelo', NOMES_MODELO, l);
   janelas.janela(
     'Caçada ao Saci',
     `Arraste o dedo para andar; a arma ataca sozinha. Um peteleco na tela esquiva. Hoje você sai com o ${ARMAS[S.arma].nome.toLowerCase()}.`,
@@ -328,14 +323,12 @@ function entrarCacada() {
   tela.hud.hidden = false;
   document.body.classList.add('cacando');
   prepararFeras();
-  luzDaMata(true);
   novaNoite();
 }
 function sairCacada() {
   if (tela.hud.hidden) return;
   tela.hud.hidden = true;
   estado.paused = false;
-  luzDaMata(false);
   document.body.classList.remove('cacando');
   hunter.legs = null;
   hunter.ritmo = 1;

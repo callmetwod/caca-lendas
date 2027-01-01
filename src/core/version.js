@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.10.0';
+const VERSION = '0.11.0';
 
 const NEWS = [
+  {
+    version: '0.11.0',
+    items: [
+      'Modelos em cubos para comparar: Liso, 16, 32 e 64. Troque no começo da caçada ou nos Ajustes.',
+      'Na vitrine, o botão Perto aproxima para ver os cubos.',
+      'Visual oficial escolhido: luz Breu e tela gótica (Prata). Os outros saíram.',
+    ],
+  },
   {
     version: '0.10.0',
     items: [

@@ -1,6 +1,4 @@
 Fontes do jogo e seus autores:
-Copyright (c) 2011-2012, Ana Sanfelippo (anasanfe@gmail.com), with Reserved Font Name 'Almendra'
-Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
 Copyright (c) 2010, Igino Marini (mail@iginomarini.com)
 
 

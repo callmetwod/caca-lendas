@@ -4,6 +4,9 @@ import { add, ball, box, cone, jitter, joint, limb, mat, rnd } from '../core/too
 import { scene } from '../core/scene.js';
 
 /* ---------- cenário ---------- */
+const cenario = new THREE.Group();
+cenario.userData.voxel = 'cenario';
+scene.add(cenario);
 function ground() {
   const g = new THREE.PlaneGeometry(40, 40, 110, 110);
   g.rotateX(-Math.PI / 2);
@@ -22,13 +25,14 @@ function ground() {
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
   m.receiveShadow = true;
-  scene.add(m);
+  m.userData.chao = true;
+  cenario.add(m);
 }
 const trees = [];
 function deadTree(x, z, h) {
   const t = new THREE.Group();
   t.position.set(x, 0, z);
-  scene.add(t);
+  cenario.add(t);
   trees.push(t);
   const wood = 0x1c1714;
   (function branch(p, len, r, depth) {
@@ -74,7 +78,7 @@ function scenery() {
       r = rnd(2.4, 11),
       h = rnd(0.08, 0.34);
     add(
-      scene,
+      cenario,
       cone(0.025, h, 3),
       rnd() < 0.5 ? 0x4a4228 : 0x343826,
       Math.cos(a) * r,
@@ -88,14 +92,14 @@ function scenery() {
   for (let i = 0; i < 46; i++) {
     const a = rnd(0, 6.28),
       r = rnd(2.6, 9);
-    add(scene, ball(rnd(0.05, 0.2), 0, 0.04), 0x35373a, Math.cos(a) * r, 0.04, Math.sin(a) * r, rnd(0, 3), rnd(0, 3));
+    add(cenario, ball(rnd(0.05, 0.2), 0, 0.04), 0x35373a, Math.cos(a) * r, 0.04, Math.sin(a) * r, rnd(0, 3), rnd(0, 3));
   }
   [
     [-3.1, -2.2, 0.15],
     [2.7, -3, -0.2],
     [3.6, -2.2, 0.05],
   ].forEach(([x, z, t]) => {
-    const c = joint(scene, x, 0, z);
+    const c = joint(cenario, x, 0, z);
     c.rotation.z = t;
     add(c, box(0.11, 1.05, 0.09, 0.012), 0x3a2a1c, 0, 0.5);
     add(c, box(0.55, 0.1, 0.09, 0.012), 0x3a2a1c, 0, 0.78);
@@ -103,7 +107,7 @@ function scenery() {
   for (let i = 0; i < 14; i++) {
     const x = rnd(-3.6, 3.6),
       z = rnd(-3.6, -2.1);
-    add(scene, limb(0.025, 0.025, rnd(0.2, 0.4), 0.006, 5), 0xb9ad93, x, 0.04, z, 1.57, 0, rnd(0, 6));
+    add(cenario, limb(0.025, 0.025, rnd(0.2, 0.4), 0.006, 5), 0xb9ad93, x, 0.04, z, 1.57, 0, rnd(0, 6));
   }
   [
     [-2.6, -2.6],
@@ -113,7 +117,7 @@ function scenery() {
   /* fogueira morrendo */
   for (let i = 0; i < 7; i++)
     add(
-      scene,
+      cenario,
       limb(0.05, 0.04, 0.5, 0.01, 5),
       0x140d09,
       -2.1 + Math.cos(i * 0.9) * 0.12,
@@ -125,7 +129,7 @@ function scenery() {
     );
   for (let i = 0; i < 9; i++)
     add(
-      scene,
+      cenario,
       ball(0.06, 0, 0.02),
       mat(0xff6a1a, { emissive: 0xff4a08, emissiveIntensity: 2 }),
       -2.1 + rnd(-0.18, 0.18),

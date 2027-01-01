@@ -2,6 +2,19 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.11.0] - 2027-01-01
+
+### Adicionado
+- Versão em voxel gerada por código, em três resoluções (16, 32 e 64 cubos de altura no caçador), trocável com o jogo rodando. Cada cubo segue um osso só, então as animações e o desmembramento continuam os mesmos.
+- Cenário e chão em cubos, mais grossos que os personagens para pesar menos.
+- Botão Perto na vitrine.
+
+### Mudado
+- Luz Breu e tela gótica (Prata) como visual oficial.
+
+### Removido
+- Visuais Lampião e Cordel, luzes Luar e Fogueira e as fontes que só eles usavam.
+
 ## [0.10.0] - 2027-01-01
 
 ### Adicionado

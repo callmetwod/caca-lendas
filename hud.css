@@ -1,24 +1,14 @@
-/* HUD e janelas da caçada. Três visuais (data-visual) sobre a mesma estrutura. */
-@font-face {
-  font-family: 'Almendra';
-  src: url('assets/fontes/almendra-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-}
-@font-face {
-  font-family: 'Alfa Slab One';
-  src: url('assets/fontes/alfa-slab-one-latin-400-normal.woff2') format('woff2');
-}
+/* HUD e janelas da caçada: couro escuro, filete de prata e sangue. */
 @font-face {
   font-family: 'IM Fell English SC';
   src: url('assets/fontes/im-fell-english-sc-latin-400-normal.woff2') format('woff2');
 }
 
-/* ---------- cores e materiais de cada visual ---------- */
+/* ---------- cores e letras ---------- */
 #hunt {
   --topo: calc(env(safe-area-inset-top) + 8px);
   --base: calc(env(safe-area-inset-bottom) + 16px);
   --lado: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
-  --r: 10px;
   --sangue: #b5281c;
   --g: 84px;
   position: fixed;
@@ -29,35 +19,6 @@
   -webkit-touch-callout: none;
   color: var(--texto);
   font-size: 15px;
-}
-#hunt[data-visual='lampiao'] {
-  --texto: #f1dfbf;
-  --fraco: #b59f80;
-  --titulo: 700 21px/1.1 'Almendra', Georgia, serif;
-  --nome: 700 14px/1 'Almendra', Georgia, serif;
-  --fundo: #1c1512;
-  --fundo2: #2b201a;
-  --filete: #6b5340;
-  --forte: #ffab45;
-  --principal: #d9842a;
-  --principal-texto: #1d0f05;
-  --sombra: #0a0605;
-}
-#hunt[data-visual='cordel'] {
-  --texto: #1b1411;
-  --fraco: #64523f;
-  --titulo: 400 20px/1.1 'Alfa Slab One', Georgia, serif;
-  --nome: 400 11px/1 'Alfa Slab One', Georgia, serif;
-  --fundo: #ead9b0;
-  --fundo2: #dcc793;
-  --filete: #1b1411;
-  --forte: #b5281c;
-  --principal: #b5281c;
-  --principal-texto: #fbeed0;
-  --sombra: #1b1411;
-  --r: 4px;
-}
-#hunt[data-visual='prata'] {
   --texto: #dcdde2;
   --fraco: #9496a2;
   --titulo: 400 23px/1.1 'IM Fell English SC', Georgia, serif;
@@ -128,10 +89,6 @@
   50% {
     transform: translate(4px, -1px);
   }
-}
-.h-lampada,
-.h-coracoes {
-  display: none;
 }
 .h-vida {
   position: relative;
@@ -762,178 +719,12 @@
   background: #f4f0dc;
 }
 
-/* ================= LAMPIÃO: ferro e brasa; a vida é a chama ================= */
-[data-visual='lampiao'] .h-lampada {
-  display: block;
-  width: 65px;
-  height: 90px;
-  margin: -4px 0 0 -4px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 14px #ff8a1e66);
-}
-[data-visual='lampiao'] .h-eu .h-vida {
-  height: 8px;
-  width: min(32vw, 150px);
-  background: #120c0a;
-  border: 2px solid #4a3c32;
-}
-[data-visual='lampiao'] .cheia {
-  background: #ff9a2e;
-}
-[data-visual='lampiao'] .rastro {
-  background: #a8321c;
-}
-[data-visual='lampiao'].mal .h-eu .cheia {
-  background: #e0401c;
-}
-[data-visual='lampiao'] .h-topo,
-[data-visual='lampiao'] .h-chefe {
-  text-shadow: 0 2px 0 #000;
-}
-[data-visual='lampiao'] .h-chefe .h-vida {
-  background: #120c0a;
-  border: 2px solid #6b5340;
-}
-[data-visual='lampiao'] .h-chefe .cheia {
-  background: #c22a18;
-}
-[data-visual='lampiao'] .h-chefe .rastro {
-  background: #ffcf8a;
-}
-#hunt[data-visual='lampiao'] .h-acao {
-  background: #1c1512e6;
-  border: 3px solid #6b5340;
-  box-shadow:
-    0 5px 0 #0a0605,
-    inset 0 0 0 2px #0a0605;
-  color: #ffd9a0;
-}
-/* recarga: a brasa sobe de baixo para cima */
-[data-visual='lampiao'] .carga {
-  background: linear-gradient(0deg, #c2531a, #7a2c0c);
-  transform-origin: bottom;
-  transform: scaleY(calc(1 - var(--k, 0)));
-  opacity: 0.85;
-}
-#hunt[data-visual='lampiao'] .h-acao:not(.gasto) {
-  border-color: #c98a4a;
-}
-#hunt[data-visual='lampiao'] .h-acao.contexto {
-  border-color: #ffe08a;
-  box-shadow:
-    0 5px 0 #0a0605,
-    0 0 20px #ffab4599;
-}
-#hunt[data-visual='lampiao'] .h-acao.apertado {
-  transform: translateY(5px);
-  box-shadow: 0 0 0 #0a0605;
-}
-
-/* ================= CORDEL: papel, tinta preta e vermelho ================= */
-[data-visual='cordel'] .h-eu {
-  padding: 8px 12px 8px 9px;
-  background: var(--fundo);
-  border: 3px solid var(--filete);
-  border-radius: 3px;
-  box-shadow: 4px 4px 0 #0009;
-  rotate: -0.6deg;
-}
-[data-visual='cordel'] .h-eu .h-vida {
-  display: none;
-}
-[data-visual='cordel'] .h-coracoes {
-  display: flex;
-  gap: 4px;
-}
-.h-coracoes .c {
-  position: relative;
-  width: 24px;
-  height: 24px;
-}
-#hunt .h-coracoes .ico {
-  position: absolute;
-  inset: 0;
-  width: 24px;
-  height: 24px;
-}
-.h-coracoes .fundo {
-  background: #1b141140;
-}
-.h-coracoes .cheio {
-  background: var(--sangue);
-  clip-path: inset(0 calc(100% - var(--f, 1) * 100%) 0 0);
-  transition: clip-path 0.2s;
-}
-[data-visual='cordel'] .h-chefe {
-  padding: 6px 10px;
-  background: var(--texto);
-  color: var(--fundo);
-  box-shadow: 4px 4px 0 #0009;
-  border-radius: 3px;
-}
-[data-visual='cordel'] .h-chefe .h-vida {
-  border: 2px solid var(--fundo);
-  background: #000;
-}
-[data-visual='cordel'] .h-chefe .cheia {
-  background: repeating-linear-gradient(115deg, #d23a26 0 9px, #b5281c 9px 12px);
-}
-[data-visual='cordel'] .h-pausa,
-#hunt[data-visual='cordel'] .h-pausa {
-  border-width: 3px;
-  box-shadow: 4px 4px 0 #0009;
-}
-#hunt[data-visual='cordel'] .h-acao {
-  background: var(--fundo);
-  border: 3px solid #1b1411;
-  border-radius: 4px;
-  box-shadow: 4px 5px 0 #000b;
-  color: #1b1411;
-}
-#hunt[data-visual='cordel'] .h-acao::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border: 1px solid #1b141199;
-  pointer-events: none;
-}
-/* recarga: a tinta preta escorre e some */
-[data-visual='cordel'] .carga {
-  background: #1b1411;
-  transform-origin: top;
-  transform: scaleY(var(--k, 0));
-  opacity: 0.45;
-}
-#hunt[data-visual='cordel'] .h-acao.contexto {
-  background: #b5281c;
-  color: #fbeed0;
-}
-#hunt[data-visual='cordel'] .h-acao.apertado {
-  transform: translate(4px, 5px);
-  box-shadow: 0 0 0 #000;
-}
-[data-visual='cordel'] .h-painel {
-  border-width: 3px;
-  box-shadow:
-    5px 6px 0 #000b,
-    inset 0 0 0 4px var(--fundo),
-    inset 0 0 0 5px #1b141199;
-}
-[data-visual='cordel'] .h-manche {
-  border-color: #ead9b099;
-  border-radius: 8px;
-}
-[data-visual='cordel'] .h-manche i {
-  border-radius: 4px;
-  background: #ead9b0bb;
-}
-
-/* ================= PRATA: couro escuro, filete fino, sangue ================= */
-[data-visual='prata'] .h-topo {
+/* ================= couro, prata e sangue ================= */
+#hunt .h-topo {
   text-shadow: 0 1px 3px #000;
 }
-[data-visual='prata'] .h-eu .h-vida,
-[data-visual='prata'] .h-chefe .h-vida {
+#hunt .h-eu .h-vida,
+#hunt .h-chefe .h-vida {
   overflow: visible;
   height: 9px;
   margin: 6px 0 0 8px;
@@ -943,12 +734,12 @@
     0 0 0 2px #0a0a0e,
     0 0 0 3px #5b5d69;
 }
-[data-visual='prata'] .h-chefe .h-vida {
+#hunt .h-chefe .h-vida {
   margin: 0 8px 0 0;
 }
 /* ponteiras de prata nas duas pontas da barra */
-[data-visual='prata'] .h-vida::before,
-[data-visual='prata'] .h-vida::after {
+#hunt .h-vida::before,
+#hunt .h-vida::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -960,26 +751,26 @@
   background: #c3c6d2;
   border: 1px solid #0a0a0e;
 }
-[data-visual='prata'] .h-vida::before {
+#hunt .h-vida::before {
   left: -8px;
 }
-[data-visual='prata'] .h-vida::after {
+#hunt .h-vida::after {
   right: -8px;
 }
-[data-visual='prata'] .cheia {
+#hunt .cheia {
   background: linear-gradient(#c93a34, #6d0f12);
 }
-[data-visual='prata'] .rastro {
+#hunt .rastro {
   background: #d8c7a4;
 }
-[data-visual='prata'] .h-linha2 {
+#hunt .h-linha2 {
   margin: 11px 0 0 4px;
 }
-#hunt[data-visual='prata'] .h-pausa {
+#hunt .h-pausa {
   background: #121218cc;
   border-width: 1px;
 }
-#hunt[data-visual='prata'] .h-acao {
+#hunt .h-acao {
   --p: #aeb1bf;
   color: #e6e8ef;
   border: 1px solid #3d3e48;
@@ -998,23 +789,23 @@
   box-shadow: 0 4px 0 #040406;
 }
 /* recarga: sombra que gira como ponteiro de relógio */
-[data-visual='prata'] .carga {
+#hunt .carga {
   background: conic-gradient(#000c calc(var(--k, 0) * 360deg), #0000 0);
 }
-#hunt[data-visual='prata'] .h-acao.gasto {
+#hunt .h-acao.gasto {
   --p: #55576255;
 }
-#hunt[data-visual='prata'] .h-acao.contexto {
+#hunt .h-acao.contexto {
   --p: #ffdf9a;
   box-shadow:
     0 4px 0 #040406,
     0 0 18px #c93a34aa;
 }
-#hunt[data-visual='prata'] .h-acao.apertado {
+#hunt .h-acao.apertado {
   transform: translateY(4px);
   box-shadow: 0 0 0 #040406;
 }
-#hunt[data-visual='prata'] .h-painel {
+#hunt .h-painel {
   border-width: 1px;
   background: linear-gradient(170deg, #1b1b23, #0e0e13);
   box-shadow:
@@ -1022,20 +813,11 @@
     inset 0 0 0 4px #121218,
     inset 0 0 0 5px #5b5d69;
 }
-#hunt[data-visual='prata'] .h-painel button {
+#hunt .h-painel button {
   border-width: 1px;
 }
 
 /* ---------- celular deitado ---------- */
-@media (orientation: portrait) {
-  [data-visual='lampiao'] .h-chefe {
-    top: calc(var(--topo) + 92px);
-  }
-  [data-visual='lampiao'] .h-aviso,
-  [data-visual='lampiao'] .h-chefe + .h-aviso {
-    top: calc(var(--topo) + 130px);
-  }
-}
 @media (orientation: landscape) and (max-height: 520px) {
   .h-chefe {
     top: var(--topo);

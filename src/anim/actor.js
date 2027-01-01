@@ -51,6 +51,7 @@ function juntar(p, r) {
 const LAG = { torso: 0.04, head: 0.11, shL: 0.08, shR: 0.09, elL: 0.14, elR: 0.15, handL: 0.18, hipL: 0.02 };
 function actor(model, anims, size = 1) {
   const holder = new THREE.Group();
+  holder.userData.voxel = 'ator';
   scene.add(holder);
   holder.add(model.root);
   holder.scale.setScalar(size);

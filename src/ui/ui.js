@@ -1,5 +1,7 @@
 // Botões, modos e controle de giro.
 import { estado } from '../core/state.js';
+import { OPCOES } from '../rules/ajustes.js';
+import { ajustes, mudar } from './ajustes.js';
 import { hunter, saci } from '../game/actors.js';
 import { post, resize } from '../render/pixel.js';
 import { drops, splats } from '../fx/particles.js';
@@ -73,6 +75,15 @@ function ui() {
         ui();
       });
   }
+  chip('opts', `Modelo: ${ajustes.modelo === 'liso' ? 'liso' : `${ajustes.modelo} cubos`}`, ajustes.modelo !== 'liso', () => {
+    const v = OPCOES.modelo;
+    mudar('modelo', v[(v.indexOf(ajustes.modelo) + 1) % v.length]);
+    ui();
+  });
+  chip('opts', 'Perto', estado.perto, () => {
+    estado.perto = !estado.perto;
+    ui();
+  });
   chip('opts', 'Câmera lenta', estado.slow, () => {
     estado.slow = !estado.slow;
     ui();

@@ -35,7 +35,7 @@ import { camera, fire, key, moon, scene } from './core/scene.js';
 import { hSmear, sSmear } from './fx/trails.js';
 import { trees } from './world/scenery.js';
 import { passoCacada, verCacada } from './game/cacada.js';
-import { animarHud } from './game/hud.js';
+import { vestir } from './render/voxel.js';
 import { ajustes } from './ui/ajustes.js';
 import { maskMat, maskMat2, post, postCam, postScene, resize, rtMain, rtMask } from './render/pixel.js';
 import { renderer } from './core/renderer.js';
@@ -46,6 +46,7 @@ let last = performance.now(),
   time = 0,
   camT = V(0, 0.9, 0),
   slowFrames = 0;
+const perto = () => estado.perto && estado.mode !== 'rastro' && estado.mode !== 'confronto';
 function step(real) {
   let dt = real * (estado.slow ? 0.3 : 1);
   if (estado.hitstop > 0) {
@@ -189,7 +190,9 @@ function step(real) {
         );
   camT.lerp(goal, Math.min(1, real * (['bichos', 'cacador', 'saci'].includes(estado.mode) ? 12 : 5)));
   if (estado.dbg) dist = estado.dbg;
-  const alto = estado.gameCam || estado.mode === 'rastro';
+  /* para comparar os cubos de perto, nas telas de modelo */
+  else if (perto()) dist = portrait ? 7.4 : 5.4;
+  const alto = (estado.gameCam && !perto()) || estado.mode === 'rastro';
   const pitch = estado.dbg ? 0.1 : alto ? 0.82 : 0.34;
   camera.position.set(
     camT.x + sin(estado.yaw) * cos(pitch) * dist,
@@ -201,7 +204,6 @@ function step(real) {
       dz = t.position.z - camT.z;
     t.visible = !(dx * sin(estado.yaw) + dz * cos(estado.yaw) > 0.5 && Math.abs(dx * cos(estado.yaw) - dz * sin(estado.yaw)) < 2.6);
   }
-  animarHud(performance.now() / 1000);
   if (!ajustes.tremor) estado.shake = 0;
   estado.shake = Math.max(0, estado.shake - real * 0.9);
   estado.flash = Math.max(0, estado.flash - real * 3);
@@ -215,6 +217,7 @@ function step(real) {
   post.uniforms.flash.value = estado.flash;
 }
 function render() {
+  vestir();
   renderer.setRenderTarget(rtMain);
   renderer.render(scene, camera);
   const bg = scene.background;

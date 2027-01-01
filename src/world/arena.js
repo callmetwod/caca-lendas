@@ -12,7 +12,10 @@ let grupo = null,
 function limparArena() {
   if (grupo) {
     scene.remove(grupo);
-    grupo.traverse((o) => o.geometry?.dispose());
+    grupo.traverse((o) => {
+      o.geometry?.dispose();
+      o.userData.liso?.dispose();
+    });
   }
   grupo = null;
   barreiras = [];
@@ -107,6 +110,7 @@ function armaNoToco(arma, x, z) {
 function montarArena(tipo, portas = [], aberta = true) {
   limparArena();
   grupo = new THREE.Group();
+  grupo.userData.voxel = 'cenario';
   scene.add(grupo);
   cercar(grupo, tipo === 'mata' ? 0x1f3022 : tipo === 'chefe' ? 0x2a1a18 : 0x242a20, portas);
   for (const l of portas) porta(l, aberta);

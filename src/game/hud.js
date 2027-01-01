@@ -1,8 +1,6 @@
 // O que fica por cima do jogo durante a Caçada: vida, noite, patacas, chefe, botões, minimapa e avisos da borda.
-import { coracoes } from '../rules/ajustes.js';
-import { ajustes, aoMudar, vibrar } from '../ui/ajustes.js';
+import { aoMudar, vibrar } from '../ui/ajustes.js';
 import { elIcone, trocarIcone } from '../ui/icones.js';
-import { desenharLampiao } from '../ui/lampiao.js';
 
 const el = (tag, cls, texto, pai) => {
   const e = document.createElement(tag);
@@ -23,20 +21,10 @@ manche.hidden = true;
 /* ---------- canto de cima: quem eu sou ---------- */
 const topo = el('div', 'h-topo', '', hud),
   eu = el('div', 'h-eu', '', topo);
-const lampada = el('canvas', 'h-lampada', '', eu);
-lampada.width = 26;
-lampada.height = 36;
 const dados = el('div', 'h-dados', '', eu);
 const barra = el('div', 'h-vida', '', dados),
   rastro = el('i', 'rastro', '', barra),
   cheia = el('i', 'cheia', '', barra);
-const fila = el('div', 'h-coracoes', '', dados),
-  cor = [0, 1, 2, 3, 4].map(() => {
-    const c = el('span', 'c', '', fila);
-    elIcone('coracao', c).classList.add('fundo');
-    elIcone('coracao', c).classList.add('cheio');
-    return c;
-  });
 const linha = el('div', 'h-linha2', '', dados);
 const noite = el('div', 'h-noite', '', linha);
 elIcone('lua', noite);
@@ -68,7 +56,6 @@ function mostrarVida(hp) {
   }
   hpVisto = hp;
   cheia.style.width = rastro.style.width = `${hp}%`;
-  coracoes(hp).forEach((f, i) => cor[i].style.setProperty('--f', f));
   hud.classList.toggle('mal', hp <= 30);
   eu.setAttribute('aria-label', `Vida ${hp} de 100`);
 }
@@ -87,14 +74,6 @@ function mostrarChefe(b) {
   chefe.hidden = !b;
   if (b) cheiaC.style.width = rastroC.style.width = `${(100 * b.hp) / b.max}%`;
 }
-/* a chama do lampião vive mesmo com o jogo parado no menu */
-let quadro = 0;
-function animarHud(t) {
-  if (hud.hidden || ajustes.visual !== 'lampiao' || t - quadro < 0.09) return;
-  quadro = t;
-  desenharLampiao(lampada, hpVisto / 100, t);
-}
-
 /* ---------- botões de ação ---------- */
 const acoes = el('div', 'h-acoes', '', hud);
 /* o dedo cobre o botão: o retorno vem de afundar, da borda que acende e da vibração */
@@ -196,7 +175,6 @@ function alertar(pontos) {
 }
 
 aoMudar((a) => {
-  hud.dataset.visual = a.visual;
   hud.dataset.mao = a.mao;
   hud.dataset.tamanho = a.tamanho;
   hud.dataset.esquiva = a.esquiva;
@@ -205,7 +183,6 @@ aoMudar((a) => {
 export {
   acoes,
   alertar,
-  animarHud,
   aviso,
   botao,
   el,

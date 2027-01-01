@@ -1,6 +1,5 @@
-// Teste da tela de jogo: nada cortado, pequeno ou encavalado em cada formato e visual, e os controles com toque de verdade.
+// Teste da tela de jogo: nada cortado, pequeno ou encavalado em cada formato, e os controles com toque de verdade.
 import { abrir, encerrar, errors, jogo } from './navegador.js';
-import { OPCOES } from '../../src/rules/ajustes.js';
 
 const FORMATOS = [
   [360, 640],
@@ -35,27 +34,16 @@ function conferir(seletores) {
     }
   return ruins;
 }
-const TELA = [
-  '.h-eu .h-vida',
-  '.h-coracoes',
-  '.h-lampada',
-  '.h-noite',
-  '.h-bolsa',
-  '.h-mini',
-  '.h-pausa',
-  '.h-chefe',
-  '.h-aviso',
-  '.h-acoes button',
-];
+const TELA = ['.h-eu .h-vida', '.h-noite', '.h-bolsa', '.h-mini', '.h-pausa', '.h-chefe', '.h-aviso', '.h-acoes button'];
 
 try {
   for (const [width, height] of FORMATOS)
-    for (const visual of OPCOES.visual) {
+    for (const modelo of ['liso', '32']) {
       const page = await abrir({ viewport: { width, height }, hasTouch: true });
-      await page.addInitScript((v) => localStorage.setItem('cl-ajustes', JSON.stringify({ visual: v, tamanho: 'g' })), visual);
+      await page.addInitScript((v) => localStorage.setItem('cl-ajustes', JSON.stringify({ modelo: v, tamanho: 'g' })), modelo);
       await jogo(page);
       const ver = async (onde, seletores) =>
-        errors.push(...(await page.evaluate(conferir, seletores)).map((r) => `${width}x${height} ${visual}, ${onde}: ${r}`));
+        errors.push(...(await page.evaluate(conferir, seletores)).map((r) => `${width}x${height} ${modelo}, ${onde}: ${r}`));
       const tocar = (texto) => page.locator('#hunt button', { hasText: texto }).first().tap();
       const andar = (s) => page.evaluate((t) => window.__cm.run(t), s);
       await page.evaluate(() => window.__cm.setMode('rastro'));
