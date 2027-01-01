@@ -10,11 +10,11 @@ try {
   execFileSync(process.execPath, [join(root, 'scripts/build.js')]);
   await jogo(page, `${url}/dist/caca-lendas.html`);
   const height = await page
-    .locator('#tabs button')
+    .locator('.h-menu button')
     .first()
     .evaluate((b) => b.getBoundingClientRect().height);
   if (height < 48) errors.push(`botão com ${height}px de altura (mínimo 48)`);
-  await page.locator('#opts button', { hasText: 'Novidades' }).click();
+  await page.locator('.mn-novidades').click();
   await page.locator('#news button', { hasText: 'Fechar' }).click();
   await jogo(page);
   for (const mode of ['cacador', 'saci', 'bichos']) {
@@ -121,15 +121,15 @@ try {
   // a caçada começa, mostra o mapa, entra numa parada, chama o Saci pelo assobio e dá para sair
   await page.evaluate(() => window.__cm.setMode('rastro'));
   const toque = (texto) => page.locator('#hunt button', { hasText: texto }).first().click();
-  await toque('Começar');
   await page.locator('#hunt .h-no:enabled').first().click();
+  await toque('Seguir');
   await page.waitForTimeout(400);
   await page.evaluate(() => window.__cm.run(4));
   await page.locator('#hunt .h-pausa').click();
   await toque('Sair');
   await page.evaluate(() => window.__cm.setMode('rastro'));
-  await toque('Começar');
   await toque('Assobiar');
+  await toque('Chamar o Saci?');
   await page.waitForTimeout(400);
   await page.evaluate(() => window.__cm.run(8));
   await page.locator('#hunt .h-pausa').click();

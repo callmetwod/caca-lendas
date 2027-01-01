@@ -1,7 +1,11 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.19.0';
+const VERSION = '0.20.0';
 
 const NEWS = [
+  {
+    version: '0.20.0',
+    items: ['Menu inicial', 'Mapa da noite novo, em tela cheia: toque para olhar e depois siga', 'Contorno agora vem ligado'],
+  },
   {
     version: '0.19.0',
     items: ['Ajustes: Luz simples (já vem ligada) e Bonecos leves, para o jogo rodar mais liso'],

@@ -7,6 +7,7 @@ import { limparArena, mascate, montarArena, passoArena, pegadas } from '../world
 import { hunter, saci } from './actors.js';
 import * as tela from './hud.js';
 import * as janelas from './janelas.js';
+import { fecharMapa, mostrarMapa } from './mapa.js';
 import { V } from '../core/toolkit.js';
 import { estado } from '../core/state.js';
 import { P, S, apagarCaderno, avisar, caderno, dist, sabe, salvar, tem, tocar, trocarPartida } from './partida.js';
@@ -45,18 +46,7 @@ function novaNoite() {
     avisoT: 0,
   });
   entrarArea('inicio');
-  mostrarInicio();
-}
-function mostrarInicio() {
-  janelas.janela(
-    'Caçada ao Saci',
-    'Arraste o dedo para andar; o facão corta sozinho. O bacamarte tem pouca bala e segura o Saci no lugar. Um peteleco na tela esquiva.',
-    [
-      ['Caderno', () => abrirCaderno(mostrarInicio), { icone: 'caderno' }],
-      ['Ajustes', () => janelas.mostrarAjustes(mostrarInicio), { icone: 'ajustes' }],
-      ['Começar', abrirMapa],
-    ],
-  );
+  abrirMapa();
 }
 function abrirCaderno(voltar) {
   janelas.mostrarCaderno(caderno, voltar, () => {
@@ -67,7 +57,8 @@ function abrirCaderno(voltar) {
 function abrirMapa() {
   S.rodando = false;
   parar();
-  janelas.mapa({
+  janelas.fecharJanela();
+  mostrarMapa({
     camadas: S.camadas,
     camada: S.camada,
     anterior: S.anterior,
@@ -81,7 +72,11 @@ function abrirMapa() {
         entrarArea(no.tipo);
       }),
     assobiar: () => janelas.escurecer(() => entrarArea('chefe', true)),
-    caderno: () => abrirCaderno(abrirMapa),
+    caderno: () => {
+      fecharMapa();
+      abrirCaderno(abrirMapa);
+    },
+    sair: () => sairPara(),
   });
 }
 
@@ -105,6 +100,7 @@ function prepararCacador(x, z) {
 function entrarArea(tipo, assobio) {
   limparArea();
   janelas.fecharJanela();
+  fecharMapa();
   parar();
   tela.minimapa(null);
   tela.setas([]);
@@ -323,7 +319,9 @@ function entrarCacada() {
   novaNoite();
 }
 function sairCacada() {
-  if (tela.hud.hidden) return;
+  if (!document.body.classList.contains('cacando')) return;
+  fecharMapa();
+  janelas.fecharJanela();
   tela.hud.hidden = true;
   estado.paused = false;
   document.body.classList.remove('cacando');
@@ -352,4 +350,17 @@ const verCacada = () => ({
   peneirar,
 });
 
-export { aoSair, aprender, concluir, entrarCacada, limparArea, passoCacada, premio, prepararCacador, sairCacada, terminar, verCacada };
+export {
+  abrirCaderno,
+  aoSair,
+  aprender,
+  concluir,
+  entrarCacada,
+  limparArea,
+  passoCacada,
+  premio,
+  prepararCacador,
+  sairCacada,
+  terminar,
+  verCacada,
+};

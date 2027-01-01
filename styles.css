@@ -141,7 +141,9 @@ button[aria-pressed='true'] {
   display: none !important;
 }
 body.cacando #ui,
-body.cacando header {
+body.cacando header,
+body.no-menu #ui,
+body.no-menu header {
   display: none;
 }
 

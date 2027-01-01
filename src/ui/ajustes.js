@@ -7,10 +7,6 @@ try {
   texto = localStorage.getItem(CHAVE);
 } catch {}
 const ajustes = lerAjustes(texto);
-/* o contorno era guardado à parte */
-try {
-  if (!texto?.includes('contorno') && localStorage.getItem('cm-ol')) ajustes.contorno = true;
-} catch {}
 const ouvintes = [];
 function mudar(k, v) {
   ajustes[k] = v;

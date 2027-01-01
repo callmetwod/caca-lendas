@@ -8,7 +8,9 @@ import { moon, scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
 import { emCena, feraAtual, feras } from '../game/feras.js';
-import { aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
+import { abrirCaderno, aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
+import { fecharJanela, mostrarAjustes } from '../game/janelas.js';
+import { cobrirMenu, esconderMenu, mostrarMenu } from './menu.js';
 import { medir, medidorLigado, ligarMedidor } from './medidor.js';
 import { CENARIOS, mostrarCenario } from '../world/cenarios/index.js';
 
@@ -34,7 +36,15 @@ const labels = {
   garrada: 'Garrada',
   redemoinho: 'Redemoinho',
 };
-const tabs = { rastro: 'Caçada', cacador: 'Caçador', saci: 'Saci', bichos: 'Bichos', cenarios: 'Cenários', confronto: 'Confronto' };
+const tabs = {
+  menu: 'Menu',
+  rastro: 'Caçada',
+  cacador: 'Caçador',
+  saci: 'Saci',
+  bichos: 'Bichos',
+  cenarios: 'Cenários',
+  confronto: 'Confronto',
+};
 const descs = {
   cacador: 'o caçador: facão numa mão, bacamarte na outra, lampião no cinto',
   saci: 'o Saci: uma perna, mão furada, carapuça pregada no crânio',
@@ -150,13 +160,24 @@ function clearBlood() {
   drops.length = 0;
   while (splats.length) scene.remove(splats.shift());
 }
+/* caderno e ajustes abrem por cima do menu, com o mesmo visual da caçada */
+function janelaDoMenu(abrir) {
+  cobrirMenu(true);
+  abrir(() => {
+    fecharJanela();
+    cobrirMenu(false);
+  });
+}
 function setMode(m) {
   sairCacada();
+  fecharJanela();
+  esconderMenu();
   estado.runA = 0;
   estado.mode = m;
   clearBlood();
   estado.script = 0;
   estado.scriptT = 0;
+  const cena = m === 'menu';
   hunter.holder.visible = m !== 'saci' && m !== 'bichos';
   saci.holder.visible = m !== 'cacador' && m !== 'bichos';
   for (const b of Object.values(feras)) {
@@ -171,7 +192,7 @@ function setMode(m) {
   hunter.play('parado');
   saci.play('parado');
   estado.yaw = m === 'confronto' ? 1.5 : m === 'bichos' ? 0.95 : 0.55;
-  mostrarCenario(m === 'cenarios' ? estado.cenario : '');
+  mostrarCenario(m === 'cenarios' ? estado.cenario : cena ? 'tapera' : '');
   /* no cenário, os três aparecem juntos para comparar tamanho e leitura */
   if (m === 'cenarios') {
     estado.yaw = 0;
@@ -184,13 +205,24 @@ function setMode(m) {
     bicho.holder.position.set(-1.6, 0, 0.2);
     bicho.holder.rotation.set(0, 0.9, 0);
   }
+  /* no menu o caçador espera no terreiro e o Saci espia de trás da casa */
+  if (cena) {
+    estado.yaw = 0;
+    hunter.holder.position.set(-0.7, 0, 0.3);
+    hunter.holder.rotation.y = 0.5;
+    saci.holder.position.set(1.35, 0, -2.7);
+    saci.holder.rotation.y = -0.35;
+    mostrarMenu({
+      cacar: () => setMode('rastro'),
+      caderno: () => janelaDoMenu(abrirCaderno),
+      ajustar: () => janelaDoMenu(mostrarAjustes),
+      atelie: () => setMode('cacador'),
+      novidades: () => $('news').showModal(),
+    });
+  }
   if (m === 'rastro') {
     estado.yaw = 0;
     entrarCacada();
-  } else {
-    try {
-      localStorage.setItem('cm-mode', m);
-    } catch {}
   }
   ui();
 }
@@ -209,6 +241,6 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerup', () => (drag = null));
 canvas.addEventListener('pointercancel', () => (drag = null));
 
-aoSair(() => setMode('cacador'));
+aoSair(() => setMode('menu'));
 
 export { clearBlood, setMode, setOutline, tabs, ui };

@@ -26,7 +26,7 @@ import { estado } from './core/state.js';
 import { Z, runScript } from './game/confronto.js';
 import { hunter, saci } from './game/actors.js';
 import { apagarOlhos, emCena, feraAtual, feras } from './game/feras.js';
-import { clearBlood, setMode, setOutline, tabs, ui } from './ui/ui.js';
+import { clearBlood, setMode, setOutline, ui } from './ui/ui.js';
 import { events } from './fx/events.js';
 import { splat, spray, updateBlood, updateDust, updateGhosts, updateSmoke, updateWhirl } from './fx/particles.js';
 import { cos, sin } from './anim/poses.js';
@@ -193,12 +193,20 @@ function step(real) {
           ),
         );
   if (estado.mode === 'cenarios') goal.set(0, 0.92, 0);
+  /* menu: câmera baixa, respirando devagar, com o céu livre para o nome do jogo */
+  if (estado.mode === 'menu') {
+    dist = portrait ? 13.5 : 8.6;
+    goal.set(portrait ? 0.15 : -1.6, portrait ? 1.25 : 1.2, -0.6);
+    estado.yaw = sin(time * 0.17) * 0.07;
+    scene.fog.near = dist + 1;
+    scene.fog.far = dist + 15;
+  }
   camT.lerp(goal, Math.min(1, real * (['bichos', 'cacador', 'saci'].includes(estado.mode) ? 12 : 5)));
   if (estado.dbg) dist = estado.dbg;
   /* ver o modelo de perto, nas telas de modelo */
   else if (perto()) dist = portrait ? 7.4 : 5.4;
-  const alto = !perto() && (estado.gameCam || estado.mode === 'rastro' || estado.mode === 'cenarios');
-  const pitch = estado.dbg ? 0.1 : alto ? 0.82 : 0.34;
+  const alto = estado.mode !== 'menu' && !perto() && (estado.gameCam || estado.mode === 'rastro' || estado.mode === 'cenarios');
+  const pitch = estado.dbg ? 0.1 : alto ? 0.82 : estado.mode === 'menu' ? 0.2 : 0.34;
   camera.position.set(
     camT.x + sin(estado.yaw) * cos(pitch) * dist,
     camT.y + sin(pitch) * dist,
@@ -224,7 +232,7 @@ function step(real) {
 function render() {
   contar();
   /* só onde se joga: as abas de teste dos modelos continuam com a luz cheia */
-  luzSimples(estado.luzSimples && (estado.mode === 'cenarios' || estado.mode === 'rastro'));
+  luzSimples(estado.luzSimples && ['menu', 'cenarios', 'rastro'].includes(estado.mode));
   renderer.setRenderTarget(rtMain);
   renderer.render(scene, camera);
   /* a máscara só serve para o contorno e para o clarão do golpe: sem eles, não desenha */
@@ -278,12 +286,8 @@ estado.desenhar = (parado) => {
   if (!parado) step(0);
   render();
 };
-let saved = 'cacador';
-try {
-  saved = localStorage.getItem('cm-mode') || saved;
-} catch {}
 resize();
-setMode(tabs[saved] ? saved : 'cacador');
+setMode('menu');
 requestAnimationFrame(loop);
 /* usado na revisão por capturas */
 estado.avancar = step;

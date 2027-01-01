@@ -47,11 +47,16 @@ try {
     const andar = (s) => page.evaluate((t) => window.__cm.run(t), s);
     await page.evaluate(() => window.__cm.setMode('cenarios'));
     await ver('cenários', ['#tabs button', '#feras button', '#anims button']);
-    await page.evaluate(() => window.__cm.setMode('rastro'));
-    await ver('início', ['.h-painel button']);
-    await tocar('Começar');
-    await ver('mapa', ['.h-painel button']);
+    await page.evaluate(() => window.__cm.setMode('menu'));
+    await ver('menu', ['.h-menu button']);
+    await tocar('Ajustes');
+    await ver('ajustes do menu', ['.h-rodape button']);
+    await tocar('Voltar');
+    await tocar('Caçar');
+    await ver('mapa', ['.h-mapa-tela button']);
     await page.locator('#hunt .h-no:enabled').first().tap();
+    await ver('mapa com escolha', ['.h-mapa-tela button']);
+    await tocar('Seguir');
     await page.waitForTimeout(400);
     await andar(0.5);
     await ver('caçada', TELA);
@@ -59,8 +64,8 @@ try {
     await ver('pausa', ['.h-painel button']);
     await tocar('Sair');
     await page.evaluate(() => window.__cm.setMode('rastro'));
-    await tocar('Começar');
     await tocar('Assobiar');
+    await tocar('Chamar o Saci?');
     await page.waitForTimeout(400);
     await andar(2.6);
     await page.evaluate(() => {
@@ -75,8 +80,8 @@ try {
   const page = await abrir({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await jogo(page);
   await page.evaluate(() => window.__cm.setMode('rastro'));
-  await page.locator('#hunt button', { hasText: 'Começar' }).tap();
   await page.locator('#hunt .h-no:enabled').first().tap();
+  await page.locator('#hunt button', { hasText: 'Seguir' }).tap();
   await page.waitForTimeout(400);
   const falhas = await page.evaluate(async () => {
     const { canvas } = await import('/src/core/renderer.js');

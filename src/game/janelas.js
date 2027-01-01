@@ -1,5 +1,5 @@
 // As janelas da Caçada: aviso com botões, mapa da noite, caderno, pausa e ajustes.
-import { CAMADAS, PISTAS, TIPOS, horaTexto } from '../rules/noite.js';
+import { PISTAS } from '../rules/noite.js';
 import { ajustes, mudar } from '../ui/ajustes.js';
 import { elIcone } from '../ui/icones.js';
 import { acoes, el, hud } from './hud.js';
@@ -37,10 +37,7 @@ function janela(titulo, texto, botoes, { travar = 0, corpo, semPrincipal, classe
   painel.hidden = false;
   acoes.hidden = true;
   hud.classList.add('com-janela');
-  /* no mapa deitado nem tudo cabe: começa mostrando a parada de agora */
-  const agora = miolo.querySelector('.agora');
   miolo.scrollTop = 0;
-  if (agora) miolo.scrollTop = agora.getBoundingClientRect().bottom - miolo.getBoundingClientRect().bottom + 6;
 }
 function fecharJanela() {
   painel.hidden = true;
@@ -53,56 +50,6 @@ function escurecer(meio) {
     meio();
     veu.classList.remove('cheio');
   }, 260);
-}
-
-/* o mapa da noite, de baixo para cima */
-function mapa({ camadas, camada, anterior, horas, escolher, assobiar, caderno }) {
-  const quadro = el('div', 'h-mapa');
-  const livres = camada === 0 ? camadas[0].map((_, i) => i) : camadas[camada - 1][anterior].segue;
-  for (let c = CAMADAS; c >= 0; c--) {
-    const linha = el('div', `h-linha ${c === camada ? 'agora' : ''}`, '', quadro);
-    el('small', '', c === CAMADAS ? '3h' : horaTexto(c), linha);
-    camadas[c].forEach((no, i) => {
-      const b = el('button', `h-no ${no.tipo}`, '', linha);
-      elIcone(no.tipo, b);
-      el('span', 'nome', TIPOS[no.tipo].nome, b);
-      const pode = c === camada && livres.includes(i);
-      b.disabled = !pode;
-      if (no.passou) b.classList.add('passou');
-      if (pode) b.onclick = () => escolher(i);
-    });
-  }
-  const botoes = [['Caderno', caderno, { icone: 'caderno' }]];
-  if (camada < CAMADAS) botoes.push(['Assobiar para o Saci', assobiar, { icone: 'chefe' }]);
-  janela(`Mapa da noite, ${horaTexto(horas)}`, 'Cada parada gasta uma hora. Quanto mais tarde, mais forte ele chega.', botoes, {
-    corpo: quadro,
-    semPrincipal: true,
-    classe: 'largo',
-  });
-  ligar(quadro, camadas, camada, livres);
-}
-/* as linhas entre uma parada e a próxima, medidas depois que os botões estão na tela */
-function ligar(quadro, camadas, camada, livres) {
-  const NS = 'http://www.w3.org/2000/svg',
-    svg = document.createElementNS(NS, 'svg'),
-    base = quadro.getBoundingClientRect(),
-    nos = [...quadro.querySelectorAll('.h-linha')].reverse().map((l) => [...l.querySelectorAll('.h-no')]);
-  for (let c = 0; c < CAMADAS; c++)
-    camadas[c].forEach((no, i) => {
-      for (const j of no.segue) {
-        const a = nos[c][i].getBoundingClientRect(),
-          b = nos[c + 1][j].getBoundingClientRect(),
-          linha = document.createElementNS(NS, 'line');
-        linha.setAttribute('x1', a.left + a.width / 2 - base.left);
-        linha.setAttribute('y1', a.top - base.top);
-        linha.setAttribute('x2', b.left + b.width / 2 - base.left);
-        linha.setAttribute('y2', b.bottom - base.top);
-        if (no.passou && camadas[c + 1][j].passou) linha.classList.add('passou');
-        else if (c === camada && livres.includes(i)) linha.classList.add('adiante');
-        svg.appendChild(linha);
-      }
-    });
-  quadro.prepend(svg);
 }
 
 function mostrarCaderno(dados, voltar, apagar) {
@@ -207,4 +154,4 @@ function mostrarPausa({ continuar, caderno, ajustar, sair }) {
   ]);
 }
 
-export { escurecer, fecharJanela, janela, mapa, mostrarAjustes, mostrarCaderno, mostrarPausa, seletor };
+export { escurecer, fecharJanela, janela, mostrarAjustes, mostrarCaderno, mostrarPausa, seletor };

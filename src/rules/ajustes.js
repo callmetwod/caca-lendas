@@ -9,6 +9,7 @@ const OPCOES = {
   contorno: [true, false],
   luzSimples: [true, false],
   bonecosLeves: [true, false],
+  v: [2],
 };
 const PADRAO = {
   esquiva: 'botao',
@@ -17,9 +18,10 @@ const PADRAO = {
   tremor: true,
   vibrar: true,
   sombra: true,
-  contorno: false,
+  contorno: true,
   luzSimples: true,
   bonecosLeves: false,
+  v: 2,
 };
 /* valor que não existe (versão antiga, arquivo estragado) volta ao padrão, um por um */
 function lerAjustes(texto) {
@@ -29,6 +31,8 @@ function lerAjustes(texto) {
   } catch {}
   const a = { ...PADRAO };
   for (const k in OPCOES) if (OPCOES[k].includes(lido?.[k])) a[k] = lido[k];
+  /* o contorno passou a vir ligado: vale também para quem já tinha ajuste salvo */
+  if (lido && lido.v !== 2) a.contorno = PADRAO.contorno;
   return a;
 }
 /* arrastar rápido vira esquiva: longe o bastante e em pouco tempo */
