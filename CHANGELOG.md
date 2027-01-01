@@ -2,6 +2,10 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 0.23.0
+- Menu em duas arrumações (Lista e Relíquias), inspirado em interfaces góticas: filete de prata próprio, facho dourado e objetos em voxel.
+- Janelas (ajustes, caderno e as da caçada) com o mesmo visual.
+
 ## 0.22.0
 - Menu com a construção do Arcana (botão principal e quadrados com ícone colorido) em dez materiais, com setas temporárias para trocar.
 

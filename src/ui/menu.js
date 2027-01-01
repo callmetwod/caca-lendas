@@ -1,32 +1,37 @@
 // O menu inicial: o nome do jogo sobre a tapera e os botões ao alcance do polegar.
 import { VERSION } from '../core/version.js';
 import { el, hud } from '../game/hud.js';
-import { iconeCor } from './icones-menu.js';
-import { texturas } from './materiais.js';
+import { fotografar } from './icones-voxel.js';
+import { vestirMoldura } from './moldura.js';
 
 const menu = el('div', 'h-menu', '', hud);
 menu.hidden = true;
 const marca = el('div', 'mn-marca', '', menu);
 el('h1', '', 'Caça-Lendas', marca);
 el('p', '', 'A mata não dorme.', marca);
-const baixo = el('div', 'mn-baixo', '', menu);
-const botao = (cls, texto, icone, pai) => {
+vestirMoldura();
+const baixo = el('div', 'mn-baixo moldura', '', menu);
+const fotos = fotografar();
+const botao = (cls, texto, objeto, pai) => {
   const b = el('button', cls, '', pai);
-  if (icone) b.appendChild(iconeCor(icone));
+  if (objeto) {
+    const quadro = el('span', 'mn-quadro', '', b);
+    if (fotos[objeto]) el('img', '', '', quadro).src = fotos[objeto];
+    quadro.firstChild?.setAttribute('alt', '');
+  }
   el('b', '', texto, b);
   return b;
 };
-const cacar = botao('principal', 'Caçar', 'facao', baixo);
+const cacar = botao('principal', 'Caçar', '', baixo);
 const linha = el('div', 'mn-linha', '', baixo);
 const caderno = botao('', 'Caderno', 'caderno', linha),
   ajustar = botao('', 'Ajustes', 'ajustes', linha),
   atelie = botao('', 'Ateliê', 'caveira', linha),
-  novidades = botao('mn-novidades', 'Novidades', 'sino', linha);
-el('p', 'mn-rodape', `Pé Virado Jogos · ${VERSION}`, baixo);
+  novidades = botao('mn-novidades', 'Novidades', 'carta', linha);
+el('p', 'mn-rodape', `Pé Virado Jogos · ${VERSION}`, menu);
 
-/* dez versões para o David escolher: as setas do alto trocam (some depois da escolha) */
-const ESTILOS = ['Pergaminho', 'Musgo', 'Sangue', 'Lampião', 'Couro', 'Tábua', 'Esmalte', 'Rótulo', 'Oratório', 'Barro e cal'];
-for (const [nome, url] of Object.entries(texturas())) menu.style.setProperty(`--tx-${nome}`, url);
+/* duas arrumações para o David escolher: as setas do alto trocam (some depois da escolha) */
+const ESTILOS = ['Lista', 'Relíquias'];
 const troca = el('div', 'mn-troca', '', menu);
 const volta = botao('', '‹', '', troca),
   nome = el('span', '', '', troca),
@@ -39,14 +44,14 @@ function vestir(n) {
   menu.dataset.estilo = atual;
   nome.textContent = `${atual}. ${ESTILOS[atual - 1]}`;
   try {
-    localStorage.setItem('cl-menu', atual);
+    localStorage.setItem('cl-menu2', atual);
   } catch {}
 }
 volta.onclick = () => vestir(atual - 1);
 vai.onclick = () => vestir(atual + 1);
 let salvo = 1;
 try {
-  salvo = Number(localStorage.getItem('cl-menu')) || 1;
+  salvo = Number(localStorage.getItem('cl-menu2')) || 1;
 } catch {}
 vestir(salvo);
 
