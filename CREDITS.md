@@ -2,7 +2,16 @@
 
 Caça-Lendas é um jogo da Pé Virado Jogos, feito com ajuda de IA (Claude).
 
-Modelos, cenário e animações são código próprio. O jogo ainda não tem música, efeitos sonoros, imagens ou fontes de terceiros. Os sons virão de bancos com licença livre, e cada um será listado aqui com autor e licença.
+Modelos e cenário são código próprio. Parte das animações é adaptada dos pacotes listados abaixo. O jogo ainda não tem música, efeitos sonoros, imagens ou fontes de terceiros. Os sons virão de bancos com licença livre, e cada um será listado aqui com autor e licença.
+
+# Animações
+
+De [Quaternius](https://quaternius.com), licença CC0 1.0 (domínio público; o crédito é por gratidão):
+
+- [Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html): lobo (cachorro-do-mato) e touro (queixada).
+- [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) 1 e 2, edição gratuita: caçador e tronco do Saci.
+
+Os modelos desses pacotes não são usados. `scripts/animacoes.js` converte os movimentos para os esqueletos do jogo.
 
 # Componentes de terceiros
 

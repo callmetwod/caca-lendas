@@ -61,33 +61,35 @@ function posar(m, o, pes) {
     earL: [-(o.orelha || 0), 0, 0],
     earR: [-(o.orelha || 0), 0, 0],
   };
-  for (const n of PATAS) {
-    const l = m.pernas[n],
-      pe = pes[n],
-      f = l.frente ? flex : -flex,
-      [sl, sa] = [l.seg, pitch + f];
-    const [ry, rz] = gira(...l.junta, f),
-      [wy, wz] = gira(l.raiz[0] + ry, l.raiz[1] + rz, pitch);
-    const jz = cz + wz,
-      jy = cy + wy,
-      fy = l.chao + pe.y + Math.max(0, pe.inc) * 0.03;
-    /* a canela acompanha a direção da perna e dobra no ar */
-    const dir = perto(angulo(pe.z - jz, fy - jy) - l.dir),
-      c = clamp(dir, -0.9, 0.9) * (l.frente ? 0.75 : 0.55) + pe.dobra * (l.frente ? 1.35 : 0.45),
-      a3 = sl[2].a + c;
-    const tz = pe.z + Math.sin(a3) * sl[2].L,
-      ty = fy + Math.cos(a3) * sl[2].L;
-    const [a1, rel] = ik(tz - jz, ty - jy, sl[0].L, sl[1].L, l.frente ? -1 : 1),
-      r1 = perto(a1 - sl[0].a),
-      r2 = perto(a1 + rel - sl[1].a);
-    const firme = [r1 - sa, r2 - r1, c - r2, pe.inc - c],
-      solta = l.frente ? [0.25, -0.5, 0.9, 0.5] : [-0.35, 0.55, -0.35, 0.6],
-      lado = n[1] === 'l' ? 1 : -1;
-    ['Up', 'Mid', 'Low', 'Paw'].forEach((s, i) => {
-      p[n + s] = [firme[i] * (1 - mole) + solta[i] * mole * (1 + lado * 0.3), 0, i ? 0 : -mole * lado * 0.16];
-    });
-  }
+  for (const n of PATAS) perna(m, n, p, { cy, cz, pitch, f: n[0] === 'f' ? flex : -flex, mole }, pes[n]);
   return p;
 }
 
-export { PATAS, ik, medir, posar };
+/* resolve uma perna e escreve as quatro juntas em p */
+function perna(m, n, p, { cy, cz, pitch, f, mole = 0 }, pe) {
+  const l = m.pernas[n],
+    sl = l.seg,
+    sa = pitch + f;
+  const [ry, rz] = gira(...l.junta, f),
+    [wy, wz] = gira(l.raiz[0] + ry, l.raiz[1] + rz, pitch);
+  const jz = cz + wz,
+    jy = cy + wy,
+    fy = l.chao + pe.y + Math.max(0, pe.inc) * 0.03;
+  /* a canela acompanha a direção da perna e dobra no ar, a não ser que a animação já diga o ângulo */
+  const dir = perto(angulo(pe.z - jz, fy - jy) - l.dir),
+    c = pe.canela ?? clamp(dir, -0.9, 0.9) * (l.frente ? 0.75 : 0.55) + pe.dobra * (l.frente ? 1.35 : 0.45),
+    a3 = sl[2].a + c;
+  const tz = pe.z + Math.sin(a3) * sl[2].L,
+    ty = fy + Math.cos(a3) * sl[2].L;
+  const [a1, rel] = ik(tz - jz, ty - jy, sl[0].L, sl[1].L, l.frente ? -1 : 1),
+    r1 = perto(a1 - sl[0].a),
+    r2 = perto(a1 + rel - sl[1].a);
+  const firme = [r1 - sa, r2 - r1, c - r2, pe.inc - c],
+    solta = l.frente ? [0.25, -0.5, 0.9, 0.5] : [-0.35, 0.55, -0.35, 0.6],
+    lado = n[1] === 'l' ? 1 : -1;
+  ['Up', 'Mid', 'Low', 'Paw'].forEach((s, i) => {
+    p[n + s] = [firme[i] * (1 - mole) + solta[i] * mole * (1 + lado * 0.3), 0, i ? 0 : (pe.abre || 0) - mole * lado * 0.16];
+  });
+}
+
+export { PATAS, ik, medir, perna, posar };

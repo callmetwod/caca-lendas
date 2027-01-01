@@ -10,7 +10,7 @@ function makeQueixada() {
     dorso = 0x1f1b1b,
     barriga = 0x3d3633,
     queixo = 0xcabb9f,
-    perna = 0x211b1a,
+    perna = 0x3a302c,
     osso = 0xcfc0a0,
     carne = 0x84241c,
     fundo = 0x3a0807;
@@ -70,19 +70,19 @@ function makeQueixada() {
     ])
       ['Up', 'Mid', 'Low', 'Paw'].forEach((x, i) => c.osso(n + x, i ? n + ['Up', 'Mid', 'Low'][i - 1] : pai, q[i]));
     c.carne(`f${l}Up`, [s * 0.1, 0.6, 0.2], [s * 0.125, 0.4, 0.16], 0.095, 0.052, pelo, { k: 0.06, sx: 0.65, pelo: 0.7 });
-    c.carne(`f${l}Mid`, f[1], f[2], 0.05, 0.025, perna, { k: 0.03, pelo: 0.2 });
-    c.carne(`f${l}Low`, f[2], f[3], 0.027, 0.024, perna, { k: 0.02 });
+    c.carne(`f${l}Mid`, f[1], f[2], 0.06, 0.03, perna, { k: 0.03, pelo: 0.2 });
+    c.carne(`f${l}Low`, f[2], f[3], 0.032, 0.028, perna, { k: 0.02 });
     c.carne(`b${l}Up`, [s * 0.09, 0.54, -0.2], [s * 0.125, 0.39, -0.16], 0.115, 0.06, pelo, { k: 0.06, sx: 0.65, pelo: 0.7 });
-    c.carne(`b${l}Mid`, b[1], b[2], 0.054, 0.026, perna, { k: 0.03, pelo: 0.2 });
-    c.carne(`b${l}Low`, b[2], b[3], 0.027, 0.024, perna, { k: 0.02 });
+    c.carne(`b${l}Mid`, b[1], b[2], 0.066, 0.031, perna, { k: 0.03, pelo: 0.2 });
+    c.carne(`b${l}Low`, b[2], b[3], 0.032, 0.028, perna, { k: 0.02 });
     /* casco fendido */
     for (const [n, q] of [
       ['f', f[3]],
       ['b', b[3]],
     ])
       for (const d of [-1, 1]) {
-        const g = new THREE.CylinderGeometry(0.016, 0.022, 0.052, 5);
-        c.duro(`${n}${l}Paw`, g, 0x0b0908, [q[0] + d * 0.015, 0.03, q[2] + 0.018], [-0.35, 0, d * 0.06], [1, 1, 1.5]);
+        const g = new THREE.CylinderGeometry(0.019, 0.027, 0.06, 5);
+        c.duro(`${n}${l}Paw`, g, 0x1b1512, [q[0] + d * 0.018, 0.031, q[2] + 0.02], [-0.35, 0, d * 0.06], [1, 1, 1.5]);
       }
   }
   /* rasgos: paleta aberta e anca comida */

@@ -2,6 +2,19 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.8.0] - 2026-12-31
+
+### Adicionado
+- Animações prontas (CC0, Quaternius) convertidas para os esqueletos do jogo por `scripts/animacoes.js`, com botão para comparar com as nossas.
+- Andar para caçador, cachorro-do-mato e queixada; salto do cachorro.
+
+### Mudado
+- Caçador e Saci com malha única; casaco, capa e lenço com física.
+- Patas do cachorro-do-mato e da queixada.
+
+### Corrigido
+- A cabeça do Saci crescia a cada vez que ele morria.
+
 ## [0.7.0] - 2026-12-31
 
 ### Mudado

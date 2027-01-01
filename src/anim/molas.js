@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 const V = () => new THREE.Vector3();
 /* lista = [{ osso, ponta: [x,y,z] no espaço do osso, dureza, freio, peso }], do pai para o filho */
-function molas(j, lista) {
+function molas(j, lista, fora = []) {
   const ms = lista.map((m) => ({
     ...m,
     o: j[m.osso],
@@ -18,9 +18,12 @@ function molas(j, lista) {
   }));
   const raiz = V(),
     alvo = V(),
+    pa = V(),
+    pb = V(),
+    pc = V(),
     q = new THREE.Quaternion(),
     qp = new THREE.Quaternion();
-  return (dt, holder) => {
+  const passo = (dt, holder) => {
     if (!(dt > 0)) return;
     holder.updateMatrixWorld(true);
     const h = Math.min(dt, 1 / 30),
@@ -47,6 +50,20 @@ function molas(j, lista) {
         .addScaledVector(alvo, m.dureza * L * h * h)
         .addScaledVector(m.at.clone().sub(raiz).normalize(), -m.dureza * L * h * h);
       novo.y -= m.peso * 9.8 * h * h;
+      /* pano não atravessa a perna */
+      if (m.pano)
+        for (const [x, y, r] of fora) {
+          j[x].getWorldPosition(pa);
+          j[y].getWorldPosition(pb).sub(pa);
+          const k = Math.max(0, Math.min(1, pc.copy(novo).sub(pa).dot(pb) / pb.lengthSq()));
+          pc.copy(pa).addScaledVector(pb, k);
+          const dist = novo.distanceTo(pc);
+          if (dist < r * esc)
+            novo
+              .sub(pc)
+              .multiplyScalar((r * esc) / Math.max(dist, 1e-4))
+              .add(pc);
+        }
       const d = novo.sub(raiz).normalize();
       /* não dobra além do que o bicho dobraria */
       const ang = alvo.angleTo(d),
@@ -62,6 +79,8 @@ function molas(j, lista) {
       o.updateWorldMatrix(false, true);
     }
   };
+  passo.nomes = new Set(lista.map((m) => m.osso));
+  return passo;
 }
 
 export { molas };

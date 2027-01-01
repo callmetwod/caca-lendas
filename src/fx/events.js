@@ -11,6 +11,19 @@ function events(a, before) {
     t = a.t,
     x = (v) => before < v && t >= v;
   const feet = () => a.holder.localToWorld(V(0, 0, a.pose.pos?.[2] || 0));
+  const an = a.anims[n];
+  if (an.pronta) {
+    for (const q of an.passos || []) if (x(q)) puff(feet(), 4, 0.8);
+    for (const q of an.poeira || []) if (x(q)) puff(feet(), 8, 1.3);
+    for (const q of an.onda || [])
+      if (x(q)) {
+        shock(a.holder.localToWorld(V(0, 0, (a.pose.pos?.[2] || 0) + 1)));
+        estado.shake = Math.max(estado.shake, 0.2);
+      }
+    if (an.tiro && x(an.tiro)) disparo(a, false);
+    if (an.vulto) for (let q = an.vulto[0]; q < an.vulto[1]; q += 0.06) if (x(q)) ghost(a);
+    return;
+  }
   if (a === hunter) {
     if (n === 'correr' && (x(0.01) || x(0.31))) {
       puff(feet(), 4, 0.8);

@@ -90,8 +90,9 @@ function step(real) {
   }
   if (estado.mode === 'cacador') {
     const R = 1.6;
-    if (hunter.name === 'correr') {
-      estado.runA += (dt * RUN.speed) / R;
+    const vel = hunter.anims[hunter.name].vel || (hunter.name === 'correr' ? RUN.speed : 0);
+    if (vel) {
+      estado.runA += (dt * vel) / R;
       hunter.holder.position.set(R * cos(estado.runA) - R, 0, R * sin(estado.runA));
       hunter.holder.rotation.y = -estado.runA;
     } else {

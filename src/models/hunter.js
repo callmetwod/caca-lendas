@@ -1,7 +1,9 @@
 // Modelo do caçador.
 import * as THREE from 'three';
-import { add, ball, box, cone, jitter, joint, limb, mat } from '../core/toolkit.js';
+import { add, ball, box, cone, jitter, joint, mat } from '../core/toolkit.js';
 import { TAU, cos, sin } from '../anim/poses.js';
+import { Corpo } from '../core/pele.js';
+import { molas } from '../anim/molas.js';
 
 /* ---------- CAÇADOR ---------- */
 /* pano e couro são vistos dos dois lados */
@@ -100,9 +102,153 @@ const strap = (p, color, y, rx, rz, tilt, w = 0.026) => {
   return o;
 };
 
+/* carne e roupa justa: uma superfície só */
+function corpo(c, { coat, coat2, cloth, skin, hide, hide2, dark, red }) {
+  const k = 0.05;
+  c.carne('hips', [0, 0.95, 0], [0, 0.89, 0], 0.13, 0.12, cloth, { sx: 1.15, k });
+  c.carne('torso', [0, 1.06, 0], [0, 1.2, 0.005], 0.112, 0.125, coat, { sx: 1.2, k });
+  c.carne('torso', [0, 1.3, 0.005], [0, 1.4, -0.01], 0.145, 0.115, coat, { sx: 1.45, k: 0.07 });
+  c.carne('torso', [0, 1.44, -0.03], [0, 1.52, -0.02], 0.085, 0.055, coat2, { sx: 1.4, k });
+  c.carne('hips', [-0.06, 1.0, 0], [0.06, 1.0, 0], 0.112, 0.112, dark, { k: 0.01 });
+  /* pescoço e rosto, com lenço tapando o nariz */
+  c.carne('head', [0, 1.5, -0.005], [0, 1.6, 0.005], 0.052, 0.05, skin, { k: 0.03 });
+  c.carne('head', [0, 1.73, -0.005], [0, 1.69, 0.01], 0.1, 0.09, skin, { k: 0.03 });
+  c.carne('head', [0, 1.71, 0.085], [0, 1.685, 0.108], 0.018, 0.02, skin, { k: 0.015 });
+  c.carne('head', [0, 1.675, 0.03], [0, 1.6, 0.045], 0.092, 0.058, red, { k: 0.012 });
+  c.carne('head', [0, 1.675, 0.085], [0, 1.64, 0.1], 0.03, 0.028, red, { k: 0.03 });
+  c.carne('torso', [0, 1.545, 0.0], [0, 1.53, 0.03], 0.088, 0.085, red, { k: 0.02 });
+  c.carne('head', [0, 1.74, -0.06], [0, 1.58, -0.085], 0.07, 0.035, dark, { k: 0.02, pelo: 0.5 });
+  for (const [l, e] of [
+    ['L', 1],
+    ['R', -1],
+  ]) {
+    const Y = 1.45;
+    c.carne('torso', [e * 0.1, 1.44, -0.01], [e * 0.24, Y, -0.005], 0.085, 0.08, coat, { k: 0.05 });
+    c.carne('sh' + l, [e * 0.25, Y, 0], [e * 0.4, Y, 0], 0.085, 0.064, coat, { k: 0.04 });
+    c.carne('sh' + l, [e * 0.4, Y, 0], [e * 0.55, Y, 0], 0.064, 0.054, coat, { k: 0.03 });
+    c.carne('el' + l, [e * 0.56, Y, 0], [e * 0.64, Y, 0], 0.056, 0.058, coat, { k: 0.03 });
+    /* manopla que abre no cotovelo */
+    c.carne('el' + l, [e * 0.655, Y, 0], [e * 0.68, Y, 0], 0.078, 0.058, hide, { k: 0.008 });
+    c.carne('el' + l, [e * 0.69, Y, 0], [e * 0.81, Y, 0], 0.056, 0.041, hide, { k: 0.01 });
+    /* mão fechada: palma, dedos dobrados e polegar. Na pose aberta, a palma olha para baixo */
+    c.carne('hand' + l, [e * 0.83, Y, 0], [e * 0.89, Y, 0.0], 0.036, 0.04, dark, { k: 0.02 });
+    for (let i = 0; i < 4; i++) {
+      const z = 0.03 - i * 0.021;
+      c.carne('hand' + l, [e * 0.905, Y - 0.005, z], [e * 0.925, Y - 0.035, z], 0.016, 0.014, dark, { k: 0.008 });
+      c.carne('hand' + l, [e * 0.925, Y - 0.035, z], [e * 0.89, Y - 0.05, z], 0.014, 0.012, dark, { k: 0.006 });
+    }
+    c.carne('hand' + l, [e * 0.85, Y - 0.01, 0.04], [e * 0.9, Y - 0.045, 0.045], 0.017, 0.013, dark, { k: 0.01 });
+    /* pernas */
+    const x = e * 0.11;
+    c.carne('hip' + l, [e * 0.1, 0.87, 0], [x, 0.7, 0.008], 0.1, 0.082, cloth, { k: 0.04 });
+    c.carne('hip' + l, [x, 0.7, 0.008], [x, 0.5, 0], 0.082, 0.056, cloth, { k: 0.03 });
+    c.carne('knee' + l, [x, 0.47, 0], [x, 0.36, -0.018], 0.058, 0.066, hide, { k: 0.02 });
+    c.carne('knee' + l, [x, 0.36, -0.018], [x, 0.14, 0], 0.066, 0.046, hide, { k: 0.03 });
+    c.carne('knee' + l, [x, 0.455, 0], [x, 0.43, 0], 0.071, 0.071, hide2, { k: 0.006 });
+    /* bota de bico comprido e salto */
+    c.carne('foot' + l, [x, 0.13, 0], [x, 0.06, -0.005], 0.05, 0.05, dark, { k: 0.02 });
+    c.carne('foot' + l, [x, 0.05, 0.02], [x * 1.08, 0.036, 0.15], 0.048, 0.034, dark, { k: 0.03, sx: 1.05 });
+    c.carne('foot' + l, [x, 0.024, -0.035], [x, 0.022, -0.02], 0.03, 0.03, dark, { k: 0.015 });
+  }
+  c.modela(0.021);
+  c.mechas(220, 0.1, 0.012, [0, -1, -0.2]);
+  panos(c, { coat, coat2, red });
+}
+
+/* sobretudo, capa curta e pontas do lenço: cadeias de ossos soltos em mola, com o pano preso neles */
+function panos(c, { coat, coat2, red }) {
+  c.soltos = [];
+  const cadeia = (nome, pai, p, dureza, freio, peso, max) => {
+    for (let i = 0; i < p.length - 1; i++) {
+      const o = nome + i;
+      c.osso(o, i ? nome + (i - 1) : pai, p[i]);
+      c.soltos.push({ osso: o, ponta: p[i + 1].map((v, q) => v - p[i][q]), dureza: dureza * (1 - i * 0.28), freio, peso, max, pano: true });
+    }
+  };
+  const fita = (nome, pai, col, linhas, opt) => {
+    /* col = lista de pontos de cima para baixo; as colunas ímpares ficam entre duas cadeias */
+    col.forEach((p, i) => cadeia(nome + i + '_', pai, p, opt.dureza, opt.freio, opt.peso, opt.max));
+    const grade = [],
+      sub = 3;
+    for (let i = 0; i < (col.length - 1) * sub + 1; i++) {
+      const a = Math.min(col.length - 1, Math.floor(i / sub)),
+        b = Math.min(col.length - 1, a + 1),
+        t = (i % sub) / sub,
+        L = [];
+      for (let q = 0; q <= linhas; q++) {
+        const u = (q / linhas) * (col[a].length - 1),
+          s = Math.min(col[a].length - 2, Math.floor(u)),
+          f = u - s,
+          em = (c0) => c0[s].map((v, x) => v + (c0[s + 1][x] - v) * f);
+        const A = em(col[a]),
+          B = em(col[b]),
+          p = A.map((v, x) => v + (B[x] - v) * t),
+          r = Math.hypot(p[0], p[2] - (opt.cz || 0)) || 1,
+          dobra = ((i % 2 ? 1 : -1) * opt.dobra * q) / linhas;
+        p[0] += (p[0] / r) * dobra;
+        p[2] += ((p[2] - (opt.cz || 0)) / r) * dobra;
+        if (q === linhas) p[1] -= ((i * 7) % 5) * opt.rasgo - opt.rasgo * 2;
+        /* peso: a linha de cima é do corpo, o resto se divide entre os ossos das duas cadeias */
+        const w = [];
+        if (q === 0) w.push([pai, 1]);
+        else
+          for (const [n, m] of [
+            [a, 1 - t],
+            [b, t],
+          ])
+            if (m > 0) {
+              const g = f < 0.5 && s > 0 ? 0.5 - f : 0;
+              if (g) w.push([`${nome}${n}_${s - 1}`, m * g]);
+              w.push([`${nome}${n}_${s}`, m * (1 - g)]);
+            }
+        L.push({ p, w });
+      }
+      grade.push(L);
+    }
+    c.pano(grade, opt.cor, opt.forro);
+  };
+  const saia = [];
+  for (let i = 0; i <= 10; i++) {
+    const a = 0.42 + ((TAU - 0.84) * i) / 10,
+      tras = 0.5 - 0.5 * cos(a);
+    saia.push(
+      [0, 1, 2, 3].map((q) => {
+        const r = [0.135, 0.185, 0.235, 0.285][q] * (1 + tras * 0.06 * q);
+        return [sin(a) * r * 1.16, 1.02 - q * (0.2 + tras * 0.045), cos(a) * r * 0.92];
+      }),
+    );
+  }
+  fita('saia', 'hips', saia, 7, { dureza: 70, freio: 0.13, peso: 0.9, max: 0.72, dobra: 0.022, rasgo: 0.028, cor: coat, forro: 0x14131a });
+  const capa = [];
+  for (let i = 0; i <= 6; i++) {
+    const a = 1.35 + ((TAU - 2.7) * i) / 6;
+    capa.push([0, 1, 2].map((q) => [sin(a) * (0.13 + q * 0.075) * 1.35, 1.525 - q * 0.17, -0.02 + cos(a) * (0.1 + q * 0.055)]));
+  }
+  fita('capa', 'torso', capa, 5, {
+    dureza: 110,
+    freio: 0.12,
+    peso: 0.4,
+    max: 0.7,
+    dobra: 0.014,
+    rasgo: 0.024,
+    cor: coat2,
+    forro: 0x101016,
+  });
+  for (const e of [-1, 1])
+    fita(
+      'lenco' + (e > 0 ? 'a' : 'b'),
+      'torso',
+      [0, 1].map((i) =>
+        [0, 1, 2, 3].map((q) => [e * 0.035 + (i - 0.5) * 0.06 * (1 - q * 0.22) + e * q * 0.02, 1.56 - q * 0.1, -0.1 - q * 0.05]),
+      ),
+      5,
+      { dureza: 40, freio: 0.06, peso: 0.5, max: 1.3, dobra: 0.006, rasgo: 0.012, cor: red, forro: 0x4a0c08 },
+    );
+}
+
 function makeHunter() {
-  const root = new THREE.Group(),
-    j = {};
+  const c = new Corpo(),
+    { j } = c;
   const hide = 0x3e271a,
     hide2 = 0x70462a,
     coat = 0x262830,
@@ -120,47 +266,23 @@ function makeHunter() {
   const buckle = (p, x, y, z, w = 0.06) => {
     add(p, new THREE.TorusGeometry(w * 0.5, w * 0.14, 4, 6), brass, x, y, z);
   };
-  j.hips = joint(root, 0, 0.94, 0);
-  add(
-    j.hips,
-    loft([
-      [0.09, 0.135, 0.1],
-      [0, 0.165, 0.125],
-      [-0.1, 0.14, 0.105],
-    ]),
-    cloth,
-  );
-  add(
-    j.hips,
-    loft(
-      [
-        [0.095, 0.15, 0.112],
-        [0.035, 0.16, 0.122],
-      ],
-      10,
-      0.002,
-    ),
-    dark,
-  );
-  buckle(j.hips, 0, 0.065, 0.125, 0.085);
-  /* tronco: cintura fina, peito largo */
-  j.torso = joint(j.hips, 0, 0.08, 0);
-  add(
-    j.torso,
-    loft(
-      [
-        [0.53, 0.07, 0.06, -0.01],
-        [0.47, 0.2, 0.11, -0.015],
-        [0.36, 0.235, 0.155],
-        [0.22, 0.18, 0.13],
-        [0.09, 0.13, 0.098],
-        [-0.02, 0.145, 0.11],
-      ],
-      10,
-      0.008,
-    ),
-    coat,
-  );
+  /* esqueleto: mesmos nomes e comprimentos de antes, para as animações continuarem valendo */
+  c.osso('hips', null, [0, 0.94, 0]);
+  c.osso('torso', 'hips', [0, 1.02, 0]);
+  c.osso('head', 'torso', [0, 1.56, 0]);
+  for (const [l, e] of [
+    ['L', 1],
+    ['R', -1],
+  ]) {
+    c.osso('sh' + l, 'torso', [e * 0.27, 1.45, 0], (e * Math.PI) / 2);
+    c.osso('el' + l, 'sh' + l, [e * 0.56, 1.45, 0]);
+    c.osso('hand' + l, 'el' + l, [e * 0.83, 1.45, 0]);
+    c.osso('hip' + l, 'hips', [e * 0.11, 0.9, 0]);
+    c.osso('knee' + l, 'hip' + l, [e * 0.11, 0.48, 0]);
+    c.osso('foot' + l, 'knee' + l, [e * 0.11, 0.08, 0]);
+  }
+  corpo(c, { coat, coat2, cloth, skin, hide, hide2, dark, red });
+  buckle(j.hips, 0, 0.065, 0.13, 0.085);
   /* gibão de couro ajustado ao corpo */
   add(
     j.torso,
@@ -196,37 +318,23 @@ function makeHunter() {
       0.62,
     );
   }
-  /* pelerine sobre os ombros e gola alta */
+  /* gola alta, aberta na frente */
   const cape = joint(j.torso, 0, 0.52, -0.012);
   add(
     cape,
-    drape({ from: 0.55, arc: TAU - 1.1, r0: 0.1, r1: 0.37, len: 0.2, seg: 18, rows: 3, squash: 0.66, tear: 0.055, fold: 0.014 }),
-    cloth2(coat2),
-  );
-  add(cape, drape({ from: 2, arc: TAU - 4, r0: 0.12, r1: 0.31, len: 0.34, seg: 10, rows: 3, squash: 0.72, tear: 0.08 }), cloth2(coat));
-  const collar = add(
-    cape,
-    drape({ from: 0.75, arc: TAU - 1.5, r0: 0.165, r1: 0.095, len: 0.15, seg: 12, rows: 2, squash: 0.82, tear: 0.012, fold: 0.006 }),
+    drape({ from: 0.75, arc: TAU - 1.5, r0: 0.165, r1: 0.1, len: 0.15, seg: 14, rows: 2, squash: 0.82, tear: 0.012, fold: 0.006 }),
     cloth2(coat2),
     0,
     0.135,
     0,
   );
-  collar.scale.set(1, 1, 1);
   stud(cape, 0.075, -0.03, 0.12, 0.024);
   stud(cape, -0.075, -0.03, 0.12, 0.024);
   /* patuá */
   add(j.torso, box(0.011, 0.14, 0.011), dark, -0.075, 0.34, 0.19, -0.1, 0, 0.45);
   add(j.torso, ball(0.036).scale(1, 1.15, 0.6), red, -0.04, 0.27, 0.192);
-  /* sobretudo: abre em sino, barra rasgada, aberto na frente */
-  const skirt = (name, x, z, shape) => {
-    const g = (j[name] = joint(j.hips, x, 0.05, z));
-    add(g, drape(shape), cloth2(coat), -x, 0, -z);
-    return g;
-  };
-  skirt('coatB', 0, -0.11, { from: Math.PI - 0.95, arc: 1.9, r0: 0.152, r1: 0.33, len: 0.66, seg: 10, rows: 5, squash: 0.8, tear: 0.085 });
-  skirt('coatL', 0.16, 0, { from: 0.5, arc: 1.8, r0: 0.162, r1: 0.3, len: 0.56, seg: 8, rows: 5, squash: 0.8, tear: 0.075 });
-  skirt('coatR', -0.16, 0, { from: -2.3, arc: 1.8, r0: 0.162, r1: 0.3, len: 0.56, seg: 8, rows: 5, squash: 0.8, tear: 0.075 });
+  /* o ator ainda mexe nestas três; o pano de verdade está em saias() */
+  for (const n of ['coatB', 'coatL', 'coatR']) j[n] = joint(j.hips);
   /* peneira e garrafa */
   const pen = joint(j.torso, -0.04, 0.22, -0.225);
   pen.rotation.set(0.1, 0, 0.25);
@@ -256,41 +364,6 @@ function makeHunter() {
   add(bot, new THREE.CylinderGeometry(0.02, 0.016, 0.04, 6), 0x8a6a40, 0, 0.032, 0);
   add(bot, new THREE.TorusGeometry(0.06, 0.009, 4, 10), hide2, 0, -0.08, 0, Math.PI / 2);
   /* cabeça: lenço no rosto e chapéu de couro */
-  j.head = joint(j.torso, 0, 0.54, 0);
-  add(j.head, limb(0.048, 0.062, 0.09, 0.004), skin, 0, 0.06, 0);
-  add(
-    j.head,
-    loft(
-      [
-        [0.255, 0.06, 0.065],
-        [0.19, 0.105, 0.112],
-        [0.11, 0.1, 0.105, 0.005],
-        [0.04, 0.055, 0.06, 0.02],
-      ],
-      9,
-      0.004,
-    ),
-    skin,
-  );
-  add(
-    j.head,
-    loft(
-      [
-        [0.145, 0.108, 0.117, 0.004],
-        [0.09, 0.113, 0.12, 0.01],
-        [0.03, 0.085, 0.098, 0.028],
-        [-0.03, 0.028, 0.035, 0.085],
-      ],
-      9,
-      0.006,
-    ),
-    red,
-  );
-  for (const [x, rz] of [
-    [-0.035, 0.25],
-    [0.04, -0.15],
-  ])
-    add(j.head, cone(0.028, 0.3, 3, 0.006), cloth2(red), x, 0.03, -0.19, -1.9, 0, rz);
   add(j.head, box(0.17, 0.04, 0.02), dark, 0, 0.175, 0.103);
   for (const d of [-0.042, 0.042])
     add(j.head, box(0.03, 0.011, 0.012), mat(0xfff2d0, { emissive: 0xb09a60 }), d, 0.171, 0.116, 0, 0, d * 2);
@@ -357,22 +430,6 @@ function makeHunter() {
     ['R', -0.27],
   ]) {
     const out = x > 0 ? 1 : -1;
-    j['sh' + s] = joint(j.torso, x, 0.43, 0);
-    add(
-      j['sh' + s],
-      loft(
-        [
-          [0.07, 0.03, 0.035],
-          [0.03, 0.08, 0.085],
-          [-0.08, 0.068, 0.07],
-          [-0.2, 0.046, 0.048],
-          [-0.3, 0.046, 0.048],
-        ],
-        8,
-        0.006,
-      ),
-      coat,
-    );
     add(
       j['sh' + s],
       drape({
@@ -392,51 +449,7 @@ function makeHunter() {
       0.07,
       0,
     );
-    j['el' + s] = joint(j['sh' + s], 0, -0.29, 0);
-    add(
-      j['el' + s],
-      loft(
-        [
-          [0.02, 0.048, 0.05],
-          [-0.07, 0.056, 0.058],
-          [-0.13, 0.04, 0.042],
-        ],
-        8,
-        0.004,
-      ),
-      coat,
-    );
-    add(
-      j['el' + s],
-      loft(
-        [
-          [-0.085, 0.078, 0.08],
-          [-0.12, 0.052, 0.054],
-          [-0.19, 0.046, 0.048],
-          [-0.26, 0.036, 0.038],
-        ],
-        8,
-        0.003,
-      ),
-      hide,
-    );
     for (const y of [-0.14, -0.205]) add(j['el' + s], new THREE.TorusGeometry(0.049, 0.008, 4, 9), hide2, 0, y, 0, Math.PI / 2);
-    j['hand' + s] = joint(j['el' + s], 0, -0.27, 0);
-    add(
-      j['hand' + s],
-      loft(
-        [
-          [0.01, 0.036, 0.03],
-          [-0.04, 0.05, 0.04],
-          [-0.085, 0.042, 0.036],
-          [-0.1, 0.02, 0.02],
-        ],
-        7,
-        0.004,
-      ),
-      dark,
-    );
-    add(j['hand' + s], limb(0.018, 0.012, 0.06, 0.002, 5), dark, -out * 0.035, -0.025, 0.03, -0.5, 0, 0);
   }
   /* facão de gancho: lâmina pesada, dorso serrado, cabo comprido enrolado */
   const w = joint(j.handR, 0, -0.05, 0.02);
@@ -502,37 +515,7 @@ function makeHunter() {
     ['L', 0.11],
     ['R', -0.11],
   ]) {
-    j['hip' + s] = joint(j.hips, x, -0.04, 0);
-    add(
-      j['hip' + s],
-      loft(
-        [
-          [0.04, 0.075, 0.08],
-          [-0.1, 0.09, 0.095],
-          [-0.27, 0.064, 0.068],
-          [-0.42, 0.05, 0.055],
-        ],
-        8,
-        0.008,
-      ),
-      cloth,
-    );
     add(j['hip' + s], new THREE.TorusGeometry(0.082, 0.011, 4, 10), hide, 0, -0.17, 0, Math.PI / 2 + 0.12);
-    j['knee' + s] = joint(j['hip' + s], 0, -0.42, 0);
-    add(
-      j['knee' + s],
-      loft(
-        [
-          [0.04, 0.052, 0.056],
-          [-0.11, 0.072, 0.078, -0.008],
-          [-0.28, 0.046, 0.05],
-          [-0.4, 0.045, 0.05],
-        ],
-        8,
-        0.005,
-      ),
-      hide,
-    );
     add(
       j['knee' + s],
       loft(
@@ -558,41 +541,17 @@ function makeHunter() {
       add(j['knee' + s], new THREE.TorusGeometry(r, 0.009, 4, 10), dark, 0, y, 0, Math.PI / 2);
       buckle(j['knee' + s], x > 0 ? r * 0.5 : -r * 0.5, y, r * 0.95, 0.036);
     }
-    j['foot' + s] = joint(j['knee' + s], 0, -0.4, 0);
-    add(
-      j['foot' + s],
-      loft(
-        [
-          [0.07, 0.052, 0.058],
-          [0, 0.058, 0.066, 0.008],
-          [-0.04, 0.062, 0.075, 0.01],
-        ],
-        8,
-        0.004,
-      ),
-      dark,
-    );
-    const sole = add(
-      j['foot' + s],
-      loft(
-        [
-          [0.085, 0.035, 0.03],
-          [0.03, 0.062, 0.05],
-          [-0.1, 0.066, 0.046],
-          [-0.175, 0.028, 0.018],
-        ],
-        8,
-        0.004,
-      ),
-      dark,
-      0,
-      -0.042,
-      0.0,
-      -Math.PI / 2,
-    );
-    sole.scale.set(1, 1, 0.85);
   }
-  return { root, j, contacts, bias: { torso: 0.07, head: -0.05 } };
+  const r = c.fecha();
+  r.contacts = contacts;
+  r.bias = { torso: 0.07, head: -0.05 };
+  r.molas = molas(r.j, c.soltos, [
+    ['hipL', 'kneeL', 0.115],
+    ['hipR', 'kneeR', 0.115],
+    ['kneeL', 'footL', 0.095],
+    ['kneeR', 'footR', 0.095],
+  ]);
+  return r;
 }
 
 export { makeHunter };

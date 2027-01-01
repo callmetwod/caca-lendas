@@ -35,18 +35,45 @@ class Corpo {
     this.si = [];
     this.sw = [];
     this.pontas = [];
+    this.rz = {};
   }
-  /* as posições são sempre no espaço do modelo parado, nunca relativas ao osso pai */
-  osso(nome, pai, p) {
+  /* as posições são sempre no espaço do modelo parado, nunca relativas ao osso pai.
+     giro: o braço é modelado aberto, para a axila não colar, e volta para baixo no fecha() */
+  osso(nome, pai, p, giro = 0) {
     const b = new THREE.Bone(),
-      o = pai ? this.bind[pai] : [0, 0, 0];
-    b.position.set(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
+      o = pai ? this.bind[pai] : [0, 0, 0],
+      acc = pai ? this.rz[pai] : 0;
+    b.position.set(p[0] - o[0], p[1] - o[1], p[2] - o[2]).applyAxisAngle(new V3(0, 0, 1), -acc);
+    b.rotation.z = giro;
     (pai ? this.j[pai] : this.root).add(b);
     b.userData.base = b.position.clone();
     b.userData.i = this.ossos.push(b) - 1;
     this.j[nome] = b;
     this.bind[nome] = p;
+    this.rz[nome] = acc + giro;
     return b;
+  }
+  /* pano: grade de pontos com cor e peso; a peça balança pelos ossos, não por quadro-chave */
+  pano(grade, cor, forro = cor) {
+    const c0 = new THREE.Color(cor),
+      c1 = new THREE.Color(forro);
+    for (let i = 0; i < grade.length - 1; i++)
+      for (let k = 0; k < grade[i].length - 1; k++) {
+        const q = [grade[i][k], grade[i][k + 1], grade[i + 1][k + 1], grade[i + 1][k]],
+          c = c0.clone().lerp(c1, k / (grade[i].length - 1));
+        for (const t of [
+          [q[0], q[1], q[2]],
+          [q[0], q[2], q[3]],
+        ]) {
+          const tom = rnd(0.86, 1.12) * (i % 2 ? 0.88 : 1.06);
+          for (const v of t)
+            this.vertice(
+              new V3(...v.p),
+              c.clone().multiplyScalar(tom),
+              v.w.map(([n, w]) => [this.j[n].userData.i, w]),
+            );
+        }
+      }
   }
   prim(osso, a, b, ra, rb, cor, o = {}) {
     const sx = o.sx || 1,
@@ -304,15 +331,21 @@ class Corpo {
     this.root.updateMatrixWorld(true);
     m.bind(new THREE.Skeleton(this.ossos));
     this.malha = m;
+    for (const b of this.ossos) b.rotation.set(0, 0, 0);
     /* bolas de contato: servem para o corpo deitar no chão sem afundar */
     const apoios = this.soma.flatMap((q) => {
       const b = this.ossos[q.osso];
-      if (/tail|tripa|lingua|baba|papo/.test(Object.keys(this.j)[q.osso])) return [];
-      const o = Object.values(this.bind)[q.osso];
+      if (/tail|tripa|lingua|baba|papo|saia|capa|lenco/.test(Object.keys(this.j)[q.osso])) return [];
+      const o = Object.values(this.bind)[q.osso],
+        rz = Object.values(this.rz)[q.osso];
       return [
         [q.a, q.ra],
         [q.b, q.rb],
-      ].map(([p, r]) => ({ b, p: new V3(p[0] - o[0], p[1] - o[1], p[2] - o[2]), r: r * Math.min(1, q.sx) + q.pelo * 0.015 }));
+      ].map(([p, r]) => ({
+        b,
+        p: new V3(p[0] - o[0], p[1] - o[1], p[2] - o[2]).applyAxisAngle(new V3(0, 0, 1), -rz),
+        r: r * Math.min(1, q.sx) + q.pelo * 0.015,
+      }));
     });
     apoios.push(...this.pontas);
     return { apoios, contacts: [], root: this.root, j: this.j, bind: this.bind, malha: m };

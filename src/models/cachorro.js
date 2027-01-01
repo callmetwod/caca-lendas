@@ -9,7 +9,8 @@ function makeCachorro() {
   const pelo = 0x7a5238,
     dorso = 0x2c201c,
     claro = 0x9c8062,
-    meia = 0x241a18,
+    meia = 0x2c1f1b,
+    canela = 0x4a3126,
     osso = 0xc9bb9c,
     carne = 0x7c1a14,
     fundo = 0x3a0706;
@@ -65,6 +66,14 @@ function makeCachorro() {
     g.translate(0, 0.07, 0);
     c.duro('ear' + l, g, l === 'L' ? 0x4a1d18 : dorso, [s * 0.045, 0.915, 0.58], [-0.25, 0, s * -0.3], [1, l === 'L' ? 0.72 : 1, 0.45]);
   }
+  /* pata: almofada e quatro dedos separados */
+  const pata = (o, x, z) => {
+    c.carne(o, [x, 0.04, z], [x, 0.034, z + 0.03], 0.034, 0.032, meia, { k: 0.02, sx: 1.05 });
+    for (const d of [-1.5, -0.5, 0.5, 1.5])
+      c.carne(o, [x + d * 0.014, 0.034, z + 0.03], [x + d * 0.019, 0.022, z + 0.072 - Math.abs(d) * 0.008], 0.018, 0.014, meia, {
+        k: 0.008,
+      });
+  };
   /* pernas */
   for (const [l, s] of [
     ['l', 1],
@@ -92,21 +101,22 @@ function makeCachorro() {
     /* frente: espádua, braço, antebraço, munheca */
     c.carne('chest', [s * 0.07, 0.77, 0.2], f[0], 0.06, 0.055, pelo, { k: 0.05, sx: 0.7, pelo: 0.5 });
     c.carne(`f${l}Up`, f[0], f[1], 0.056, 0.036, pelo, o);
-    c.carne(`f${l}Mid`, f[1], f[2], 0.036, 0.02, pelo, fn);
-    c.carne(`f${l}Low`, f[2], f[3], 0.023, 0.019, meia, fn);
-    c.carne(`f${l}Paw`, [f[3][0], 0.036, 0.25], [f[3][0], 0.028, 0.3], 0.03, 0.026, meia, { k: 0.015, sx: 1.1 });
+    c.carne(`f${l}Mid`, f[1], f[2], 0.045, 0.025, pelo, { k: 0.02, pelo: 0.25 });
+    c.carne(`f${l}Mid`, [f[1][0], 0.455, 0.165], [f[1][0], 0.36, 0.185], 0.026, 0.018, pelo, fn);
+    c.carne(`f${l}Low`, f[2], f[3], 0.029, 0.025, canela, fn);
+    pata(`f${l}Paw`, f[3][0], 0.255);
     /* trás: coxa grossa, canela, jarrete saltado */
     c.carne(`b${l}Up`, [s * 0.075, 0.68, -0.26], [s * 0.1, 0.49, -0.18], 0.095, 0.045, pelo, { k: 0.05, sx: 0.62, pelo: 0.5 });
     c.carne(`b${l}Up`, [s * 0.085, 0.64, -0.36], [s * 0.1, 0.45, -0.24], 0.05, 0.03, pelo, { k: 0.04, sx: 0.7, pelo: 0.4 });
-    c.carne(`b${l}Mid`, b[1], b[2], 0.042, 0.019, pelo, fn);
-    c.carne(`b${l}Low`, [b[2][0], 0.255, -0.41], b[2], 0.016, 0.02, meia, { k: 0.02 });
-    c.carne(`b${l}Low`, b[2], b[3], 0.021, 0.019, meia, fn);
-    c.carne(`b${l}Paw`, [b[3][0], 0.036, -0.36], [b[3][0], 0.028, -0.31], 0.03, 0.026, meia, { k: 0.015, sx: 1.1 });
+    c.carne(`b${l}Mid`, b[1], b[2], 0.053, 0.023, pelo, { k: 0.03, pelo: 0.25 });
+    c.carne(`b${l}Low`, [b[2][0], 0.262, -0.418], b[2], 0.018, 0.026, canela, { k: 0.02 });
+    c.carne(`b${l}Low`, b[2], b[3], 0.027, 0.024, canela, fn);
+    pata(`b${l}Paw`, b[3][0], -0.355);
     for (const [n, z] of [
-      ['f', 0.32],
-      ['b', -0.29],
+      ['f', 0.335],
+      ['b', -0.275],
     ])
-      for (const d of [-1, 0, 1])
+      for (const d of [-1.5, -0.5, 0.5, 1.5])
         c.espinho(
           `${n}${l}Paw`,
           [s * (n === 'f' ? 0.112 : 0.1) + d * 0.018, 0.03, z],

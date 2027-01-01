@@ -6,7 +6,7 @@ import { drops, splats } from '../fx/particles.js';
 import { scene } from '../core/scene.js';
 import { canvas } from '../core/renderer.js';
 import { NEWS, VERSION } from '../core/version.js';
-import { emCena, feraAtual, feras } from '../game/feras.js';
+import { emCena, escolheAnims, feraAtual, feras } from '../game/feras.js';
 import { aoSair, entrarCacada, sairCacada } from '../game/cacada.js';
 
 /* ---------- interface ---------- */
@@ -25,6 +25,8 @@ const labels = {
   investida: 'Investida',
   mergulho: 'Mergulho',
   andar: 'No chão',
+  caminhar: 'Andar',
+  saltar: 'Saltar',
   pular: 'Pular',
   garrada: 'Garrada',
   redemoinho: 'Redemoinho',
@@ -71,6 +73,12 @@ function ui() {
         ui();
       });
   }
+  const quem = emCena(hunter, saci);
+  if (quem.prontas && ['cacador', 'saci', 'bichos'].includes(estado.mode))
+    chip('opts', 'Animação pronta', estado.prontas, () => {
+      estado.prontas = !estado.prontas;
+      setMode(estado.mode);
+    });
   chip('opts', 'Câmera lenta', estado.slow, () => {
     estado.slow = !estado.slow;
     ui();
@@ -119,10 +127,15 @@ function setMode(m) {
   for (const b of Object.values(feras)) {
     b.holder.visible = m === 'bichos' && b === feraAtual();
     b.holder.position.set(0, 0, 0);
+    escolheAnims(b);
     b.play('parado');
   }
   hunter.holder.position.set(0, 0, m === 'confronto' ? -1.5 : 0);
   hunter.holder.rotation.y = 0;
+  for (const a of [hunter, saci]) {
+    if (m === 'cacador' || m === 'saci') escolheAnims(a);
+    else a.anims = a.minhas || a.anims;
+  }
   saci.holder.position.set(0, 0, m === 'confronto' ? 1.5 : 0);
   saci.holder.rotation.y = m === 'confronto' ? Math.PI : 0;
   hunter.play('parado');

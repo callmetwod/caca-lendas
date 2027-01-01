@@ -50,8 +50,14 @@ try {
   await page.evaluate(() => {
     window.requestAnimationFrame = () => 0;
   });
-  for (const mode of ['cacador', 'saci', 'bichos']) {
+  // cada aba roda com a animação pronta e com a nossa
+  for (const [mode, pronta] of ['cacador', 'saci', 'bichos'].flatMap((m) => [
+    [m, true],
+    [m, false],
+  ])) {
     await page.evaluate((m) => window.__cm.setMode(m), mode);
+    const chave = page.locator('#opts button', { hasText: 'Animação pronta' });
+    if ((await chave.getAttribute('aria-pressed')) !== String(pronta)) await chave.click();
     const names = await page.locator('#anims button').allInnerTexts();
     for (let i = 0; i < names.length; i++) {
       await page.locator('#anims button').nth(i).click();
@@ -60,12 +66,16 @@ try {
   }
   // nenhum golpe pode passar o facão ou o braço por dentro do corpo, em nenhum quadro
   const dentro = await page.evaluate(async () => {
-    window.__cm.setMode('cacador');
+    const { estado } = await import('/src/core/state.js');
     const { medir } = await import('/tests/e2e/clip-probe.js');
     const ruins = [];
-    for (const nome of ['talho', 'combo', 'golpe_pesado', 'tiro', 'carga', 'correr', 'esquiva']) {
-      const soma = (await medir(nome)).reduce((s, q) => s + q.total, 0);
-      if (soma > 0.05) ruins.push(`${nome}: arma dentro do corpo (${soma.toFixed(2)})`);
+    for (const pronta of [false, true]) {
+      estado.prontas = pronta;
+      window.__cm.setMode('cacador');
+      for (const nome of ['talho', 'combo', 'golpe_pesado', 'tiro', 'carga', 'correr', 'esquiva']) {
+        const soma = (await medir(nome)).reduce((s, q) => s + q.total, 0);
+        if (soma > 0.05) ruins.push(`${nome}${pronta ? ' (pronta)' : ''}: arma dentro do corpo (${soma.toFixed(2)})`);
+      }
     }
     return ruins;
   });
@@ -80,7 +90,8 @@ try {
       estado.fera = id;
       window.__cm.setMode('bichos');
       const caixa = new Box3();
-      for (const [nome, anim] of Object.entries(bicho.anims)) {
+      for (const [nome, anim] of [...Object.entries(bicho.minhas), ...Object.entries(bicho.prontas || {})]) {
+        bicho.anims = { ...bicho.anims, [nome]: anim };
         let pior = 0;
         bicho.play(nome);
         for (let t = 0; t < anim.len - 0.05; t += 1 / 30) {

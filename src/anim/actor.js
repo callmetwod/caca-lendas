@@ -5,6 +5,37 @@ import { ease, sin, track } from './poses.js';
 import { V, rnd } from '../core/toolkit.js';
 import { splat, spray } from '../fx/particles.js';
 
+/* pele única: ao arrancar um osso, cada triângulo fica inteiro de um lado do corte, senão a pele estica */
+function rasga(malha, osso) {
+  if (!malha) return;
+  const g = malha.geometry,
+    w = g.attributes.skinWeight,
+    ix = g.attributes.skinIndex,
+    fora = new Set();
+  malha.userData.inteira ||= w.array.slice();
+  osso.traverse((b) => b.isBone && fora.add(malha.skeleton.bones.indexOf(b)));
+  for (let t = 0; t < w.count; t += 3) {
+    let s = 0;
+    for (let v = t; v < t + 3; v++) for (let k = 0; k < 4; k++) if (fora.has(ix.array[v * 4 + k])) s += w.array[v * 4 + k];
+    const lado = s > 1.5;
+    if (s < 0.001 || s > 2.999) continue;
+    for (let v = t; v < t + 3; v++) {
+      let soma = 0;
+      for (let k = 0; k < 4; k++) if (fora.has(ix.array[v * 4 + k]) === lado) soma += w.array[v * 4 + k];
+      for (let k = 0; k < 4; k++) {
+        const i = v * 4 + k;
+        if (soma > 0.001) w.array[i] = fora.has(ix.array[i]) === lado ? w.array[i] / soma : 0;
+      }
+    }
+  }
+  w.needsUpdate = true;
+}
+function costura(malha) {
+  if (!malha?.userData.inteira) return;
+  malha.geometry.attributes.skinWeight.array.set(malha.userData.inteira);
+  malha.geometry.attributes.skinWeight.needsUpdate = true;
+}
+
 /* ---------- atores ---------- */
 const LAG = { torso: 0.04, head: 0.11, shL: 0.08, shR: 0.09, elL: 0.14, elR: 0.15, handL: 0.18, hipL: 0.02 };
 function actor(model, anims, size = 1) {
@@ -30,6 +61,9 @@ function actor(model, anims, size = 1) {
     detached: [],
     play(n) {
       if (this.detached.length) this.restore();
+      /* fotografia da pose atual, para passar de uma animação para outra por quaternion */
+      this.foto = { pos: joints.hips.position.clone(), q: {} };
+      for (const k of Object.keys(baseRot)) this.foto.q[k] = joints[k].quaternion.clone();
       this.from = ['esquiva', 'apanhar'].includes(this.name) ? { ...this.pose, pos: [0, this.pose.pos?.[1] || 0, 0] } : this.pose;
       this.blend = 0;
       this.name = n;
@@ -43,7 +77,7 @@ function actor(model, anims, size = 1) {
       else if (this.name === 'correr') this.legT = this.t;
       this.blend = Math.min(1, this.blend + dt / 0.09);
       let p = this.sample(this.stepped(an, this.t));
-      if (this.from && this.blend < 1)
+      if (this.from && this.blend < 1 && !p.quat && !this.from.quat)
         p = track(
           [
             [0, this.from],
@@ -53,11 +87,12 @@ function actor(model, anims, size = 1) {
         );
       this.pose = p;
       if (this.blend >= 1) this.from = null;
+      this.mistura = this.from && (p.quat || this.from.quat) ? ease(this.blend) : 1;
       this.st = this.stepped(an, this.t);
       this.apply(p, dt, this.st);
     },
     stepped(an, t) {
-      if (!an.smear && !an.dismember) return t;
+      if (an.pronta || (!an.smear && !an.dismember)) return t;
       let q = Math.floor(t * 16 + 1e-4) / 16;
       /* não pula a pose de impacto */
       for (const [, v] of an.smear || []) if (t >= v && q < v) q = v;
@@ -86,6 +121,10 @@ function actor(model, anims, size = 1) {
       /* só rotações e quadril, para medir */
       for (const [n, o] of Object.entries(joints)) {
         if (!baseRot[n] || this.detached.some((d) => d.o === o)) continue;
+        if (p.quat?.[n]) {
+          o.quaternion.fromArray(p.quat[n]);
+          continue;
+        }
         const r = p[n] || [0, 0, 0],
           b = baseRot[n],
           e = bias[n] || 0;
@@ -117,7 +156,7 @@ function actor(model, anims, size = 1) {
     /* durante o corte, a lâmina segue o antebraço e o fio aponta pra onde o golpe vai */
     orient(p, t) {
       const an = this.anims[this.name];
-      if (!an?.smear || !joints.weapon || this.detached.length) return;
+      if (!an?.smear || an.pronta || !joints.weapon || this.detached.length) return;
       const win = an.smear.find(([u, v]) => t >= u - 0.12 && t < v + 0.3);
       if (!win) return;
       const [u, v] = win,
@@ -150,6 +189,12 @@ function actor(model, anims, size = 1) {
     apply(p, dt, t) {
       for (const [n, o] of Object.entries(joints)) {
         if (!baseRot[n] || this.detached.some((d) => d.o === o)) continue;
+        /* redesenho sem passar o tempo (risco do golpe, pausa): o que está na mola fica onde está */
+        if (!(dt > 0) && model.molas?.nomes.has(n)) continue;
+        if (p.quat?.[n]) {
+          o.quaternion.fromArray(p.quat[n]);
+          continue;
+        }
         const r = p[n] || [0, 0, 0],
           b = baseRot[n],
           e = bias[n] || 0;
@@ -166,6 +211,11 @@ function actor(model, anims, size = 1) {
       joints.skirt?.forEach((g, i) => (g.rotation.x = -0.45 - (p.spin?.[1] ? 0.9 : 0) + sin(this.clock * 4 + i * 1.7) * 0.09));
       const q = p.pos || [0, 0, 0];
       joints.hips.position.copy(joints.hips.userData.base).add(V(...q));
+      if (dt > 0 && this.mistura < 1 && this.foto) {
+        for (const [n, o] of Object.entries(joints))
+          if (this.foto.q[n]) o.quaternion.slerpQuaternions(this.foto.q[n], o.quaternion.clone(), this.mistura);
+        joints.hips.position.lerpVectors(this.foto.pos, joints.hips.position.clone(), this.mistura);
+      }
       const sq = p.sq?.[0] || 0;
       this.holder.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5).multiplyScalar(size);
       /* molas: pano, chapéu e lamparina atrasam em relação ao corpo */
@@ -218,6 +268,7 @@ function actor(model, anims, size = 1) {
     },
     sever(n, vel) {
       const o = joints[n];
+      if (o.isBone) rasga(model.malha, o);
       const parent = o.parent,
         pos = o.position.clone(),
         rot = o.rotation.clone();
@@ -229,8 +280,10 @@ function actor(model, anims, size = 1) {
         d.parent.add(d.o);
         d.o.position.copy(d.pos);
         d.o.rotation.copy(d.rot);
+        d.o.scale.setScalar(1);
       }
       this.detached = [];
+      costura(model.malha);
     },
     falling(dt) {
       for (const d of this.detached) {

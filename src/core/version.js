@@ -1,7 +1,15 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 
 const NEWS = [
+  {
+    version: '0.8.0',
+    items: [
+      'Caçador e Saci refeitos com pele contínua. O casaco, o lenço e as tripas balançam de verdade.',
+      'Teste com animações prontas: golpes, rolagem, tiro, corrida e morte do caçador; galope, andar e ataque dos bichos. O botão Animação pronta troca entre elas e as nossas.',
+      'Patas novas no cachorro-do-mato e na queixada.',
+    ],
+  },
   {
     version: '0.7.0',
     items: [
