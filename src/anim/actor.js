@@ -106,6 +106,14 @@ function actor(model, anims, size = 1) {
     plant(w) {
       joints.hips.position.y -= (this.lowest() * w) / this.holder.scale.y;
     },
+    /* caiu: o corpo descansa na parte mais baixa, sem entrar no chão */
+    assentar() {
+      this.holder.updateMatrixWorld(true);
+      const w = V();
+      let y = 0;
+      for (const c of model.apoios) y = Math.min(y, w.copy(c.p).applyMatrix4(c.b.matrixWorld).y - c.r * size);
+      joints.hips.position.y -= y / this.holder.scale.y;
+    },
     /* durante o corte, a lâmina segue o antebraço e o fio aponta pra onde o golpe vai */
     orient(p, t) {
       const an = this.anims[this.name];
@@ -190,6 +198,7 @@ function actor(model, anims, size = 1) {
         moved = pivot.clone().applyEuler(this.root.rotation);
       this.root.position.copy(pivot).sub(moved);
       if (p.plant?.[0]) this.plant(p.plant[0]);
+      if (p.chao?.[0]) this.assentar();
       if (t !== undefined) this.orient(p, t);
       /* carapuça e saia atrasam no pulo */
       if (dt > 0 && joints.cap) {
@@ -205,6 +214,7 @@ function actor(model, anims, size = 1) {
         joints.cap.forEach((g, i) => (g.rotation.x += this.cs.x * (0.25 + i * 0.12)));
         joints.skirt.forEach((g) => (g.rotation.x += this.cs.x * 0.9));
       }
+      model.molas?.(dt, holder);
     },
     sever(n, vel) {
       const o = joints[n];

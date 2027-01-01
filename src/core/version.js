@@ -1,7 +1,14 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 
 const NEWS = [
+  {
+    version: '0.7.0',
+    items: [
+      'Cachorro-do-mato, queixada e urubu refeitos do zero: pele contínua, pelo, penas e feridas de verdade.',
+      'Animações novas: galope, bote, investida, mergulho e mortes com peso. Rabo, orelha, língua e tripa balançam sozinhos.',
+    ],
+  },
   {
     version: '0.6.0',
     items: [

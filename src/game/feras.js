@@ -1,17 +1,23 @@
 // Os bichos na vitrine: um ator de cada, escondido até a aba Bichos.
 import { actor } from '../anim/actor.js';
 import { cachorroAnims, queixadaAnims, urubuAnims } from '../anim/feras.js';
-import { makeCachorro, makeQueixada, makeUrubu } from '../models/feras.js';
+import { makeCachorro } from '../models/cachorro.js';
+import { makeQueixada } from '../models/queixada.js';
+import { makeUrubu } from '../models/urubu.js';
 import { estado } from '../core/state.js';
 
 function fera(nome, desc, olho, make, anims) {
   const model = make(),
-    a = actor(model, anims(model.medidas));
+    a = actor(model, anims(model));
   a.bicho = true;
   a.nome = nome;
   a.desc = desc;
   /* altura para onde a câmera olha */
   a.olho = olho;
+  a.olhos = [];
+  model.root.traverse((o) => o.material?.emissiveIntensity > 2 && a.olhos.push(o));
+  /* instante em que o corpo bate no chão */
+  a.baque = { Urubu: 0.64, Queixada: 1.19 }[nome] || 1.06;
   a.holder.visible = false;
   a.play('parado');
   return a;

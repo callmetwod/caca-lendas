@@ -2,6 +2,12 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.7.0] - 2026-12-31
+
+### Mudado
+- Bichos corrompidos refeitos com malha única, esqueleto e peso de osso por vértice, tudo gerado por código (`src/core/pele.js`).
+- Animação dos bichos por roteiro de canais com curva contínua, passos com a pata presa no chão e molas nos ossos soltos.
+
 ## [0.6.0] - 2026-12-31
 
 ### Adicionado

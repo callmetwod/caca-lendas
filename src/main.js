@@ -114,8 +114,27 @@ function step(real) {
       if (saci.holder.position.length() < 0.02) estado.runA = 0;
     }
   }
+  if (estado.mode === 'bichos') {
+    /* morto, o olho pisca e apaga */
+    const fera = feraAtual(),
+      some = fera.name === 'morrer' ? fera.t - fera.baque : -1;
+    for (const o of fera.olhos) o.visible = some < 0.5 || (some < 1.1 && sin(some * 45) > some - 0.6);
+    /* corre em roda na mesma velocidade das patas, para não parecer esteira */
+    const b = fera,
+      v = b.anims[b.name].vel || 0,
+      R = 1.9;
+    if (v) {
+      estado.runA += (dt * v) / R;
+      b.holder.position.set(R * cos(estado.runA) - R, 0, R * sin(estado.runA));
+      b.holder.rotation.set(0, -estado.runA, 0.14);
+    } else {
+      b.holder.position.multiplyScalar(1 - Math.min(1, real * 6));
+      b.holder.rotation.set(0, 0, 0);
+      estado.runA = 0;
+    }
+  }
   if (estado.dbg)
-    for (const a of [hunter, saci]) {
+    for (const a of [hunter, saci, ...Object.values(feras)]) {
       if (estado.mode !== 'confronto') {
         a.holder.position.set(0, 0, 0);
         a.holder.rotation.y = 0;
