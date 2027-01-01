@@ -50,14 +50,8 @@ try {
   await page.evaluate(() => {
     window.requestAnimationFrame = () => 0;
   });
-  // cada aba roda com a animação pronta e com a nossa
-  for (const [mode, pronta] of ['cacador', 'saci', 'bichos'].flatMap((m) => [
-    [m, true],
-    [m, false],
-  ])) {
+  for (const mode of ['cacador', 'saci', 'bichos']) {
     await page.evaluate((m) => window.__cm.setMode(m), mode);
-    const chave = page.locator('#opts button', { hasText: 'Animação pronta' });
-    if ((await chave.getAttribute('aria-pressed')) !== String(pronta)) await chave.click();
     const names = await page.locator('#anims button').allInnerTexts();
     for (let i = 0; i < names.length; i++) {
       await page.locator('#anims button').nth(i).click();
@@ -66,16 +60,12 @@ try {
   }
   // nenhum golpe pode passar o facão ou o braço por dentro do corpo, em nenhum quadro
   const dentro = await page.evaluate(async () => {
-    const { estado } = await import('/src/core/state.js');
+    window.__cm.setMode('cacador');
     const { medir } = await import('/tests/e2e/clip-probe.js');
     const ruins = [];
-    for (const pronta of [false, true]) {
-      estado.prontas = pronta;
-      window.__cm.setMode('cacador');
-      for (const nome of ['talho', 'combo', 'golpe_pesado', 'tiro', 'carga', 'correr', 'esquiva']) {
-        const soma = (await medir(nome)).reduce((s, q) => s + q.total, 0);
-        if (soma > 0.05) ruins.push(`${nome}${pronta ? ' (pronta)' : ''}: arma dentro do corpo (${soma.toFixed(2)})`);
-      }
+    for (const nome of ['talho', 'combo', 'golpe_pesado', 'tiro', 'carga', 'correr', 'esquiva', 'rolar']) {
+      const soma = (await medir(nome)).reduce((s, q) => s + q.total, 0);
+      if (soma > 0.05) ruins.push(`${nome}: arma dentro do corpo (${soma.toFixed(2)})`);
     }
     return ruins;
   });
@@ -90,8 +80,7 @@ try {
       estado.fera = id;
       window.__cm.setMode('bichos');
       const caixa = new Box3();
-      for (const [nome, anim] of [...Object.entries(bicho.minhas), ...Object.entries(bicho.prontas || {})]) {
-        bicho.anims = { ...bicho.anims, [nome]: anim };
+      for (const [nome, anim] of Object.entries(bicho.anims)) {
         let pior = 0;
         bicho.play(nome);
         for (let t = 0; t < anim.len - 0.05; t += 1 / 30) {
@@ -99,12 +88,63 @@ try {
           bicho.holder.updateMatrixWorld(true);
           pior = Math.min(pior, caixa.setFromObject(bicho.holder, true).min.y);
         }
+        // parado no chão, a pata apoiada tem que encostar nele: nem flutua, nem afunda
+        if (anim.vel) {
+          const v = bicho.holder.position.clone();
+          let solta = 0;
+          for (let t = 0; t < anim.len; t += 1 / 60) {
+            bicho.update(1 / 60);
+            bicho.holder.updateMatrixWorld(true);
+            const baixa = Math.min(...['fl', 'fr', 'bl', 'br'].map((n) => bicho.j[n + 'Paw'].getWorldPosition(v).y));
+            solta = Math.max(solta, baixa);
+          }
+          if (nome === 'caminhar' && solta > 0.1) ruins.push(`${id} ${nome}: nenhuma pata no chão (${solta.toFixed(2)})`);
+        }
         if (pior < -0.09) ruins.push(`${id} ${nome}: afunda no chão (${pior.toFixed(2)})`);
       }
     }
     return ruins;
   });
   errors.push(...afundou);
+  // pé e garra do caçador e do Saci não entram na terra
+  const enterrado = await page.evaluate(async () => {
+    const { hunter, saci } = await import('/src/game/actors.js');
+    const ruins = [];
+    for (const [modo, a, pontas] of [
+      [
+        'cacador',
+        hunter,
+        [
+          ['footL', [0, -0.08, 0]],
+          ['footR', [0, -0.08, 0]],
+        ],
+      ],
+      [
+        'saci',
+        saci,
+        [
+          ['footC', [0, -0.04, 0.05]],
+          ['handL', [0, -0.34, 0]],
+          ['handR', [0, -0.34, 0]],
+        ],
+      ],
+    ]) {
+      window.__cm.setMode(modo);
+      for (const [nome, anim] of Object.entries(a.anims)) {
+        if (nome === 'morrer') continue;
+        a.play(nome);
+        let pior = 0;
+        for (let t = 0; t < anim.len - 0.03; t += 1 / 60) {
+          a.update(1 / 60);
+          a.holder.updateMatrixWorld(true);
+          for (const [j, p] of pontas) pior = Math.min(pior, a.j[j].localToWorld(a.holder.position.clone().set(...p)).y);
+        }
+        if (pior < -0.06) ruins.push(`${modo} ${nome}: entra na terra (${pior.toFixed(2)})`);
+      }
+    }
+    return ruins;
+  });
+  errors.push(...enterrado);
   // a caçada começa, mostra o mapa, entra numa parada, chama o Saci pelo assobio e dá para sair
   await page.evaluate(() => window.__cm.setMode('rastro'));
   const toque = (texto) => page.locator('#hunt button', { hasText: texto }).first().click();

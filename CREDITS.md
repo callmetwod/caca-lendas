@@ -8,7 +8,7 @@ Modelos e cenário são código próprio. Parte das animações é adaptada dos 
 
 De [Quaternius](https://quaternius.com), licença CC0 1.0 (domínio público; o crédito é por gratidão):
 
-- [Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html): lobo (cachorro-do-mato) e touro (queixada).
+- [Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html): andar e correr do lobo (cachorro-do-mato) e andar do touro (queixada).
 - [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) 1 e 2, edição gratuita: caçador e tronco do Saci.
 
 Os modelos desses pacotes não são usados. `scripts/animacoes.js` converte os movimentos para os esqueletos do jogo.

@@ -10,6 +10,7 @@ import { P, S, apagarCaderno, avisar, caderno, dist, sabe, salvar, tem, tocar, t
 import { dir, parar } from './toque.js';
 import { esquivar, passoCacador, pesado } from './cacador.js';
 import { descartar, passoBichos } from './bichos.js';
+import { prepararFeras } from './feras.js';
 import { chegarSaci, passoChefe, peneirar, prender } from './chefe.js';
 import { entrarNivel, passoNivel } from './nivel.js';
 
@@ -263,6 +264,7 @@ function atualizarTela() {
 function entrarCacada() {
   tela.hud.hidden = false;
   document.body.classList.add('cacando');
+  prepararFeras();
   novaNoite();
 }
 function sairCacada() {
@@ -270,6 +272,7 @@ function sairCacada() {
   tela.hud.hidden = true;
   document.body.classList.remove('cacando');
   hunter.legs = null;
+  hunter.ritmo = 1;
   limparArea();
   tela.minimapa(null);
   tela.setas([]);

@@ -29,11 +29,11 @@ const steps = [
     },
   ],
   [
-    1.25,
+    1.75,
     () => saci.play('garrada'),
     null,
     {
-      at: 0.63,
+      at: 0.75,
       fn: () => {
         hunter.play('apanhar');
         impact(hunter, V(0, 1, -1.4), 26);
@@ -62,7 +62,7 @@ const steps = [
     () => hunter.play('talho'),
     null,
     {
-      at: 0.34,
+      at: 0.22,
       fn: () => {
         saci.play('apanhar');
         impact(saci, V(1.4, 0.6, 1.4), 40);
@@ -80,7 +80,7 @@ const steps = [
     () => hunter.play('golpe_pesado'),
     null,
     {
-      at: 0.76,
+      at: 0.7,
       fn: () => {
         saci.play('morrer');
         impact(saci, V(0, 1, 1.6), 90);

@@ -2,6 +2,21 @@
 
 Segue o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.9.0] - 2026-12-31
+
+### Adicionado
+- Cachorro-do-mato, queixada e urubu na caçada, em versão leve (5 a 6 mil triângulos), com vida, dano e aviso próprios (`src/rules/bichos.js`).
+- Rolamento ao esquivar andando; parado continua o salto para trás.
+
+### Mudado
+- Uma animação por ação: saiu o botão de comparar e o que não foi escolhido.
+- Garrada do Saci: movimento pronto com o recuo e o bote que já tínhamos.
+- Queixada corre e investe com uma pata por vez.
+
+### Corrigido
+- Patas do cachorro flutuando ao andar e correr.
+- Pé e garras do Saci, e o caçador na carga dupla, entrando na terra.
+
 ## [0.8.0] - 2026-12-31
 
 ### Adicionado

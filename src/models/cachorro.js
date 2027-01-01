@@ -4,8 +4,8 @@ import { Corpo } from '../core/pele.js';
 import { mat, rnd } from '../core/toolkit.js';
 import { molas } from '../anim/molas.js';
 
-function makeCachorro() {
-  const c = new Corpo();
+function makeCachorro(leve) {
+  const c = new Corpo(leve);
   const pelo = 0x7a5238,
     dorso = 0x2c201c,
     claro = 0x9c8062,
@@ -185,7 +185,7 @@ function makeCachorro() {
   c.solta('head', new THREE.IcosahedronGeometry(0.0125, 0), brasa, [0.05, 0.872, 0.692]);
   c.solta('head', new THREE.IcosahedronGeometry(0.0125, 0), brasa, [-0.041, 0.874, 0.694]);
   const r = c.fecha();
-  r.molas = molas(r.j, [
+  r.soltos = [
     { osso: 'tail1', ponta: [0, -0.06, -0.12], dureza: 260, freio: 0.12, peso: 0.2, max: 0.7 },
     { osso: 'tail2', ponta: [0, -0.1, -0.09], dureza: 170, freio: 0.1, peso: 0.3, max: 0.8 },
     { osso: 'tail3', ponta: [0, -0.12, -0.07], dureza: 110, freio: 0.09, peso: 0.3, max: 0.9 },
@@ -196,7 +196,8 @@ function makeCachorro() {
     { osso: 'tripa2', ponta: [-0.02, -0.1, 0.03], dureza: 20, freio: 0.05, peso: 1, max: 1.1 },
     { osso: 'lingua1', ponta: [0.01, -0.04, 0.06], dureza: 160, freio: 0.12, peso: 0.6, max: 0.7 },
     { osso: 'lingua2', ponta: [0.006, -0.065, 0.015], dureza: 60, freio: 0.08, peso: 1, max: 1 },
-  ]);
+  ];
+  r.molas = molas(r.j, r.soltos);
   return r;
 }
 

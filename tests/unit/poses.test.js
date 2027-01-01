@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RUN, ease, footPath, legIK, track } from '../../src/anim/poses.js';
+import { ease, legIK, track } from '../../src/anim/poses.js';
 
 const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) < tol, `${a} != ${b}`);
 
@@ -25,10 +25,4 @@ test('legIK leva o tornozelo até o alvo', () => {
   const { hip, knee } = legIK(z, y, hipY);
   near(-0.42 * Math.sin(hip) - 0.4 * Math.sin(hip + knee), z, 1e-3);
   near(hipY - 0.42 * Math.cos(hip) - 0.4 * Math.cos(hip + knee), y, 1e-3);
-});
-
-test('na corrida, o pé apoiado anda na velocidade do chão (não desliza)', () => {
-  const du = 0.05;
-  const speed = (footPath(0.05)[0] - footPath(0.05 + du)[0]) / (du * RUN.len);
-  near(speed, RUN.speed);
 });

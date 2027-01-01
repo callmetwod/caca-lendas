@@ -48,7 +48,7 @@ function firmar(a) {
 function tocar(a, nome) {
   firmar(a);
   a.play(nome);
-  if (a.from) a.from = { ...a.from, pos: [0, a.from.pos?.[1] || 0, 0] };
+  a.semAvanco();
 }
 function alvos() {
   const v = S.bichos.filter((b) => b.hp > 0).map((b) => ({ p: b.m.root.position, raio: 0.4, bicho: b }));

@@ -8,8 +8,8 @@ import { molas } from '../anim/molas.js';
 const SEC = 4,
   PRI = 4;
 
-function makeUrubu() {
-  const c = new Corpo();
+function makeUrubu(leve) {
+  const c = new Corpo(leve);
   const pena = 0x1d1c26,
     pena2 = 0x33313f,
     cinza = 0x77727c,
@@ -186,11 +186,12 @@ function makeUrubu() {
   const olho = mat(0xf4f8ff, { emissive: 0xe8f0ff, emissiveIntensity: 3 });
   for (const s of [1, -1]) c.solta('head', new THREE.IcosahedronGeometry(0.0095, 0), olho, [s * 0.033, 0.704, 0.315]);
   const r = c.fecha();
-  r.molas = molas(r.j, [
+  r.soltos = [
     { osso: 'tripa1', ponta: [0, -0.09, 0], dureza: 25, freio: 0.05, peso: 1, max: 1.2 },
     { osso: 'tripa2', ponta: [0.01, -0.08, 0.01], dureza: 15, freio: 0.05, peso: 1, max: 1.2 },
     { osso: 'papo', ponta: [0, -0.05, 0], dureza: 120, freio: 0.1, peso: 0.5, max: 0.9 },
-  ]);
+  ];
+  r.molas = molas(r.j, r.soltos);
   return r;
 }
 

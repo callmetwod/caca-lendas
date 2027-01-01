@@ -9,7 +9,7 @@ import { acertarChefe } from './chefe.js';
 import { terminar } from './cacada.js';
 import { dir } from './toque.js';
 
-const VEL = 3.05; // a mesma velocidade dos pés na corrida, para não deslizar
+const VEL = 3.3;
 
 const ocupado = () => ['pesado', 'esquiva', 'ferido', 'morto'].includes(S.golpe?.tipo);
 function pesado() {
@@ -25,9 +25,10 @@ function pesado() {
 function esquivar() {
   if (!S.rodando || S.cd.esquiva > 0 || ['esquiva', 'morto'].includes(S.golpe?.tipo)) return;
   hunter.legs = null;
-  tocar(hunter, 'esquiva');
-  /* o pulo da esquiva é para trás: vira de costas para onde o dedo aponta */
-  if (dir.x || dir.z) hunter.holder.rotation.y = Math.atan2(-dir.x, -dir.z);
+  /* andando, rola para onde o dedo aponta; parado, salta para trás sem dar as costas */
+  const andando = dir.x || dir.z;
+  tocar(hunter, andando ? 'rolar' : 'esquiva');
+  if (andando) hunter.holder.rotation.y = Math.atan2(dir.x, dir.z);
   S.golpe = { tipo: 'esquiva' };
   S.cd.esquiva = tem('folego') ? 0.6 : 1.1;
 }
@@ -88,6 +89,8 @@ function passoCacador(dt) {
   const g = S.golpe,
     andando = !!(dir.x || dir.z);
   for (const k in S.cd) S.cd[k] -= dt;
+  /* o passo acompanha a velocidade, para o pé não deslizar */
+  hunter.ritmo = hunter.name === 'correr' ? VEL / hunter.anims.correr.vel : 1;
   if (g) {
     const an = hunter.anims[hunter.name];
     if ((g.tipo === 'talho' || g.tipo === 'pesado') && !g.bateu && hunter.t >= an.hit) {
@@ -97,7 +100,7 @@ function passoCacador(dt) {
       else if (comum) bater(1.3, 0.9, tem('fio') ? 1.5 : 1);
       else bater(1.5, 1.6, tem('braco') ? 6 : 4);
     }
-    const fim = hunter.anims[hunter.name].len;
+    const fim = an.solta || an.len;
     if (g.tipo === 'morto') {
       if (hunter.t > 3 && !S.fim) terminar(false);
       return;

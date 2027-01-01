@@ -163,39 +163,6 @@ function cachorroAnims(modelo) {
         pes,
       );
     }),
-    /* galope rotatório: trás, trás, estica, frente, frente, encolhe no ar */
-    correr: ciclo(0.44, 3.1, (t) => {
-      const u = t / 0.44,
-        v = 3.1,
-        ap = 0.3,
-        meio = (v * ap * 0.44) / 2,
-        pes = {};
-      for (const [n, f, c] of [
-        ['bl', 0, 0.12],
-        ['br', 0.11, 0.1],
-        ['fr', 0.42, 0.02],
-        ['fl', 0.53, 0.05],
-      ])
-        pes[n] = passada(u - f, ap, P(n, c + meio), P(n, c - meio), n[0] === 'f' ? 0.16 : 0.13);
-      const a = (f) => cos(TAU * (u - f));
-      return posar(
-        m,
-        {
-          y: -0.115 + a(0.93) * 0.032 + cos(2 * TAU * (u - 0.93)) * 0.014,
-          z: a(0.3) * 0.02,
-          pitch: 0.02 - a(0.22) * 0.14,
-          roll: a(0.05) * 0.03,
-          flex: 0.02 + a(0.9) * 0.23,
-          curva: a(0.2) * 0.07,
-          neck: 0.16 + a(0.72) * 0.13,
-          head: -0.1 - a(0.8) * 0.06,
-          jaw: 0.3 + a(0.75) * 0.12,
-          orelha: 0.75 + a(0.6) * 0.1,
-          rabo: -0.75 + a(0.1) * 0.3,
-        },
-        pes,
-      );
-    }),
     bote: acao(
       m,
       r,
@@ -272,11 +239,12 @@ function queixadaAnims(modelo) {
   const galope = (u, v, T, ap, alt, z = 0) => {
     const meio = (v * ap * T) / 2,
       pes = {};
+    /* uma pata de cada vez: trás, trás, frente, frente, igualmente espaçadas */
     for (const [n, f] of [
       ['bl', 0],
-      ['br', 0.12],
-      ['fr', 0.45],
-      ['fl', 0.57],
+      ['br', 0.24],
+      ['fr', 0.5],
+      ['fl', 0.74],
     ]) {
       const c = n[0] === 'f' ? 0 : 0.05;
       pes[n] = passada(u - f, ap, P(n, z + c + meio), P(n, z + c - meio), alt);
@@ -314,8 +282,8 @@ function queixadaAnims(modelo) {
       );
     }),
     /* galope curto e pesado: a frente mergulha, a anca joga para cima */
-    correr: ciclo(0.38, 2.4, (t) => {
-      const u = t / 0.38,
+    correr: ciclo(0.48, 2.3, (t) => {
+      const u = t / 0.48,
         a = (f) => cos(TAU * (u - f));
       return posar(
         m,
@@ -330,7 +298,7 @@ function queixadaAnims(modelo) {
           orelha: 0.7,
           rabo: -0.9 + a(0.1) * 0.25,
         },
-        galope(u, 2.4, 0.38, 0.34, 0.1),
+        galope(u, 2.3, 0.48, 0.26, 0.12),
       );
     }),
     investida: acao(
@@ -391,9 +359,9 @@ function queixadaAnims(modelo) {
         /* durante a carga, as patas entram no galope */
         const k = rampa(t, 0.95, 1.05) * (1 - rampa(t, 1.46, 1.55));
         if (k <= 0) return;
-        const T = 0.25,
+        const T = 0.3,
           u = (t - 0.95) / T,
-          g = galope(u, 2.7, T, 0.36, 0.11, o.z);
+          g = galope(u, 2.7, T, 0.28, 0.12, o.z);
         for (const n of PATAS) for (const q of ['z', 'y', 'inc', 'dobra']) pes[n][q] += (g[n][q] - pes[n][q]) * k;
         o.pitch -= cos(TAU * (u - 0.25)) * 0.09 * k;
         o.y += cos(TAU * (u - 0.95)) * 0.022 * k;

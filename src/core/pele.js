@@ -23,7 +23,9 @@ function une(a, b, k) {
 }
 
 class Corpo {
-  constructor() {
+  /* leve: malha mais grossa e menos mechas, para vários bichos na tela */
+  constructor(leve = false) {
+    this.leve = leve;
     this.root = new THREE.Group();
     this.j = {};
     this.ossos = [];
@@ -138,6 +140,7 @@ class Corpo {
   }
   /* superfície por redes ("surface nets"): um vértice por célula cortada, encostado na superfície */
   modela(cel = 0.026) {
+    if (this.leve) cel *= 1.5;
     const lo = [1e3, 1e3, 1e3],
       hi = [-1e3, -1e3, -1e3];
     for (const q of this.soma)
@@ -223,6 +226,7 @@ class Corpo {
   }
   /* mechas: lâminas finas que nascem na pele e seguem para trás; é o que quebra a silhueta lisa */
   mechas(quantas, comp, larg, rumo = [0, -0.35, -1]) {
+    if (this.leve) [quantas, comp, larg] = [quantas * 0.3, comp * 1.15, larg * 1.9];
     const r = new V3(...rumo);
     for (let i = 0; i < quantas; i++) {
       const v = this.faces[Math.floor(rnd(0, this.faces.length))][0];
@@ -334,7 +338,8 @@ class Corpo {
     for (const b of this.ossos) b.rotation.set(0, 0, 0);
     /* bolas de contato: servem para o corpo deitar no chão sem afundar */
     const apoios = this.soma.flatMap((q) => {
-      const b = this.ossos[q.osso];
+      const b = this.ossos[q.osso],
+        base = /^(foot|knee|hips|ank|.*Paw)/.test(Object.keys(this.j)[q.osso]);
       if (/tail|tripa|lingua|baba|papo|saia|capa|lenco/.test(Object.keys(this.j)[q.osso])) return [];
       const o = Object.values(this.bind)[q.osso],
         rz = Object.values(this.rz)[q.osso];
@@ -343,6 +348,7 @@ class Corpo {
         [q.b, q.rb],
       ].map(([p, r]) => ({
         b,
+        base,
         p: new V3(p[0] - o[0], p[1] - o[1], p[2] - o[2]).applyAxisAngle(new V3(0, 0, 1), -rz),
         r: r * Math.min(1, q.sx) + q.pelo * 0.015,
       }));
@@ -352,10 +358,53 @@ class Corpo {
   }
 }
 
+/* outro bicho igual: mesma geometria, esqueleto próprio */
+function copiar(m) {
+  const par = new Map(),
+    clona = (o) => {
+      let n;
+      if (o.isSkinnedMesh) {
+        n = new THREE.SkinnedMesh(o.geometry, o.material);
+        n.frustumCulled = false;
+      } else if (o.isMesh) n = new THREE.Mesh(o.geometry, o.material);
+      else n = o.isBone ? new THREE.Bone() : new THREE.Group();
+      n.position.copy(o.position);
+      n.quaternion.copy(o.quaternion);
+      n.scale.copy(o.scale);
+      n.rotation.order = o.rotation.order;
+      n.castShadow = o.castShadow;
+      n.receiveShadow = o.receiveShadow;
+      if (o.userData.base) {
+        n.position.copy(o.userData.base);
+        n.rotation.set(0, 0, 0);
+        n.userData.base = o.userData.base.clone();
+      }
+      par.set(o, n);
+      for (const c of o.children) n.add(clona(c));
+      return n;
+    };
+  const root = clona(m.root),
+    malha = par.get(m.malha);
+  malha.bind(
+    new THREE.Skeleton(
+      m.malha.skeleton.bones.map((b) => par.get(b)),
+      m.malha.skeleton.boneInverses,
+    ),
+    m.malha.bindMatrix,
+  );
+  return {
+    ...m,
+    root,
+    malha,
+    j: Object.fromEntries(Object.entries(m.j).map(([k, o]) => [k, par.get(o)])),
+    apoios: m.apoios.map((a) => ({ ...a, b: par.get(a.b) })),
+  };
+}
+
 function pesos(lista) {
   const q = lista.sort((a, b) => b[1] - a[1]).slice(0, 4),
     s = q.reduce((t, x) => t + x[1], 0) || 1;
   return q.map(([i, w]) => [i, w / s]);
 }
 
-export { Corpo };
+export { Corpo, copiar };

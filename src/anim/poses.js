@@ -1,4 +1,4 @@
-// Base da animação por poses: curvas, ciclos, IK das pernas e corrida.
+// Base da animação por poses: curvas, ciclos, IK das pernas.
 
 /* ---------- animação por poses ---------- */
 const ease = (t) => t * t * (3 - 2 * t);
@@ -54,52 +54,6 @@ function legs(zL, zR, y) {
     footR: [b.foot, 0, 0],
   };
 }
-const RUN = { len: 0.62, stance: 0.36, front: 0.28, back: -0.4 };
-RUN.speed = (RUN.front - RUN.back) / (RUN.stance * RUN.len);
-/* tornozelo: [fase, z, y, inclinação do pé] no trecho em que a perna está no ar */
-const SWING = [
-  [0.36, -0.4, 0.2, 0.9],
-  [0.48, -0.54, 0.4, 1.2],
-  [0.62, -0.2, 0.47, 0.7],
-  [0.76, 0.22, 0.36, 0],
-  [0.9, 0.4, 0.2, -0.3],
-  [1, 0.28, 0.08, -0.15],
-];
-function footPath(u) {
-  if (u < RUN.stance) {
-    const k = u / RUN.stance,
-      off = Math.max(0, (k - 0.65) / 0.35);
-    return [RUN.front + (RUN.back - RUN.front) * k, 0.08 + 0.12 * off * off, k < 0.2 ? -0.15 * (1 - k / 0.2) : 0.9 * off * off];
-  }
-  let i = 0;
-  while (i < SWING.length - 2 && u > SWING[i + 1][0]) i++;
-  const a = SWING[i],
-    b = SWING[i + 1],
-    p = SWING[Math.max(0, i - 1)],
-    n = SWING[Math.min(SWING.length - 1, i + 2)],
-    k = (u - a[0]) / (b[0] - a[0]);
-  return [1, 2, 3].map(
-    (q) =>
-      0.5 *
-      (2 * a[q] + (b[q] - p[q]) * k + (2 * p[q] - 5 * a[q] + 4 * b[q] - n[q]) * k * k + (3 * a[q] - p[q] - 3 * b[q] + n[q]) * k * k * k),
-  );
-}
-/* altura do quadril: contato, afunda (peso), empurra, voa */
-function runHip(u) {
-  const s = (u % 0.5) / 0.5,
-    K = [
-      [0, -0.08],
-      [0.28, -0.18],
-      [0.58, -0.09],
-      [0.84, -0.005],
-      [1, -0.08],
-    ];
-  let i = 0;
-  while (s > K[i + 1][0]) i++;
-  const k = ease((s - K[i][0]) / (K[i + 1][0] - K[i][0]));
-  return K[i][1] + (K[i + 1][1] - K[i][1]) * k;
-}
-
 /* poses do caçador. rotações em radianos; "pos" desloca o quadril; "spin" gira o corpo */
 
-export { RUN, TAU, cos, ease, footPath, legIK, legs, runHip, sin, track };
+export { TAU, cos, ease, legIK, legs, sin, track };

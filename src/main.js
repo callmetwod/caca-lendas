@@ -25,11 +25,11 @@ import { V, rnd } from './core/toolkit.js';
 import { estado } from './core/state.js';
 import { Z, runScript } from './game/confronto.js';
 import { hunter, saci } from './game/actors.js';
-import { emCena, feraAtual, feras } from './game/feras.js';
+import { apagarOlhos, emCena, feraAtual, feras } from './game/feras.js';
 import { clearBlood, setMode, setOutline, tabs, ui } from './ui/ui.js';
 import { events } from './fx/events.js';
 import { splat, spray, updateBlood, updateDust, updateGhosts, updateSmoke, updateWhirl } from './fx/particles.js';
-import { RUN, cos, sin } from './anim/poses.js';
+import { cos, sin } from './anim/poses.js';
 import { JUMP } from './anim/saci.js';
 import { camera, fire, key, moon, scene } from './core/scene.js';
 import { hSmear, sSmear } from './fx/trails.js';
@@ -62,6 +62,7 @@ function step(real) {
       clearBlood();
       a.holder.position.z += a.pose.pos?.[2] || 0;
       a.play('parado');
+      a.semAvanco();
       ui();
       continue;
     }
@@ -90,7 +91,7 @@ function step(real) {
   }
   if (estado.mode === 'cacador') {
     const R = 1.6;
-    const vel = hunter.anims[hunter.name].vel || (hunter.name === 'correr' ? RUN.speed : 0);
+    const vel = hunter.anims[hunter.name].vel || 0;
     if (vel) {
       estado.runA += (dt * vel) / R;
       hunter.holder.position.set(R * cos(estado.runA) - R, 0, R * sin(estado.runA));
@@ -116,10 +117,8 @@ function step(real) {
     }
   }
   if (estado.mode === 'bichos') {
-    /* morto, o olho pisca e apaga */
-    const fera = feraAtual(),
-      some = fera.name === 'morrer' ? fera.t - fera.baque : -1;
-    for (const o of fera.olhos) o.visible = some < 0.5 || (some < 1.1 && sin(some * 45) > some - 0.6);
+    const fera = feraAtual();
+    apagarOlhos(fera);
     /* corre em roda na mesma velocidade das patas, para não parecer esteira */
     const b = fera,
       v = b.anims[b.name].vel || 0,
@@ -127,7 +126,7 @@ function step(real) {
     if (v) {
       estado.runA += (dt * v) / R;
       b.holder.position.set(R * cos(estado.runA) - R, 0, R * sin(estado.runA));
-      b.holder.rotation.set(0, -estado.runA, 0.14);
+      b.holder.rotation.set(0, -estado.runA, 0);
     } else {
       b.holder.position.multiplyScalar(1 - Math.min(1, real * 6));
       b.holder.rotation.set(0, 0, 0);
@@ -180,12 +179,13 @@ function step(real) {
   const goal =
     estado.mode === 'confronto'
       ? V(0, 1.1, (Z(hunter).z + Z(saci).z) / 2 + (saci.name === 'morrer' ? 0.55 : 0))
-      : V(
-          focus.holder.position.x,
-          focus === saci ? 1.4 : focus.bicho ? focus.olho : 0.92,
-          focus.holder.position.z + (focus.bicho ? focus.pose.pos?.[2] || 0 : 0),
+      : V(focus.holder.position.x, focus === saci ? 1.4 : focus.bicho ? focus.olho : 0.92, focus.holder.position.z).add(
+          /* a animação avança por dentro: a câmera vai junto, na vitrine */
+          V(sin(focus.holder.rotation.y), 0, cos(focus.holder.rotation.y)).multiplyScalar(
+            estado.mode === 'rastro' ? 0 : focus.pose.pos?.[2] || 0,
+          ),
         );
-  camT.lerp(goal, Math.min(1, real * (estado.mode === 'bichos' ? 14 : 5)));
+  camT.lerp(goal, Math.min(1, real * (['bichos', 'cacador', 'saci'].includes(estado.mode) ? 12 : 5)));
   if (estado.dbg) dist = estado.dbg;
   const alto = estado.gameCam || estado.mode === 'rastro';
   const pitch = estado.dbg ? 0.1 : alto ? 0.82 : 0.34;

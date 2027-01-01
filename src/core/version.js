@@ -1,7 +1,16 @@
 // Versão do jogo e o que mudou, em linguagem de quem joga. Manter igual ao package.json.
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 
 const NEWS = [
+  {
+    version: '0.9.0',
+    items: [
+      'Cada personagem ficou com a melhor animação: as prontas onde ganharam, as nossas no resto.',
+      'A caçada agora tem cachorro-do-mato, queixada e urubu de verdade, cada um com o seu ataque.',
+      'Esquiva: andando, o caçador rola para onde você aponta; parado, salta para trás.',
+      'O Saci encara você, e ninguém mais afunda na terra.',
+    ],
+  },
   {
     version: '0.8.0',
     items: [

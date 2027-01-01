@@ -12,12 +12,13 @@ import { saciAnims } from '../anim/saci.js';
 /* chefe: bem maior que o caçador */
 const BOSS = 1.55;
 
-const hunter = actor(makeHunter(), hunterAnims),
-  saci = actor(makeSaci(), saciAnims, BOSS);
-
-hunter.minhas = hunter.anims;
-hunter.prontas = { ...gentePronta(hunter, espadachim, METAS_CACADOR), carga: hunter.anims.carga };
-saci.minhas = saci.anims;
-saci.prontas = { ...saci.anims, ...saciPronto(saci, zumbi, METAS_SACI) };
+const modeloCacador = makeHunter(),
+  modeloSaci = makeSaci();
+/* o conjunto que o David escolheu: prontas onde ganharam, nossas no resto */
+const hunter = actor(modeloCacador, {
+    ...gentePronta(modeloCacador, espadachim, METAS_CACADOR),
+    ...hunterAnims,
+  }),
+  saci = actor(modeloSaci, { ...saciPronto(modeloSaci, zumbi, METAS_SACI), ...saciAnims }, BOSS);
 
 export { BOSS, hunter, saci };

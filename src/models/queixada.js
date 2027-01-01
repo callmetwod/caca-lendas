@@ -4,8 +4,8 @@ import { Corpo } from '../core/pele.js';
 import { mat, rnd } from '../core/toolkit.js';
 import { molas } from '../anim/molas.js';
 
-function makeQueixada() {
-  const c = new Corpo();
+function makeQueixada(leve) {
+  const c = new Corpo(leve);
   const pelo = 0x56504b,
     dorso = 0x1f1b1b,
     barriga = 0x3d3633,
@@ -142,14 +142,15 @@ function makeQueixada() {
   for (const s of [1, -1]) c.solta('head', new THREE.IcosahedronGeometry(0.0125, 0), ambar, [s * 0.071, 0.655, 0.6]);
   c.solta('head', new THREE.IcosahedronGeometry(0.008, 0), ambar, [0.074, 0.628, 0.565]);
   const r = c.fecha();
-  r.molas = molas(r.j, [
+  r.soltos = [
     { osso: 'tail1', ponta: [0, -0.06, -0.05], dureza: 220, freio: 0.1, peso: 0.2, max: 0.9 },
     { osso: 'tail2', ponta: [0, -0.07, -0.02], dureza: 120, freio: 0.08, peso: 0.3, max: 1 },
     { osso: 'earL', ponta: [0.05, 0.08, -0.02], dureza: 420, freio: 0.15, peso: 0, max: 0.6 },
     { osso: 'earR', ponta: [-0.05, 0.08, -0.02], dureza: 420, freio: 0.15, peso: 0, max: 0.6 },
     { osso: 'baba1', ponta: [0, -0.06, 0], dureza: 10, freio: 0.06, peso: 1, max: 1.4 },
     { osso: 'baba2', ponta: [0, -0.07, 0], dureza: 6, freio: 0.05, peso: 1, max: 1.4 },
-  ]);
+  ];
+  r.molas = molas(r.j, r.soltos);
   return r;
 }
 

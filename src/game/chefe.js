@@ -78,7 +78,7 @@ function passoChefe(dt) {
     passa = () => {
       firmar(saci);
       saci.play('parado');
-      saci.from = { ...saci.from, pos: [0, saci.from?.pos?.[1] || 0, 0] };
+      saci.semAvanco();
       b.estado = 'espera';
       b.t = 1.1 - 0.5 * b.forca;
       prenderNaArena(sp);
@@ -107,7 +107,7 @@ function passoChefe(dt) {
     }
     if (saci.t >= JUMP.len - 0.05) passa();
   } else if (b.estado === 'garra') {
-    if (!b.feito && saci.t >= 0.62) {
+    if (!b.feito && saci.t >= saci.anims.garrada.hit) {
       b.feito = true;
       const f = frente(saci),
         cos = ((P().x - sp.x) * f.x + (P().z - sp.z) * f.z) / (d || 1);

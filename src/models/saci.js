@@ -252,6 +252,10 @@ function makeSaci() {
   /* o coto nasce torto para trás */
   j.stump.rotation.set(-0.3, 0, 0.5);
   r.contacts = contacts;
+  r.garras = [
+    ['elL', 'handL', [0, -0.34, 0]],
+    ['elR', 'handR', [0, -0.34, 0]],
+  ];
   r.bias = { torso: 0.45, head: -0.45, shL: -0.6, shR: -0.6 };
   const solta = (osso, ponta, dureza) => ({ osso, ponta, dureza, freio: 0.06, peso: 1, max: 1.1 });
   r.molas = molas(r.j, [

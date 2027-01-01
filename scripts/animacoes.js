@@ -124,24 +124,18 @@ function bicho(arquivo, clipes) {
       poe('rabo', inclina(rel('Tail3').invert()) * -1);
       for (const [p, b] of Object.entries(PE)) {
         const mundo = f.no[b].getWorldPosition(V()),
-          d = mundo.clone().sub(f.resto[b].p),
-          l = mundo.clone().sub(corpo).applyQuaternion(inv),
-          l0 = f.resto[b].p.clone().sub(f.resto.Torso.p),
-          v = tipo === 'solto' ? l.sub(l0) : d;
-        poe(p + 'x', v.x);
-        poe(p + 'y', v.y);
-        poe(p + 'z', v.z);
-        poe(p + 'i', inclina(tipo === 'solto' ? inv.clone().multiply(giro(f, b)) : giro(f, b)));
+          d = mundo.clone().sub(f.resto[b].p);
+        poe(p + 'x', d.x);
+        poe(p + 'y', d.y);
+        poe(p + 'z', d.z);
+        poe(p + 'i', inclina(giro(f, b)));
         if (p[0] === 'b') {
           /* canela de trás: ângulo do jarrete até o pé */
           const h = f.no[`BackLowerLeg.${p[1] === 'l' ? 'L' : 'R'}`],
             r = f.resto[h.name].p,
             ang = (a, z) => Math.atan2(-(z.z - a.z), a.y - z.y),
             jar = h.getWorldPosition(V());
-          const a1 =
-            tipo === 'solto'
-              ? ang(jar.clone().sub(corpo).applyQuaternion(inv), mundo.clone().sub(corpo).applyQuaternion(inv))
-              : ang(jar, mundo);
+          const a1 = ang(jar, mundo);
           poe(p + 'c', Math.atan2(Math.sin(a1 - ang(r, f.resto[b].p)), Math.cos(a1 - ang(r, f.resto[b].p))));
         }
       }
@@ -248,24 +242,14 @@ const grava = (nome, dados) => {
 grava(
   'lobo',
   bicho('Wolf.gltf', {
-    parado: ['Idle_2_HeadLow', ''],
     caminhar: ['Walk', 'ciclo'],
     correr: ['Gallop', 'ciclo'],
-    bote: ['Attack', ''],
-    saltar: ['Gallop_Jump', ''],
-    apanhar: ['Idle_HitReact_Left', ''],
-    morrer: ['Death', 'solto'],
   }),
 );
 grava(
   'touro',
   bicho('Bull.gltf', {
-    parado: ['Idle_Headlow', ''],
     caminhar: ['Walk', 'ciclo'],
-    correr: ['Gallop', 'ciclo'],
-    investida: ['Attack_Headbutt', ''],
-    apanhar: ['Idle_HitReact_Right', ''],
-    morrer: ['Death', 'solto'],
   }),
 );
 const u1 = (...a) => ['UAL1', ...a],
@@ -278,9 +262,7 @@ const g1 = gente({
   combo: [u2('Sword_Regular_Combo')],
   golpe_pesado: [u2('Sword_Regular_C')],
   tiro: [u1('Pistol_Shoot')],
-  esquiva: [u1('Roll', 0, undefined, 1.5)],
-  apanhar: [u1('Hit_Chest'), u1('Sword_Idle', 0, 0.12)],
-  morrer: [u1('Death01')],
+  rolar: [u1('Roll', 0, undefined, 1.6)],
 });
 espelha(g1.tiro);
 /* a pistola deles é de duas mãos: o braço do facão fica como na guarda */
@@ -291,6 +273,5 @@ grava(
   gente({
     parado: [u2('Zombie_Idle_Loop')],
     garrada: [u2('Zombie_Scratch')],
-    apanhar: [u1('Hit_Head'), u2('Zombie_Idle_Loop', 0, 0.1)],
   }),
 );

@@ -36,6 +36,17 @@ function costura(malha) {
   malha.geometry.attributes.skinWeight.needsUpdate = true;
 }
 
+/* tronco de uma animação com as pernas de outra; o tronco guarda a direção que tinha no mundo */
+const qa = new THREE.Quaternion(),
+  qb = new THREE.Quaternion();
+function juntar(p, r) {
+  const quat = { ...p.quat };
+  for (const k of ['hips', 'hipL', 'kneeL', 'footL', 'hipR', 'kneeR', 'footR']) quat[k] = r.quat[k];
+  qa.fromArray(r.quat.hips).invert().multiply(qb.fromArray(p.quat.hips)).multiply(qb.fromArray(p.quat.torso));
+  quat.torso = qa.toArray();
+  return { ...p, quat, pos: [r.pos[0], r.pos[1], 0] };
+}
+
 /* ---------- atores ---------- */
 const LAG = { torso: 0.04, head: 0.11, shL: 0.08, shR: 0.09, elL: 0.14, elR: 0.15, handL: 0.18, hipL: 0.02 };
 function actor(model, anims, size = 1) {
@@ -69,7 +80,15 @@ function actor(model, anims, size = 1) {
       this.name = n;
       this.t = 0;
     },
+    /* quem chama já passou o avanço da animação para a posição: a mistura não pode puxar de volta */
+    semAvanco() {
+      const b = joints.hips.userData.base;
+      this.foto?.pos.setX(b.x).setZ(b.z);
+      if (this.from) this.from = { ...this.from, pos: [0, this.from.pos?.[1] || 0, 0] };
+    },
+    ritmo: 1,
     update(dt) {
+      dt *= this.ritmo;
       const an = this.anims[this.name];
       this.t += dt;
       if (an.loop) this.t %= an.len;
@@ -104,8 +123,9 @@ function actor(model, anims, size = 1) {
     sample(t) {
       const p = this.sampleBody(t);
       if (!this.legs) return p;
-      const r = this.anims[this.legs].at(this.legT),
-        out = { ...p, pos: [r.pos[0], r.pos[1], 0] };
+      const r = this.anims[this.legs].at(this.legT);
+      if (p.quat && r.quat) return juntar(p, r);
+      const out = { ...p, pos: [r.pos[0], r.pos[1], 0] };
       for (const k of ['hips', 'hipL', 'kneeL', 'footL', 'hipR', 'kneeR', 'footR']) out[k] = r[k];
       return out;
     },
@@ -145,13 +165,36 @@ function actor(model, anims, size = 1) {
     plant(w) {
       joints.hips.position.y -= (this.lowest() * w) / this.holder.scale.y;
     },
-    /* caiu: o corpo descansa na parte mais baixa, sem entrar no chão */
-    assentar() {
+    /* nada entra no chão. De pé, quem manda são pés, joelhos e quadril; caído, o corpo todo */
+    assentar(caido) {
       this.holder.updateMatrixWorld(true);
       const w = V();
       let y = 0;
-      for (const c of model.apoios) y = Math.min(y, w.copy(c.p).applyMatrix4(c.b.matrixWorld).y - c.r * size);
-      joints.hips.position.y -= y / this.holder.scale.y;
+      const solto = (b) => this.detached.some((d) => d.o === b || d.o.getObjectById(b.id));
+      for (const c of model.apoios)
+        if ((caido || c.base) && !(this.detached.length && solto(c.b)))
+          y = Math.min(y, w.copy(c.p).applyMatrix4(c.b.matrixWorld).y - c.r * size);
+      if (y < 0) joints.hips.position.y -= y / this.holder.scale.y;
+    },
+    /* braço comprido: se a garra ia entrar na terra, o cotovelo abre até ela encostar */
+    levantarMaos() {
+      this.holder.updateMatrixWorld(true);
+      for (const [cot, mao, ponta] of model.garras) {
+        if (this.detached.length) return;
+        const e = joints[cot].getWorldPosition(V()),
+          g = joints[mao].localToWorld(V(...ponta)),
+          d = g.clone().sub(e),
+          L = d.length();
+        if (g.y >= 0.04) continue;
+        const plano = Math.hypot(d.x, d.z) || 1e-4,
+          ny = Math.max(-L, Math.min(L, 0.04 - e.y)),
+          h = Math.sqrt(Math.max(0, L * L - ny * ny)) / plano,
+          novo = V(d.x * h, ny, d.z * h);
+        const q = new THREE.Quaternion()
+          .setFromUnitVectors(d.normalize(), novo.normalize())
+          .multiply(joints[cot].getWorldQuaternion(new THREE.Quaternion()));
+        joints[cot].quaternion.copy(joints[cot].parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
+      }
     },
     /* durante o corte, a lâmina segue o antebraço e o fio aponta pra onde o golpe vai */
     orient(p, t) {
@@ -248,7 +291,8 @@ function actor(model, anims, size = 1) {
         moved = pivot.clone().applyEuler(this.root.rotation);
       this.root.position.copy(pivot).sub(moved);
       if (p.plant?.[0]) this.plant(p.plant[0]);
-      if (p.chao?.[0]) this.assentar();
+      if (model.apoios) this.assentar(!!p.chao?.[0]);
+      if (model.garras) this.levantarMaos();
       if (t !== undefined) this.orient(p, t);
       /* carapuça e saia atrasam no pulo */
       if (dt > 0 && joints.cap) {
